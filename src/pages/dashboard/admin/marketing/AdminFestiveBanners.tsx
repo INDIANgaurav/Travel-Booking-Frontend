@@ -181,6 +181,28 @@ const FESTIVAL_PRESETS = [
       ctaText: 'Book Now',
       ctaLink: '/'
     }
+  },
+  {
+    id: 'CUSTOM',
+    name: 'Custom',
+    icon: Sparkles,
+    badge: '',
+    bgTheme: 'ROYAL_PURPLE' as const,
+    greeting: {
+      title: '',
+      subtitle: '',
+      ctaText: 'Explore Flights',
+      ctaLink: '/'
+    },
+    promo: {
+      title: '',
+      subtitle: '',
+      promoCode: '',
+      discountText: '',
+      badgeText: '',
+      ctaText: 'Book Now',
+      ctaLink: '/'
+    }
   }
 ];
 
@@ -649,7 +671,7 @@ export default function AdminFestiveBanners() {
                   </span>
                   <span className="text-[11px] text-slate-400">Click any preset to auto-fill</span>
                 </div>
-                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2">
+                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5">
                   {FESTIVAL_PRESETS.map((preset) => {
                     const IconComponent = preset.icon;
                     const isSelected = formData.festival === preset.id;
@@ -658,13 +680,13 @@ export default function AdminFestiveBanners() {
                         key={preset.id}
                         type="button"
                         onClick={() => applyPreset(preset.id, formData.bannerType)}
-                        className={`px-3 py-2 rounded-xl text-xs font-semibold transition-all border flex items-center justify-center gap-1.5 cursor-pointer ${
+                        className={`h-10 px-3 rounded-xl text-xs font-semibold transition-all border flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer ${
                           isSelected
                             ? 'bg-slate-900 text-white border-slate-900 shadow-xs'
                             : 'bg-slate-50/80 text-slate-700 border-slate-200/80 hover:bg-slate-100 hover:border-slate-300'
                         }`}
                       >
-                        <IconComponent size={13} className={isSelected ? 'text-amber-300' : 'text-slate-400'} />
+                        <IconComponent size={13} className={`shrink-0 ${isSelected ? 'text-amber-300' : 'text-slate-400'}`} />
                         <span>{preset.name}</span>
                       </button>
                     );
@@ -888,6 +910,7 @@ export default function AdminFestiveBanners() {
                 )}
 
                 {/* Hero Showcase Card Preview */}
+                {formData.isActive && (
                 <div className={`p-6 rounded-2xl bg-gradient-to-r ${THEME_GRADIENTS[formData.bgTheme]} text-white shadow-md relative overflow-hidden`}>
                   <div className="flex items-center justify-between mb-3">
                     <span className="px-2.5 py-0.5 rounded text-[11px] font-bold bg-white/20 backdrop-blur-md uppercase tracking-wider">
@@ -915,6 +938,13 @@ export default function AdminFestiveBanners() {
                     </div>
                   </div>
                 </div>
+                )}
+
+                {!formData.isActive && !formData.showTopStrip && (
+                  <div className="p-6 rounded-2xl border-2 border-dashed border-slate-200 text-center text-xs text-slate-400 font-medium">
+                    Preview hidden — tick either option below to preview on homepage.
+                  </div>
+                )}
               </div>
 
               {/* Status Controls */}

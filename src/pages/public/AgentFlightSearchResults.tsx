@@ -7,7 +7,6 @@ import {  logout, logoutUserThunk } from '../../store/authSlice';
 import CustomCalendar from '../../components/common/CustomCalendar';
 import DualMonthCalendar from '../../components/ui/DualMonthCalendar';
 import TravellerPicker from '../../components/common/TravellerPicker';
-import CabinClassPicker from '../../components/common/CabinClassPicker';
 import CityPicker from '../../components/common/CityPicker';
 import TripTypePicker from '../../components/common/TripTypePicker';
 import { format } from 'date-fns';
@@ -70,7 +69,6 @@ export default function AgentFlightSearchResults(props: any) {
 
   const [activeDatePicker, setActiveDatePicker] = useState<'depart' | 'return' | null>(null);
   const [isTravellerPickerOpen, setIsTravellerPickerOpen] = useState(false);
-  const [isCabinPickerOpen, setIsCabinPickerOpen] = useState(false);
   const [isFromPickerOpen, setIsFromPickerOpen] = useState(false);
   const [isToPickerOpen, setIsToPickerOpen] = useState(false);
   const [isTripTypePickerOpen, setIsTripTypePickerOpen] = useState(false);
@@ -78,7 +76,6 @@ export default function AgentFlightSearchResults(props: any) {
   const closeAllPickers = () => {
     setActiveDatePicker(null);
     setIsTravellerPickerOpen(false);
-    setIsCabinPickerOpen(false);
     setIsFromPickerOpen(false);
     setIsToPickerOpen(false);
     setIsTripTypePickerOpen(false);
@@ -1336,13 +1333,7 @@ export default function AgentFlightSearchResults(props: any) {
               <div className="h-4 w-px bg-white/20" />
               <div className="flex items-center gap-2 text-gray-300">
                 <span>Travellers:</span>
-                <span className="font-bold text-white">{adults} Adult, {children} Child, {infants} Infant</span>
-              </div>
-              
-              <div className="h-4 w-px bg-white/20" />
-              <div className="flex items-center gap-2 text-gray-300">
-                <span>Class:</span>
-                <span className="font-bold text-white">{cabinClass.split('/')[0]}</span>
+                <span className="font-bold text-white">{adults} Adult, {children} Child, {infants} Infant · Economy</span>
               </div>
             </div>
 
@@ -1726,7 +1717,7 @@ export default function AgentFlightSearchResults(props: any) {
       {isSearchModalOpen && (
         <div className="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-[100] flex items-start justify-center p-4 pt-[10vh] overflow-y-auto" onClick={() => setIsSearchModalOpen(false)}>
           <div 
-            className={`bg-white rounded-2xl w-full max-w-[1050px] shadow-2xl relative animate-in fade-in zoom-in-95 duration-200 transition-all ${(activeDatePicker || isFromPickerOpen || isToPickerOpen || isTravellerPickerOpen || isCabinPickerOpen) ? 'mb-[450px]' : 'mb-[10vh]'}`}
+            className={`bg-white rounded-2xl w-full max-w-[1050px] shadow-2xl relative animate-in fade-in zoom-in-95 duration-200 transition-all ${(activeDatePicker || isFromPickerOpen || isToPickerOpen || isTravellerPickerOpen) ? 'mb-[450px]' : 'mb-[10vh]'}`}
             onClick={(e) => { e.stopPropagation(); closeAllPickers(); }}
           >
             {/* Modal Header */}
@@ -1903,15 +1894,16 @@ export default function AgentFlightSearchResults(props: any) {
                 {/* Travellers */}
                 <div className="relative flex flex-col sm:flex-row w-full lg:w-auto">
                   <div 
-                    className="w-full sm:flex-1 lg:w-[120px] p-3 px-5 border-b sm:border-b-0 sm:border-r border-gray-200 cursor-pointer hover:bg-blue-50/30 transition-colors group"
+                    className="w-full sm:flex-1 lg:w-[190px] p-3 px-5 cursor-pointer hover:bg-blue-50/30 transition-colors group"
                     onClick={(e) => { e.stopPropagation(); closeAllPickers(); setIsTravellerPickerOpen(!isTravellerPickerOpen); }}
                   >
                     <div className="flex items-center gap-1 mb-1">
                       <span className="text-sm font-bold text-gray-500 group-hover:text-blue-600 transition-colors">Travellers</span>
                       <ChevronDown size={16} className="text-blue-600" />
                     </div>
-                    <div className="flex items-baseline gap-1 mt-1">
+                    <div className="flex items-baseline gap-2 mt-1">
                       <h3 className="text-[40px] leading-none font-black text-gray-900">{adults + children + infants}</h3>
+                      <span className="text-xs font-bold text-gray-500">Economy</span>
                     </div>
                     <p className="text-[12px] text-gray-700 font-bold mt-1 flex items-center gap-2.5">
                       <span className="flex items-center gap-0.5" title="Adults"><User size={14} className="text-gray-900" /> {adults}</span>
@@ -1935,27 +1927,6 @@ export default function AgentFlightSearchResults(props: any) {
                         }}
                         onClose={() => setIsTravellerPickerOpen(false)}
                       />
-                    </div>
-                  )}
-                </div>
-
-                {/* Cabin Class */}
-                <div className="relative flex flex-col sm:flex-row w-full lg:w-auto">
-                  <div 
-                    className="w-full sm:flex-1 lg:w-[170px] p-3 px-5 cursor-pointer hover:bg-blue-50/30 transition-colors group"
-                    onClick={(e) => { e.stopPropagation(); closeAllPickers(); setIsCabinPickerOpen(!isCabinPickerOpen); }}
-                  >
-                    <div className="flex items-center gap-1 mb-1">
-                      <span className="text-sm font-bold text-gray-500 group-hover:text-blue-600 transition-colors">Cabin Class</span>
-                      <ChevronDown size={16} className="text-blue-600" />
-                    </div>
-                    <p className="text-[15px] font-black text-gray-900 mt-2 leading-tight truncate" title={cabinClass}>
-                      {cabinClass}
-                    </p>
-                  </div>
-                  {isCabinPickerOpen && (
-                    <div className="absolute top-[100%] right-0 z-[110]" onClick={e => e.stopPropagation()}>
-                      <CabinClassPicker cabinClass={cabinClass} onChange={(c) => { setCabinClass(c); setIsCabinPickerOpen(false); }} />
                     </div>
                   )}
                 </div>

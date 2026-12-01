@@ -7,7 +7,6 @@ import { useSelector, useDispatch } from 'react-redux';
 import {  selectCurrentUser, logout, logoutUserThunk } from '../../store/authSlice';
 import CustomCalendar from '../../components/common/CustomCalendar';
 import TravellerPicker from '../../components/common/TravellerPicker';
-import CabinClassPicker from '../../components/common/CabinClassPicker';
 import CityPicker from '../../components/common/CityPicker';
 import TripTypePicker from '../../components/common/TripTypePicker';
 import LoginModal from '../../components/auth/LoginModal';
@@ -123,7 +122,6 @@ export default function FlightSearchResults() {
   // Picker States
   const [activeDatePicker, setActiveDatePicker] = useState<'depart' | 'return' | null>(null);
   const [isTravellerPickerOpen, setIsTravellerPickerOpen] = useState(false);
-  const [isCabinPickerOpen, setIsCabinPickerOpen] = useState(false);
   const [isFromPickerOpen, setIsFromPickerOpen] = useState(false);
   const [isToPickerOpen, setIsToPickerOpen] = useState(false);
   const [isTripTypePickerOpen, setIsTripTypePickerOpen] = useState(false);
@@ -132,6 +130,21 @@ export default function FlightSearchResults() {
   // Calendar Prices State
   const [calendarPrices, setCalendarPrices] = useState<Record<string, any>>({});
   const [sliderOffset, setSliderOffset] = useState(0);
+  const [cityNameMap, setCityNameMap] = useState<Record<string, string>>(CITIES);
+
+  useEffect(() => {
+    api.get('/api/searches/cities').then((res) => {
+      if (Array.isArray(res.data)) {
+        const nextMap: Record<string, string> = { ...CITIES };
+        res.data.forEach((c: any) => {
+          if (c?.code && c?.name && c.name !== c.code) {
+            nextMap[c.code.toUpperCase()] = c.name;
+          }
+        });
+        setCityNameMap(nextMap);
+      }
+    }).catch(() => {});
+  }, []);
 
   // Sidebar Interactive Filter States
   const [isMobileFiltersOpen, setIsMobileFiltersOpen] = useState(false);
@@ -226,7 +239,6 @@ export default function FlightSearchResults() {
   const closeAllPickers = () => {
     setActiveDatePicker(null);
     setIsTravellerPickerOpen(false);
-    setIsCabinPickerOpen(false);
     setIsFromPickerOpen(false);
     setIsToPickerOpen(false);
     setIsTripTypePickerOpen(false);
@@ -238,7 +250,7 @@ export default function FlightSearchResults() {
     handleSearch();
   };
 
-  const getCityName = (code: string) => CITIES[code] || code;
+  const getCityName = (code: string) => cityNameMap[(code || '').toUpperCase()] || CITIES[code] || code;
 
   const formatDuration = (mins: number) => {
     const h = Math.floor(mins / 60);
@@ -396,19 +408,11 @@ export default function FlightSearchResults() {
 
               <div className="flex items-center gap-2 w-full md:w-auto">
                 <div 
-                  className="flex flex-col bg-white/10 hover:bg-white/20 border border-white/20 rounded px-3 py-1 cursor-pointer flex-1 md:w-28 backdrop-blur-sm transition text-white"
+                  className="flex flex-col bg-white/10 hover:bg-white/20 border border-white/20 rounded px-3 py-1 cursor-pointer flex-1 md:w-40 backdrop-blur-sm transition text-white"
                   onClick={(e) => { e.stopPropagation(); closeAllPickers(); setIsTravellerPickerOpen(true); }}
                 >
                   <span className="text-[10px] text-blue-200 font-bold uppercase tracking-wider">Travellers</span>
-                  <span className="text-sm font-bold text-white truncate">{adults + children + infants} Traveller</span>
-                </div>
-
-                <div 
-                  className="flex flex-col bg-white/10 hover:bg-white/20 border border-white/20 rounded px-3 py-1 cursor-pointer flex-1 md:w-32 backdrop-blur-sm transition text-white"
-                  onClick={(e) => { e.stopPropagation(); closeAllPickers(); setIsCabinPickerOpen(true); }}
-                >
-                  <span className="text-[10px] text-blue-200 font-bold uppercase tracking-wider">Cabin Class</span>
-                  <span className="text-sm font-bold text-white truncate">{cabinClass.split('/')[0]}</span>
+                  <span className="text-sm font-bold text-white truncate">{adults + children + infants} Traveller · Economy</span>
                 </div>
               </div>
 
@@ -488,15 +492,6 @@ export default function FlightSearchResults() {
                   setCabinClass(cabin);
                 }}
                 onClose={() => setIsTravellerPickerOpen(false)}
-              />
-            </div>
-          )}
-
-          {isCabinPickerOpen && (
-            <div className="absolute top-[60px] left-0 md:left-auto md:right-[5%] z-50 shadow-[0_8px_30px_rgb(0,0,0,0.12)] border border-gray-200 rounded-xl overflow-hidden bg-white">
-              <CabinClassPicker 
-                cabinClass={cabinClass}
-                onChange={(c) => { setCabinClass(c); setIsCabinPickerOpen(false); }}
               />
             </div>
           )}
@@ -1568,7 +1563,7 @@ function FlightCard({ flight, isSelected, onSelect, isRoundTrip, displayPrice }:
   };
   const formatDate = (d: any) => {
     const dt = parseDate(d);
-    return dt.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+    return dt.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
   };
   const formatDuration = (mins: number) => {
     const m = Number(mins) || 120;

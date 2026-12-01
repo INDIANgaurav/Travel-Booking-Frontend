@@ -15,7 +15,6 @@ import InteractiveGlobe from '../../components/common/InteractiveGlobe';
 import CustomCalendar from '../../components/common/CustomCalendar';
 import DualMonthCalendar from '../../components/ui/DualMonthCalendar';
 import TravellerPicker from '../../components/common/TravellerPicker';
-import CabinClassPicker from '../../components/common/CabinClassPicker';
 import CityPicker from '../../components/common/CityPicker';
 import TripTypePicker from '../../components/common/TripTypePicker';
 import { format } from 'date-fns';
@@ -325,7 +324,6 @@ export default function LandingPage() {
   // Pickers state
   const [activeDatePicker, setActiveDatePicker] = useState<'depart' | 'return' | null>(null);
   const [isTravellerPickerOpen, setIsTravellerPickerOpen] = useState(false);
-  const [isCabinPickerOpen, setIsCabinPickerOpen] = useState(false);
   const [isBookingForOpen, setIsBookingForOpen] = useState(false);
   const [bookingFor, setBookingFor] = useState('MYSELF');
   const [isFromPickerOpen, setIsFromPickerOpen] = useState(false);
@@ -389,7 +387,7 @@ export default function LandingPage() {
   const [adults, setAdults] = useState(1);
   const [children, setChildren] = useState(0);
   const [infants, setInfants] = useState(0);
-  const [cabinClass, setCabinClass] = useState('Economy/ Premium Economy');
+  const [cabinClass, setCabinClass] = useState('Economy');
 
   const [show30DaysWarning, setShow30DaysWarning] = useState(false);
 
@@ -410,7 +408,6 @@ export default function LandingPage() {
   const closeAllPickers = () => {
     setActiveDatePicker(null);
     setIsTravellerPickerOpen(false);
-    setIsCabinPickerOpen(false);
     setIsBookingForOpen(false);
     setIsFromPickerOpen(false);
     setIsToPickerOpen(false);
@@ -799,20 +796,21 @@ export default function LandingPage() {
                             )}
                           </div>
 
-                          {/* ROW 1: TRAVELLERS & CABIN CLASS (Global for trip) */}
+                          {/* ROW 1: TRAVELLERS (Global for trip) */}
                           {isFirstLeg ? (
-                            <div className="relative flex flex-col sm:flex-row w-full lg:w-auto divide-y sm:divide-y-0 sm:divide-x divide-slate-200/70">
+                            <div className="relative flex flex-col sm:flex-row w-full lg:w-auto">
                               {/* Travellers */}
                               <div
-                                className="w-full sm:flex-1 lg:w-[125px] p-3 px-3 lg:px-5 cursor-pointer hover:bg-gradient-to-b hover:from-blue-500/[0.06] hover:to-indigo-500/[0.03] transition-all group picker-trigger"
+                                className="w-full sm:flex-1 lg:w-[205px] p-3 px-3 lg:px-5 cursor-pointer hover:bg-gradient-to-b hover:from-blue-500/[0.06] hover:to-indigo-500/[0.03] rounded-b-2xl sm:rounded-b-none lg:rounded-r-2xl transition-all group picker-trigger"
                                 onClick={(e) => { e.stopPropagation(); closeAllPickers(); setIsTravellerPickerOpen(!isTravellerPickerOpen); }}
                               >
                                 <div className="flex items-center gap-1 mb-1">
                                   <span className="text-[11px] font-black uppercase tracking-wider text-slate-500 group-hover:text-blue-600 transition-colors">Travellers</span>
                                   <ChevronDown size={14} className="text-blue-600 group-hover:translate-y-0.5 transition-transform" />
                                 </div>
-                                <div className="flex items-baseline gap-1 mt-1">
+                                <div className="flex items-baseline gap-2 mt-1">
                                   <h3 className="text-3xl lg:text-[34px] leading-none font-black text-slate-900">{adults + children + infants}</h3>
+                                  <span className="text-xs font-bold text-slate-500">Economy</span>
                                 </div>
                                 <p className="text-[12px] text-slate-700 font-bold mt-1 flex items-center gap-2">
                                   <span className="flex items-center gap-0.5"><User size={13} className="text-slate-800" /> {adults}</span>
@@ -838,30 +836,10 @@ export default function LandingPage() {
                                   />
                                 </div>
                               )}
-
-                              {/* Cabin Class */}
-                              <div
-                                className="w-full sm:flex-1 lg:w-[170px] p-3 px-3 lg:px-5 cursor-pointer hover:bg-gradient-to-b hover:from-blue-500/[0.06] hover:to-indigo-500/[0.03] rounded-b-2xl sm:rounded-b-none lg:rounded-r-2xl transition-all group picker-trigger"
-                                onClick={(e) => { e.stopPropagation(); closeAllPickers(); setIsCabinPickerOpen(!isCabinPickerOpen); }}
-                              >
-                                <div className="flex items-center gap-1 mb-1">
-                                  <span className="text-[11px] font-black uppercase tracking-wider text-slate-500 group-hover:text-blue-600 transition-colors">Cabin Class</span>
-                                  <ChevronDown size={14} className="text-blue-600 group-hover:translate-y-0.5 transition-transform" />
-                                </div>
-                                <p className="text-[14px] font-black text-slate-900 mt-2 leading-tight truncate" title={cabinClass}>
-                                  {cabinClass}
-                                </p>
-                              </div>
-
-                              {isCabinPickerOpen && (
-                                <div className="absolute top-[100%] right-0 z-[100] mt-1 shadow-2xl picker-popup" onClick={e => e.stopPropagation()}>
-                                  <CabinClassPicker cabinClass={cabinClass} onChange={(c) => { setCabinClass(c); setIsCabinPickerOpen(false); }} />
-                                </div>
-                              )}
                             </div>
                           ) : (
                             /* ROW 2 & BEYOND: + ADD ANOTHER CITY / REMOVE */
-                            <div className="flex items-center justify-between lg:justify-end gap-3 p-3 px-5 lg:w-[295px] rounded-b-2xl lg:rounded-b-none lg:rounded-r-2xl bg-slate-50/50">
+                            <div className="flex items-center justify-between lg:justify-end gap-3 p-3 px-5 lg:w-[205px] rounded-b-2xl lg:rounded-b-none lg:rounded-r-2xl bg-slate-50/50">
                               {canRemove && (
                                 <button
                                   type="button"
@@ -893,7 +871,7 @@ export default function LandingPage() {
                 ) : (
                   /* Main Inputs Glass Box (One Way & Round Trip) */
                   <div className={`flex flex-col lg:flex-row bg-white/85 backdrop-blur-xl border border-white/95 rounded-2xl shadow-[0_8px_30px_rgba(15,23,42,0.08),0_0_0_1px_rgba(255,255,255,0.85)_inset] overflow-visible lg:h-[110px] relative divide-y lg:divide-y-0 lg:divide-x divide-slate-200/70 transition-all duration-200 ${
-                    (isFromPickerOpen || isToPickerOpen || activeDatePicker || isTravellerPickerOpen || isCabinPickerOpen || isBookingForOpen) ? 'z-50' : 'z-20'
+                    (isFromPickerOpen || isToPickerOpen || activeDatePicker || isTravellerPickerOpen || isBookingForOpen) ? 'z-50' : 'z-20'
                   }`}>
                   
                   {/* FROM */}
@@ -1043,18 +1021,19 @@ export default function LandingPage() {
                   )}
                 </div>
 
-                <div className="relative flex flex-col sm:flex-row w-full lg:w-auto divide-y sm:divide-y-0 sm:divide-x divide-slate-200/70">
+                <div className="relative flex flex-col sm:flex-row w-full lg:w-auto">
                   {/* Travellers */}
                   <div 
-                    className="w-full sm:flex-1 lg:w-[125px] p-3 px-3 lg:px-5 cursor-pointer hover:bg-gradient-to-b hover:from-blue-500/[0.06] hover:to-indigo-500/[0.03] transition-all group picker-trigger"
+                    className="w-full sm:flex-1 lg:w-[205px] p-3 px-3 lg:px-5 cursor-pointer hover:bg-gradient-to-b hover:from-blue-500/[0.06] hover:to-indigo-500/[0.03] rounded-b-2xl sm:rounded-b-none lg:rounded-r-2xl transition-all group picker-trigger"
                     onClick={(e) => { e.stopPropagation(); closeAllPickers(); setIsTravellerPickerOpen(!isTravellerPickerOpen); }}
                   >
                     <div className="flex items-center gap-1 mb-1">
                       <span className="text-[11px] font-black uppercase tracking-wider text-slate-500 group-hover:text-blue-600 transition-colors">Travellers</span>
                       <ChevronDown size={14} className="text-blue-600 group-hover:translate-y-0.5 transition-transform" />
                     </div>
-                    <div className="flex items-baseline gap-1 mt-1">
+                    <div className="flex items-baseline gap-2 mt-1">
                       <h3 className="text-3xl lg:text-[38px] leading-none font-black text-slate-900">{adults + children + infants}</h3>
+                      <span className="text-xs font-bold text-slate-500">Economy</span>
                     </div>
                     <p className="text-[12px] text-slate-700 font-bold mt-1 flex items-center gap-2.5">
                       <span className="flex items-center gap-0.5" title="Adults"><User size={13} className="text-slate-800" /> {adults}</span>
@@ -1078,25 +1057,6 @@ export default function LandingPage() {
                         }}
                         onClose={() => setIsTravellerPickerOpen(false)}
                       />
-                    </div>
-                  )}
-                  
-                  {/* Cabin Class */}
-                  <div 
-                    className="w-full sm:flex-1 lg:w-[170px] p-3 px-3 lg:px-5 cursor-pointer hover:bg-gradient-to-b hover:from-blue-500/[0.06] hover:to-indigo-500/[0.03] rounded-b-2xl sm:rounded-b-none lg:rounded-r-2xl transition-all group picker-trigger"
-                    onClick={(e) => { e.stopPropagation(); closeAllPickers(); setIsCabinPickerOpen(!isCabinPickerOpen); }}
-                  >
-                    <div className="flex items-center gap-1 mb-1">
-                      <span className="text-[11px] font-black uppercase tracking-wider text-slate-500 group-hover:text-blue-600 transition-colors">Cabin Class</span>
-                      <ChevronDown size={14} className="text-blue-600 group-hover:translate-y-0.5 transition-transform" />
-                    </div>
-                    <p className="text-[15px] font-black text-slate-900 mt-2 leading-tight truncate" title={cabinClass}>
-                      {cabinClass}
-                    </p>
-                  </div>
-                  {isCabinPickerOpen && (
-                    <div className="absolute top-[100%] right-0 z-[100] mt-1 shadow-2xl picker-popup" onClick={e => e.stopPropagation()}>
-                      <CabinClassPicker cabinClass={cabinClass} onChange={(c) => { setCabinClass(c); setIsCabinPickerOpen(false); }} />
                     </div>
                   )}
                 </div>
