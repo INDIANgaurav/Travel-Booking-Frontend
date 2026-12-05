@@ -135,6 +135,14 @@ export const useAdminSocket = () => {
       ), { duration: 6000, position: 'top-right' });
     });
 
+    newSocket.on('ticket_created', (ticket: any) => {
+      window.dispatchEvent(new CustomEvent('ticket_created', { detail: ticket }));
+    });
+
+    newSocket.on('ticket_updated', (ticket: any) => {
+      window.dispatchEvent(new CustomEvent('ticket_updated', { detail: ticket }));
+    });
+
     setSocket(newSocket);
 
     return () => {

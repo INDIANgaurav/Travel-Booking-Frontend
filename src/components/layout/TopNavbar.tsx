@@ -417,12 +417,16 @@ export default function TopNavbar({ forceWhite = false, portalMode = false, onPr
               {(user?.roles?.includes('SUPER_ADMIN') || user?.roles?.includes('SUB_ADMIN')) && (
                 <button 
                   onClick={() => navigate('/admin/notifications')}
+                  aria-label="Admin notifications"
                   className={`relative p-2 rounded-full transition-colors ${isDarkText ? 'hover:bg-gray-100 text-gray-700' : 'hover:bg-white/10 text-white'}`}
                 >
-                  <Bell size={20} />
+                  <Bell size={20} className={unreadCount > 0 ? 'animate-pulse text-amber-400' : ''} />
                   {unreadCount > 0 && (
-                    <span className="absolute top-0 right-0 transform translate-x-1/4 -translate-y-1/4 bg-red-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full border-2 border-white min-w-[20px] text-center">
-                      {unreadCount > 99 ? '99+' : unreadCount}
+                    <span className="absolute top-0 right-0 transform translate-x-1/4 -translate-y-1/4 flex items-center justify-center">
+                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
+                      <span className="relative bg-red-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full border-2 border-white min-w-[20px] text-center">
+                        {unreadCount > 99 ? '99+' : unreadCount}
+                      </span>
                     </span>
                   )}
                 </button>

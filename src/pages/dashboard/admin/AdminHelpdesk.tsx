@@ -37,6 +37,7 @@ interface Ticket {
 export default function AdminHelpdesk() {
   const [tickets, setTickets] = useState<Ticket[]>([]);
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
   const [selectedTicket, setSelectedTicket] = useState<Ticket | null>(null);
   const [replyMessage, setReplyMessage] = useState('');
   const [sendingReply, setSendingReply] = useState(false);
@@ -64,9 +65,43 @@ export default function AdminHelpdesk() {
     fetchTickets();
   }, [statusFilter, roleFilter]);
 
-  const fetchTickets = async () => {
+  useEffect(() => {
+    chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+  }, [selectedTicket?._id, selectedTicket?.messages?.length]);
+
+  useEffect(() => {
+    const onTicketCreated = (e: Event) => {
+      const newTicket = (e as CustomEvent).detail as Ticket | undefined;
+      if (!newTicket?._id) return;
+      setTickets((prev) => (prev.some((t) => t._id === newTicket._id) ? prev : [newTicket, ...prev]));
+    };
+
+    const onTicketUpdated = (e: Event) => {
+      const updated = (e as CustomEvent).detail as Ticket | undefined;
+      if (!updated?._id) return;
+      setTickets((prev) => {
+        const exists = prev.some((t) => t._id === updated._id);
+        const next = exists ? prev.map((t) => (t._id === updated._id ? updated : t)) : [updated, ...prev];
+        return [...next].sort((a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime());
+      });
+      setSelectedTicket((prev) => (prev?._id === updated._id ? updated : prev));
+    };
+
+    window.addEventListener('ticket_created', onTicketCreated);
+    window.addEventListener('ticket_updated', onTicketUpdated);
+    return () => {
+      window.removeEventListener('ticket_created', onTicketCreated);
+      window.removeEventListener('ticket_updated', onTicketUpdated);
+    };
+  }, []);
+
+  const fetchTickets = async (silent = false) => {
     try {
-      setLoading(true);
+      if (silent) {
+        setRefreshing(true);
+      } else {
+        setLoading(true);
+      }
       let url = '/api/tickets';
       const params = new URLSearchParams();
       if (statusFilter !== 'All') params.append('status', statusFilter);
@@ -77,12 +112,18 @@ export default function AdminHelpdesk() {
 
       const res = await api.get(url);
       if (res.data.success) {
-        setTickets(res.data.data);
+        const freshList: Ticket[] = res.data.data;
+        setTickets(freshList);
+        setSelectedTicket((prev) => {
+          if (!prev) return prev;
+          return freshList.find((t) => t._id === prev._id) || prev;
+        });
       }
     } catch (error: any) {
       toast.error('Failed to load tickets');
     } finally {
       setLoading(false);
+      setRefreshing(false);
     }
   };
 
@@ -94,16 +135,14 @@ export default function AdminHelpdesk() {
     try {
       const res = await api.post(`/api/tickets/${selectedTicket._id}/reply`, { message: replyMessage });
       if (res.data.success) {
-        toast.success('Reply sent');
         setReplyMessage('');
-        
-        // Re-fetch only the selected ticket to update messages
-        const updatedRes = await api.get(`/api/tickets/${selectedTicket._id}`);
-        setSelectedTicket(updatedRes.data.data);
-        // Also refresh ticket list to update last-updated time
-        fetchTickets();
-        // Scroll to bottom
-        setTimeout(() => chatEndRef.current?.scrollIntoView({ behavior: 'smooth' }), 100);
+        const updated: Ticket = res.data.data;
+        setSelectedTicket(updated);
+        setTickets((prev) =>
+          [...prev.map((t) => (t._id === updated._id ? updated : t))].sort(
+            (a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime()
+          )
+        );
       }
     } catch (error) {
       toast.error('Failed to send reply');
@@ -118,9 +157,9 @@ export default function AdminHelpdesk() {
       const res = await api.put(`/api/tickets/${selectedTicket._id}/status`, { status });
       if (res.data.success) {
         toast.success(`Ticket marked as ${status}`);
-        const updatedRes = await api.get(`/api/tickets/${selectedTicket._id}`);
-        setSelectedTicket(updatedRes.data.data);
-        fetchTickets();
+        const updated: Ticket = res.data.data;
+        setSelectedTicket(updated);
+        setTickets((prev) => prev.map((t) => (t._id === updated._id ? updated : t)));
       }
     } catch (error) {
       toast.error('Failed to update status');
@@ -176,11 +215,12 @@ export default function AdminHelpdesk() {
               <MessageSquare size={20} className="text-blue-600" /> Admin Helpdesk
             </h2>
             <button 
-              onClick={fetchTickets}
-              className="p-1.5 text-gray-500 hover:bg-gray-200 hover:text-blue-600 rounded-full transition-colors"
+              onClick={() => fetchTickets(true)}
+              disabled={refreshing}
+              className="p-1.5 text-gray-500 hover:bg-gray-200 hover:text-blue-600 rounded-full transition-colors disabled:opacity-60"
               title="Refresh Tickets"
             >
-              <RefreshCw size={16} />
+              <RefreshCw size={16} className={refreshing ? 'animate-spin' : ''} />
             </button>
           </div>
           <div className="flex gap-2">
@@ -326,12 +366,20 @@ export default function AdminHelpdesk() {
           </div>
 
           {/* Chat History */}
-          <div className="flex-1 overflow-y-auto p-4 bg-gray-50/30 flex flex-col gap-4">
+          <div
+            className="flex-1 overflow-y-auto p-5 flex flex-col gap-3.5"
+            style={{
+              backgroundColor: '#e8eef8',
+              backgroundImage:
+                'radial-gradient(rgba(30, 64, 175, 0.12) 1.25px, transparent 1.25px), linear-gradient(135deg, #e8f0fe 0%, #eef2f9 50%, #e0e7ff 100%)',
+              backgroundSize: '20px 20px, 100% 100%',
+            }}
+          >
             {/* Initial Request as first message */}
             <div className="flex justify-start">
-              <div className="bg-white border border-gray-200 text-gray-800 rounded-2xl rounded-tl-sm px-4 py-3 max-w-[80%] shadow-sm">
-                <div className="text-xs text-gray-500 mb-1">{selectedTicket.user?.name} - Initial Request</div>
-                <p className="text-sm whitespace-pre-wrap">{selectedTicket.description}</p>
+              <div className="bg-white/95 backdrop-blur-sm border border-slate-200/80 text-gray-800 rounded-2xl rounded-tl-sm px-4 py-3 max-w-[80%] shadow-sm">
+                <div className="text-[11px] font-semibold text-indigo-600 mb-1">{selectedTicket.user?.name} • Initial Request</div>
+                <p className="text-sm leading-relaxed whitespace-pre-wrap">{selectedTicket.description}</p>
               </div>
             </div>
 
@@ -339,12 +387,12 @@ export default function AdminHelpdesk() {
               const senderRoles = typeof msg.sender !== 'string' ? (msg.sender.roles || []) : [];
               const isAdminMsg = senderRoles.includes('SUPER_ADMIN') || senderRoles.includes('SUB_ADMIN');
               return (
-                <div key={index} className={`flex ${isAdminMsg ? 'justify-end' : 'justify-start'}`}>
-                  <div className={`${isAdminMsg ? 'bg-blue-600 text-white rounded-tr-sm' : 'bg-white border border-gray-200 text-gray-800 rounded-tl-sm'} rounded-2xl px-4 py-3 max-w-[80%] shadow-sm`}>
-                    <div className={`text-xs mb-1 ${isAdminMsg ? 'text-blue-200' : 'text-gray-500'}`}>
-                      {isAdminMsg ? 'You (Admin)' : (typeof msg.sender !== 'string' ? msg.sender.name : 'User')} - {new Date(msg.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                <div key={msg._id || index} className={`flex ${isAdminMsg ? 'justify-end' : 'justify-start'}`}>
+                  <div className={`${isAdminMsg ? 'bg-gradient-to-br from-blue-600 to-indigo-600 text-white rounded-tr-sm shadow-blue-500/20' : 'bg-white/95 backdrop-blur-sm border border-slate-200/80 text-gray-800 rounded-tl-sm'} rounded-2xl px-4 py-2.5 max-w-[80%] shadow-md`}>
+                    <div className={`text-[11px] font-medium mb-1 ${isAdminMsg ? 'text-blue-100' : 'text-slate-500'}`}>
+                      {isAdminMsg ? 'You (Admin)' : (typeof msg.sender !== 'string' ? msg.sender.name : 'User')} • {new Date(msg.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                     </div>
-                    <p className="text-sm whitespace-pre-wrap">{msg.message}</p>
+                    <p className="text-sm leading-relaxed whitespace-pre-wrap">{msg.message}</p>
                   </div>
                 </div>
               );
@@ -385,9 +433,20 @@ export default function AdminHelpdesk() {
           )}
         </div>
       ) : (
-        <div className="hidden md:flex w-2/3 bg-gray-50/50 rounded-xl border border-dashed border-gray-200 items-center justify-center text-gray-400 flex-col">
-          <MessageSquare size={48} className="mb-4 opacity-20" />
-          <p>Select a ticket to view details</p>
+        <div
+          className="hidden md:flex w-2/3 rounded-2xl border border-slate-200/80 shadow-lg shadow-slate-900/5 items-center justify-center text-slate-600 flex-col"
+          style={{
+            backgroundColor: '#e8eef8',
+            backgroundImage:
+              'radial-gradient(rgba(30, 64, 175, 0.12) 1.25px, transparent 1.25px), linear-gradient(135deg, #e8f0fe 0%, #eef2f9 50%, #e0e7ff 100%)',
+            backgroundSize: '20px 20px, 100% 100%',
+          }}
+        >
+          <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-[#0f294d] to-[#1d4ed8] shadow-lg flex items-center justify-center text-white mb-4">
+            <MessageSquare size={28} />
+          </div>
+          <p className="font-bold text-slate-800 text-base">Select a ticket to view live chat</p>
+          <p className="text-xs text-slate-500 mt-1">New tickets and messages appear here in real time</p>
         </div>
       )}
     </div>
