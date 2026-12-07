@@ -147,12 +147,20 @@ export default function ScrollAirplane() {
     const animate = () => {
       if (pathRef.current && pathLength > 0) {
         currentLengthRef.current += (targetLengthRef.current - currentLengthRef.current) * 0.08;
+
+        // Snap cleanly to 0 when scrolled back to top so no leftover dash tail remains under the logo
+        if (targetLengthRef.current === 0 && currentLengthRef.current < 3) {
+          currentLengthRef.current = 0;
+        }
         
-        if (Math.abs(targetLengthRef.current - currentLengthRef.current) > 0.3 || !isInitialized.current) {
+        if (Math.abs(targetLengthRef.current - currentLengthRef.current) > 0.1 || currentLengthRef.current === 0 || !isInitialized.current) {
           isInitialized.current = true;
           
           if (maskPathRef.current) {
             maskPathRef.current.style.strokeDashoffset = `${pathLength - currentLengthRef.current}`;
+          }
+          if (pathRef.current) {
+            pathRef.current.style.opacity = window.scrollY <= 10 || currentLengthRef.current < 8 ? '0' : '0.38';
           }
           
           const point = pathRef.current.getPointAtLength(currentLengthRef.current);
@@ -222,12 +230,13 @@ export default function ScrollAirplane() {
           ref={pathRef}
           d={pathData}
           fill="none"
-          stroke="#bfdbfe"
-          strokeWidth="4"
+          stroke="#2563eb"
+          strokeWidth="3.5"
           strokeDasharray="8 8"
           strokeLinecap="round"
           mask="url(#airplane-mask)"
-          className="opacity-20 transition-opacity duration-300"
+          style={{ opacity: 0 }}
+          className="transition-opacity duration-200"
         />
       </svg>
       

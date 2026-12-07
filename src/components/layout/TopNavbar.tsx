@@ -103,11 +103,11 @@ export default function TopNavbar({ forceWhite = false, portalMode = false, onPr
 
   useEffect(() => {
     const handleScroll = () => {
-      setIsScrolled(window.scrollY > 10);
+      setIsScrolled(window.scrollY > 20);
     };
     // Initialize immediately on mount in case of mid-page reloads
     handleScroll();
-    window.addEventListener('scroll', handleScroll);
+    window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
@@ -116,7 +116,7 @@ export default function TopNavbar({ forceWhite = false, portalMode = false, onPr
   
   const navBgClass = portalMode 
     ? 'bg-[#1e3a8a] border-[#1e3a8a] py-3 shadow-md' 
-    : (isNavWhite ? 'bg-white shadow-md border-gray-200 py-3' : 'bg-transparent border-transparent py-4');
+    : (isNavWhite ? 'bg-white/95 backdrop-blur-md shadow-md border-gray-200/80 py-3' : 'bg-transparent border-transparent py-4');
 
   const handleLogout = async () => {
     const isConfirmed = await confirm({
@@ -304,7 +304,7 @@ export default function TopNavbar({ forceWhite = false, portalMode = false, onPr
         )}
         
         <nav 
-          className={`w-full transition-all duration-300 border-b ${navBgClass}`}
+          className={`w-full transition-[background-color,box-shadow,border-color,padding,backdrop-filter] duration-500 ease-out border-b ${navBgClass}`}
         >
         <div className={`${portalMode ? 'w-full' : 'max-w-[1200px] mx-auto'} px-6 flex justify-between items-center`}>
           
@@ -359,12 +359,6 @@ export default function TopNavbar({ forceWhite = false, portalMode = false, onPr
               </>
             ) : !isAdmin ? (
               <>
-                {/* List Your Property */}
-                <Link to="/partner/connect" className={`hidden lg:flex items-center gap-1.5 cursor-pointer transition px-2.5 py-1 rounded-md ${isDarkText ? 'text-gray-700 hover:bg-gray-100' : 'text-white hover:bg-white/10'}`}>
-                  <Building2 size={16} className="text-orange-500" />
-                  <span className="text-xs font-semibold">List Your Property</span>
-                </Link>
-
                 {/* My Trips */}
                 {isAuthenticated ? (
                   <Link to="/dashboard/bookings" className={`hidden lg:flex items-center gap-1.5 cursor-pointer transition px-2.5 py-1 rounded-md ${isDarkText ? 'text-gray-700 hover:bg-gray-100' : 'text-white hover:bg-white/10'}`}>
@@ -432,8 +426,14 @@ export default function TopNavbar({ forceWhite = false, portalMode = false, onPr
                 </button>
               )}
 
-              {/* Agent Announcements */}
+              {/* Agent Announcements (B2B / Supplier / Admin only — hidden for B2C customers) */}
               {isAuthenticated && (
+                isAdmin ||
+                user?.role === 'B2B_AGENT' ||
+                user?.role === 'SUPPLIER_AGENT' ||
+                user?.roles?.includes('B2B_AGENT') ||
+                user?.roles?.includes('SUPPLIER_AGENT')
+              ) && (
                 <div className="relative" ref={announcementsRef}>
                   <button 
                     onClick={() => {
@@ -556,11 +556,6 @@ export default function TopNavbar({ forceWhite = false, portalMode = false, onPr
                                 <Heart size={16} className="text-[#ff4f4f] fill-[#ff4f4f]" /> Wishlist
                               </div>
                             </>
-                          )}
-                          {!isAdmin && user?.role !== 'B2B_AGENT' && (
-                            <div onClick={() => { navigate('/partner/connect'); setIsDropdownOpen(false); }} className="px-4 py-3 hover:bg-blue-50 flex items-center gap-3 cursor-pointer text-slate-700 font-medium text-sm transition-colors">
-                              <Building2 size={16} className="text-orange-500" /> List Your Property
-                            </div>
                           )}
                         </div>
                       {(user?.roles?.includes('USER') || user?.role === 'USER' || (!user?.roles?.includes('B2B_AGENT') && !user?.roles?.includes('SUPER_ADMIN') && !user?.roles?.includes('SUPPLIER_AGENT') && user?.role !== 'B2B_AGENT' && user?.role !== 'SUPER_ADMIN' && user?.role !== 'SUPPLIER_AGENT' && user?.role !== 'SUB_ADMIN')) && (

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, Suspense, lazy } from 'react';
 import { useNavigate, Link, useSearchParams } from 'react-router-dom';
 import { Plane, Building2, Map, Search, Globe, Shield, CreditCard, ChevronRight, User, Briefcase, Calendar, ChevronDown, Bus, Car, Navigation, Ticket, Users, Gift, History, ArrowRightLeft, Baby, Smile, Heart, Share2, ThumbsUp, X, Check, EyeOff, Eye, Sparkles, Copy, ArrowRight, Plus } from 'lucide-react';
 import toast from 'react-hot-toast';
@@ -11,6 +11,7 @@ import TopNavbar from '../../components/layout/TopNavbar';
 import ChatBot from '../../components/common/ChatBot';
 import ScrollAirplane from '../../components/common/ScrollAirplane';
 import InteractiveGlobe from '../../components/common/InteractiveGlobe';
+const HeroThreeBackground = lazy(() => import('../../components/common/HeroThreeBackground'));
 
 import CustomCalendar from '../../components/common/CustomCalendar';
 import DualMonthCalendar from '../../components/ui/DualMonthCalendar';
@@ -545,24 +546,19 @@ export default function LandingPage() {
       />
 
       {/* Massive Hero Section */}
-      <div className={`relative ${activeFestiveBanner && activeFestiveBanner.showTopStrip && !isBannerDismissed ? 'pt-24 sm:pt-28 lg:pt-32' : 'pt-16 pb-20 lg:pt-20 lg:pb-24'} pb-20 lg:pb-24 bg-[#00224f]`}>
+      <div className={`relative min-h-screen flex flex-col justify-center ${activeFestiveBanner && activeFestiveBanner.showTopStrip && !isBannerDismissed ? 'pt-22 sm:pt-24 lg:pt-26' : 'pt-16 lg:pt-20'} pb-10 lg:pb-12 bg-[#00224f]`}>
         
-        {/* Dynamic Background Elements */}
-          <div className="absolute inset-0 z-0 overflow-hidden bg-[#001f3f]">
-            {/* Main Image with slow zoom effect */}
-            <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1436491865332-7a61a109cc05?q=80&w=2074&auto=format&fit=crop')] bg-cover bg-center opacity-80" style={{ animation: 'zoomInOut 30s infinite alternate ease-in-out' }}></div>
+        {/* Dynamic Custom 3D Aviation Background (Zero external images) */}
+          <div className="absolute inset-0 z-0 overflow-hidden bg-[radial-gradient(ellipse_at_top,#102a5c_0%,#081433_52%,#04091d_100%)]">
+            {/* Subtle atmospheric aurora glow */}
+            <div className="absolute -top-24 left-1/4 w-[520px] h-[320px] rounded-full bg-sky-500/15 blur-3xl pointer-events-none"></div>
+            <div className="absolute top-10 right-1/4 w-[420px] h-[280px] rounded-full bg-indigo-500/15 blur-3xl pointer-events-none"></div>
+            {/* Interactive Three.js 3D Sky, Particle Wave & Flying Airplanes */}
+            <Suspense fallback={null}>
+              <HeroThreeBackground />
+            </Suspense>
             
-            {/* Atmospheric Sky Vignette */}
-            <div className="absolute inset-0 bg-gradient-to-b from-[#070b24]/90 via-[#0b1031]/75 to-[#031538]/95 pointer-events-none"></div>
-            {/* Smooth transition into page content at the very bottom */}
-            <div className="absolute bottom-0 left-0 right-0 h-28 bg-gradient-to-t from-white via-white/80 to-transparent pointer-events-none z-10"></div>
-            
-            {/* Extra inline style for the subtle zoom animation */}
             <style>{`
-              @keyframes zoomInOut {
-                0% { transform: scale(1); }
-                100% { transform: scale(1.1); }
-              }
               @keyframes fadeInUp {
                 0% { opacity: 0; transform: translateY(20px); }
                 100% { opacity: 1; transform: translateY(0); }
@@ -572,17 +568,17 @@ export default function LandingPage() {
         <div className={`mx-auto w-full px-4 relative z-40 transition-all duration-300 max-w-[1250px]`}>
           
           {/* Welcome Headline */}
-            <div className="text-center mb-7 lg:mb-9 animate-[fadeInUp_1s_ease-out]">
-              <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-white text-xs font-bold mb-3.5 shadow-sm">
+            <div className="text-center mb-4 lg:mb-5 animate-[fadeInUp_1s_ease-out]">
+              <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-white text-xs font-bold mb-2.5 shadow-sm">
                 <Sparkles size={14} className="text-amber-300 animate-pulse" />
                 <span>Special Deals & Guaranteed Best Fares</span>
               </div>
-              <h1 className="text-4xl md:text-5xl lg:text-6xl font-black text-white mb-2 tracking-tight drop-shadow-[0_4px_24px_rgba(0,0,0,0.45)]">
+              <h1 className="text-4xl md:text-5xl lg:text-6xl font-black text-white mb-1.5 tracking-tight drop-shadow-[0_4px_24px_rgba(0,0,0,0.45)]">
                 Let's Book Your <span className="text-transparent bg-clip-text bg-gradient-to-r from-sky-200 via-indigo-200 to-purple-200">Dream Vacation</span>
               </h1>
             </div>
-          {/* Top Tabs Pill - Floating Glass Capsule */}
-          <div className="flex bg-white/85 backdrop-blur-2xl border border-white/90 rounded-full shadow-[0_12px_36px_rgba(0,18,50,0.18),0_0_0_1px_rgba(255,255,255,0.7)_inset] items-center justify-center p-1.5 mx-auto relative z-30 w-fit mb-[-24px] lg:mb-[-28px] gap-2">
+          {/* Top Tabs Pill - Dark Midnight Glass Capsule */}
+          <div className="flex bg-[#0c1d42]/95 backdrop-blur-xl border border-sky-400/30 rounded-full shadow-[0_12px_36px_rgba(2,12,40,0.65)] items-center justify-center p-1.5 mx-auto relative z-30 w-fit mb-[-24px] lg:mb-[-28px] gap-2">
             {[
               { name: 'Flights', icon: Plane }
             ].map(tab => {
@@ -606,18 +602,18 @@ export default function LandingPage() {
             })}
           </div>
 
-          {/* Main Glass Card */}
+          {/* Main Dark Midnight Glass Search Card */}
           <div className="relative z-20">
-            {/* Ambient Backlight Glow */}
-            <div className="absolute -inset-1 bg-gradient-to-r from-blue-500/25 via-indigo-500/20 to-sky-400/25 rounded-3xl blur-2xl opacity-75 -z-10 pointer-events-none"></div>
+            {/* Ambient Sky-Blue & Indigo Backlight Glow */}
+            <div className="absolute -inset-1.5 bg-gradient-to-r from-sky-400/30 via-blue-500/25 to-indigo-400/30 rounded-[30px] blur-2xl opacity-85 -z-10 pointer-events-none"></div>
 
-            <div className="bg-white/[0.84] backdrop-blur-2xl rounded-3xl border border-white/90 shadow-[0_25px_65px_-15px_rgba(8,30,80,0.22),0_0_0_1px_rgba(255,255,255,0.7)_inset] pt-9 lg:pt-12 pb-14 lg:pb-16 px-4 sm:px-6 lg:px-8 relative">
+            <div className="bg-[#0b1938]/80 backdrop-blur-2xl rounded-[26px] border border-sky-300/20 shadow-[0_30px_80px_-15px_rgba(2,10,35,0.85),0_0_0_1px_rgba(255,255,255,0.06)_inset] pt-7 lg:pt-9 pb-9 lg:pb-10 px-4 sm:px-6 lg:px-8 relative">
             
             {activeTab === 'Flights' ? (
-              <div className="pb-6 lg:pb-8">
+              <div className="pb-3 lg:pb-4">
                 {/* Flight Types & Tagline */}
-                <div className="flex flex-wrap items-center justify-between gap-3 mb-5 lg:mb-6 relative">
-                  <div className="inline-flex items-center p-1 bg-slate-900/[0.04] backdrop-blur-md border border-slate-200/60 rounded-full gap-1">
+                <div className="flex flex-wrap items-center justify-between gap-3 mb-4 lg:mb-5 relative">
+                  <div className="inline-flex items-center p-1 bg-white/10 backdrop-blur-md border border-white/15 rounded-full gap-1">
                     {[
                       { label: 'One Way', value: 'One Way' },
                       { label: 'Round Trip', value: 'Round Trip' },
@@ -649,19 +645,19 @@ export default function LandingPage() {
                           }}
                           className={`flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-black transition-all duration-200 cursor-pointer ${
                             isSelected 
-                              ? 'bg-white text-blue-700 shadow-[0_2px_8px_rgba(0,0,0,0.08)] border border-slate-200/70' 
-                              : 'text-slate-600 hover:text-slate-900 hover:bg-white/40'
+                              ? 'bg-white text-[#0f294d] shadow-[0_4px_12px_rgba(0,0,0,0.2)]' 
+                              : 'text-blue-100/80 hover:text-white hover:bg-white/10'
                           }`}
                         >
-                          <span className={`w-2 h-2 rounded-full transition-all ${isSelected ? 'bg-blue-600 scale-100 ring-2 ring-blue-200' : 'bg-slate-300'}`}></span>
+                          <span className={`w-2 h-2 rounded-full transition-all ${isSelected ? 'bg-blue-600 scale-100 ring-2 ring-blue-200' : 'bg-white/40'}`}></span>
                           {item.label}
                         </button>
                       );
                     })}
                   </div>
                   
-                  <div className="hidden lg:inline-flex items-center gap-2 text-xs font-bold text-slate-600 bg-white/70 backdrop-blur-xs border border-white/80 px-3.5 py-1.5 rounded-full shadow-xs">
-                    <Plane size={13} className="text-blue-600" />
+                  <div className="hidden lg:inline-flex items-center gap-2 text-xs font-bold text-sky-100 bg-white/10 backdrop-blur-md border border-white/15 px-3.5 py-1.5 rounded-full">
+                    <Plane size={13} className="text-sky-400" />
                     <span>Book International and Domestic Flights</span>
                   </div>
                 </div>
@@ -1249,10 +1245,10 @@ export default function LandingPage() {
             <div className="absolute -bottom-6 sm:-bottom-7 left-1/2 -translate-x-1/2 z-10 w-[90%] sm:w-auto">
               <button 
                 onClick={handleSearch} 
-                className={`w-full sm:w-auto px-10 md:px-16 py-3.5 sm:py-4 rounded-full text-white font-black text-sm md:text-lg tracking-wider uppercase transition-all duration-300 hover:scale-105 active:scale-95 flex items-center justify-center gap-3 border border-white/30 shadow-[0_12px_32px_rgba(37,99,235,0.45)] hover:shadow-[0_16px_38px_rgba(37,99,235,0.6)] ${
+                className={`w-full sm:w-auto px-10 md:px-16 py-3.5 sm:py-4 rounded-full text-white font-black text-sm md:text-lg tracking-wider uppercase transition-all duration-300 hover:scale-105 active:scale-95 flex items-center justify-center gap-3 ring-4 ring-[#0b1938] border border-sky-300/30 shadow-[0_14px_36px_rgba(14,165,233,0.4)] hover:shadow-[0_18px_44px_rgba(14,165,233,0.6)] ${
                   activeTab === 'Hotels' && user?.roles?.includes('B2B_AGENT')
                     ? 'bg-gradient-to-r from-orange-500 via-amber-500 to-orange-600' 
-                    : 'bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-600 bg-[length:200%_auto] hover:bg-right'
+                    : 'bg-gradient-to-r from-[#2563eb] via-[#3b82f6] to-[#0ea5e9] bg-[length:200%_auto] hover:bg-right'
                 }`}
               >
                 <Search size={20} strokeWidth={2.8} className="shrink-0" />
@@ -1263,7 +1259,7 @@ export default function LandingPage() {
           </div>
           
           {/* Explore More Strip */}
-          <div className="text-center mt-12 mb-6">
+          <div className="text-center mt-11 mb-5">
             <button 
               onClick={() => {
                 document.getElementById('destinations')?.scrollIntoView({ behavior: 'smooth' });
@@ -1276,7 +1272,7 @@ export default function LandingPage() {
           </div>
 
           {/* Bottom Pill Banners - Frosted Glass Bar */}
-          <div className="bg-white/80 backdrop-blur-2xl border border-white/80 rounded-2xl lg:rounded-full shadow-[0_12px_40px_rgba(15,23,42,0.12),0_0_0_1px_rgba(255,255,255,0.7)_inset] flex items-center justify-start lg:justify-between px-5 lg:px-8 py-3 mx-auto w-[95%] lg:max-w-[1100px] gap-6 text-sm overflow-x-auto hidden-scrollbar">
+          <div className="bg-white/90 backdrop-blur-2xl border border-white/80 rounded-2xl lg:rounded-full shadow-[0_12px_40px_rgba(15,23,42,0.12),0_0_0_1px_rgba(255,255,255,0.7)_inset] flex items-center justify-start lg:justify-between px-5 lg:px-8 py-2.5 mx-auto w-[95%] lg:max-w-[1100px] gap-6 text-sm overflow-x-auto hidden-scrollbar">
             <div className="flex items-center gap-3 border-r border-slate-200/80 pr-6 shrink-0 cursor-pointer hover:bg-white/60 p-1.5 px-3 rounded-xl transition-all group">
               <div className="w-8 h-8 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center group-hover:bg-blue-600 group-hover:text-white transition-all shadow-xs">
                 <Globe size={18} />
@@ -1424,40 +1420,46 @@ export default function LandingPage() {
       )}
 
       {/* Top Flight Routes Section */}
-      <div className="bg-white py-16 md:py-20 w-full border-t border-gray-100 overflow-hidden relative">
+      <div className="bg-gradient-to-b from-white via-slate-50/50 to-blue-50/40 py-16 md:py-24 w-full overflow-hidden relative">
         {/* Subtle Map Background */}
-        <div className="absolute inset-0 bg-[url('https://upload.wikimedia.org/wikipedia/commons/8/80/World_map_-_low_resolution.svg')] bg-center bg-no-repeat bg-cover opacity-[0.04] pointer-events-none"></div>
+        <div className="absolute inset-0 bg-[url('https://upload.wikimedia.org/wikipedia/commons/8/80/World_map_-_low_resolution.svg')] bg-center bg-no-repeat bg-cover opacity-[0.045] pointer-events-none"></div>
         
         <div className="max-w-7xl mx-auto px-6 relative z-10">
-          <div className="text-center mb-10 md:mb-12">
-            <h2 className="text-3xl md:text-4xl font-black text-gray-900 mb-2">Top Flight Routes</h2>
-            <p className="text-gray-500 font-medium text-sm md:text-base">Most booked destinations across our platform</p>
+          <div className="text-center mb-12 md:mb-14">
+            <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-blue-50 border border-blue-100 text-blue-700 text-xs font-bold uppercase tracking-wider mb-3">
+              <Plane size={13} /> Popular Corridors
+            </span>
+            <h2 className="text-3xl md:text-4xl font-black text-slate-900 mb-2.5 tracking-tight">Top Flight Routes</h2>
+            <p className="text-slate-500 font-medium text-sm md:text-base max-w-xl mx-auto">Most booked domestic & international destinations across our platform</p>
           </div>
           
-          <div className="flex flex-wrap justify-center gap-4 sm:gap-5 md:gap-6 max-w-6xl mx-auto">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 max-w-6xl mx-auto">
             {topFlightRoutes.map((route, i) => (
               <div 
                 key={i}
-                className="w-full sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)] xl:w-[calc(20%-16px)] min-w-[230px] max-w-[320px] flex items-center gap-3.5 bg-white border border-gray-100 hover:border-gray-200 shadow-xs hover:shadow-md p-3.5 rounded-2xl transition-all duration-300"
+                className="group flex items-center gap-4 bg-white/95 backdrop-blur-sm border border-slate-200/80 hover:border-blue-300 shadow-sm hover:shadow-xl hover:shadow-blue-900/5 hover:-translate-y-1 p-4 rounded-2xl transition-all duration-300"
               >
-                <div className="w-14 h-14 md:w-16 md:h-16 rounded-xl overflow-hidden shrink-0 shadow-xs bg-slate-100 relative">
-                  <img src={route.img} alt={route.to} className="w-full h-full object-cover" />
+                <div className="w-16 h-16 md:w-18 md:h-18 rounded-xl overflow-hidden shrink-0 shadow-sm bg-slate-100 relative ring-1 ring-slate-200/60">
+                  <img src={route.img} alt={route.to} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-1.5 text-gray-900 font-bold text-sm md:text-base leading-tight truncate">
-                    <span>{route.from}</span>
-                    <Plane size={13} className="text-blue-500 rotate-90 shrink-0" />
+                  <div className="flex items-center gap-2 text-slate-900 font-extrabold text-base leading-snug">
+                    <span className="truncate">{route.from}</span>
+                    <Plane size={14} className="text-blue-600 rotate-90 shrink-0 group-hover:translate-x-0.5 transition-transform" />
                     <span className="truncate">{route.to}</span>
                   </div>
-                  <div className="text-[11px] font-bold text-gray-500 uppercase tracking-wider mt-1.5 flex items-center gap-1.5">
-                    <span className="bg-blue-50 text-blue-700 px-1.5 py-0.5 rounded font-mono text-[10px]">{route.codeFrom}-{route.codeTo}</span>
+                  <div className="mt-2 flex items-center gap-2 flex-wrap">
+                    <span className="inline-flex items-center whitespace-nowrap bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-100 text-blue-700 px-2 py-0.5 rounded-md font-mono font-bold text-[11px] tracking-wide">
+                      {route.codeFrom} → {route.codeTo}
+                    </span>
                     {route.landmark && (
-                      <span className="text-[10px] text-gray-400 font-medium truncate" title={route.landmark}>
+                      <span className="text-xs text-slate-500 font-medium truncate" title={route.landmark}>
                         {route.landmark}
                       </span>
                     )}
                   </div>
                 </div>
+                <ArrowRight size={16} className="text-slate-300 group-hover:text-blue-600 group-hover:translate-x-1 transition-all shrink-0" />
               </div>
             ))}
           </div>
@@ -1493,7 +1495,7 @@ export default function LandingPage() {
           backgroundSize: "100% 100%",
         }}
       >
-        <div className="max-w-7xl mx-auto px-6 flex flex-col md:flex-row items-center gap-8">
+        <div className="max-w-7xl mx-auto px-6 flex flex-col md:flex-row-reverse items-center gap-8">
           
           <div className="w-full md:w-1/2 z-10">
             <h2 className="text-4xl font-black text-white mb-6">Seamless Travel Experience</h2>
