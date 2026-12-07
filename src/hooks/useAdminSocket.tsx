@@ -145,7 +145,22 @@ export const useAdminSocket = () => {
 
     setSocket(newSocket);
 
+    const handleNotificationsRead = (e: any) => {
+      const detail = e?.detail;
+      if (detail?.all) {
+        setUnreadCount(0);
+      } else if (detail?.id) {
+        setUnreadCount(prev => Math.max(0, prev - 1));
+      } else if (detail?.refresh) {
+        api.get('/api/admin/notifications').then(res => {
+          setUnreadCount(res.data.unreadCount || 0);
+        }).catch(() => {});
+      }
+    };
+    window.addEventListener('admin_notifications_read', handleNotificationsRead);
+
     return () => {
+      window.removeEventListener('admin_notifications_read', handleNotificationsRead);
       newSocket.disconnect();
     };
   }, [currentUser, navigate]);

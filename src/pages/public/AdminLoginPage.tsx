@@ -37,7 +37,8 @@ const AdminLoginPage: React.FC = () => {
     try {
       const response = await api.post('/api/auth/login', { 
         email: email.trim(), 
-        password 
+        password,
+        portal: 'admin',
       });
       const data = response.data;
       const { token, ...user } = data;

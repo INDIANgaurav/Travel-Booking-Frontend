@@ -58,8 +58,10 @@ export default function AdminNotifications() {
       // Optimistically update UI
       if (id) {
         setNotifications(prev => prev.map(n => n._id === id ? { ...n, isRead: true } : n));
+        window.dispatchEvent(new CustomEvent('admin_notifications_read', { detail: { id } }));
       } else {
         setNotifications(prev => prev.map(n => ({ ...n, isRead: true })));
+        window.dispatchEvent(new CustomEvent('admin_notifications_read', { detail: { all: true } }));
         toast.success('All notifications marked as read');
       }
     } catch (error) {
@@ -78,6 +80,7 @@ export default function AdminNotifications() {
     try {
       await api.delete(`/api/admin/notifications/clear?type=${activeFilter}`);
       toast.success('Notifications cleared');
+      window.dispatchEvent(new CustomEvent('admin_notifications_read', { detail: { refresh: true } }));
       fetchNotifications();
     } catch (error) {
       console.error('Failed to clear notifications', error);
