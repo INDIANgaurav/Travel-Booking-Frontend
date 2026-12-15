@@ -242,26 +242,22 @@ export default function WalletPage() {
   const totalPayable = currentAmount + surcharge;
 
   return (
-    <div className="min-h-screen bg-[#F2F2F2] font-sans pb-20 relative">
-      <TopNavbar forceWhite={true} />
-
-      <div className="fixed top-0 left-0 w-full h-[280px] bg-[#0b1031] z-0">
-        <div className="absolute inset-0 bg-gradient-to-t from-gray-900/50 to-transparent"></div>
-      </div>
-      
-      <div className="relative z-10 w-full pt-32 max-w-7xl mx-auto px-6">
-        
-        <div className="text-white mb-8 flex items-center gap-4">
-          <div className="w-16 h-16 bg-blue-500/20 rounded-2xl flex items-center justify-center border border-blue-400/30">
-            <Wallet size={32} className="text-white" />
+    <div className="min-h-screen bg-[#E9EEF5] font-sans pb-24 md:pb-12 relative">
+      {/* Clean Navy Hero Header */}
+      <div className="bg-gradient-to-br from-[#070b24] via-[#0b1031] to-[#040717] text-white pt-6 pb-14 px-4 sm:px-6 border-b border-white/10">
+        <div className="max-w-7xl mx-auto flex items-center gap-3.5 sm:gap-4">
+          <div className="w-12 h-12 sm:w-14 sm:h-14 bg-blue-500/20 rounded-2xl flex items-center justify-center border border-blue-400/30 shrink-0">
+            <Wallet size={26} className="text-white" />
           </div>
           <div>
-            <h1 className="text-3xl font-black">My Wallet</h1>
-            <p className="text-blue-100 font-medium">Manage your balance & transactions</p>
+            <h1 className="text-2xl sm:text-3xl font-black tracking-tight">My Wallet</h1>
+            <p className="text-xs sm:text-sm text-blue-100/85 font-medium mt-0.5">Manage your balance & transactions</p>
           </div>
         </div>
+      </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      <div className="relative z-10 w-full -mt-8 max-w-7xl mx-auto px-4 sm:px-6">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8">
           
           {/* Left Column: Top Up */}
           <div className="lg:col-span-7 space-y-6">

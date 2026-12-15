@@ -546,7 +546,7 @@ export default function LandingPage() {
       />
 
       {/* Massive Hero Section */}
-      <div className={`relative min-h-screen flex flex-col justify-center ${activeFestiveBanner && activeFestiveBanner.showTopStrip && !isBannerDismissed ? 'pt-22 sm:pt-24 lg:pt-26' : 'pt-16 lg:pt-20'} pb-10 lg:pb-12 bg-[#00224f]`}>
+      <div className={`relative min-h-screen flex flex-col justify-center ${activeFestiveBanner && activeFestiveBanner.showTopStrip && !isBannerDismissed ? 'pt-28 sm:pt-28 lg:pt-26' : 'pt-24 sm:pt-24 lg:pt-20'} pb-24 sm:pb-12 bg-[#00224f]`}>
         
         {/* Dynamic Custom 3D Aviation Background (Zero external images) */}
           <div className="absolute inset-0 z-0 overflow-hidden bg-[radial-gradient(ellipse_at_top,#102a5c_0%,#081433_52%,#04091d_100%)]">
@@ -568,17 +568,13 @@ export default function LandingPage() {
         <div className={`mx-auto w-full px-4 relative z-40 transition-all duration-300 max-w-[1250px]`}>
           
           {/* Welcome Headline */}
-            <div className="text-center mb-4 lg:mb-5 animate-[fadeInUp_1s_ease-out]">
-              <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-white text-xs font-bold mb-2.5 shadow-sm">
-                <Sparkles size={14} className="text-amber-300 animate-pulse" />
-                <span>Special Deals & Guaranteed Best Fares</span>
-              </div>
-              <h1 className="text-4xl md:text-5xl lg:text-6xl font-black text-white mb-1.5 tracking-tight drop-shadow-[0_4px_24px_rgba(0,0,0,0.45)]">
+            <div className="text-center mb-4 sm:mb-5 animate-[fadeInUp_1s_ease-out]">
+              <h1 className="text-[26px] sm:text-4xl md:text-5xl lg:text-[52px] leading-tight font-black text-white mb-1 tracking-tight drop-shadow-[0_4px_24px_rgba(0,0,0,0.45)]">
                 Let's Book Your <span className="text-transparent bg-clip-text bg-gradient-to-r from-sky-200 via-indigo-200 to-purple-200">Dream Vacation</span>
               </h1>
             </div>
           {/* Top Tabs Pill - Dark Midnight Glass Capsule */}
-          <div className="flex bg-[#0c1d42]/95 backdrop-blur-xl border border-sky-400/30 rounded-full shadow-[0_12px_36px_rgba(2,12,40,0.65)] items-center justify-center p-1.5 mx-auto relative z-30 w-fit mb-[-24px] lg:mb-[-28px] gap-2">
+          <div className="flex bg-[#0c1d42]/95 backdrop-blur-xl border border-sky-400/30 rounded-full shadow-[0_12px_36px_rgba(2,12,40,0.65)] items-center justify-center p-1 sm:p-1.5 mx-auto relative z-30 w-fit mb-[-20px] sm:mb-[-24px] lg:mb-[-28px] gap-2">
             {[
               { name: 'Flights', icon: Plane }
             ].map(tab => {
@@ -588,14 +584,14 @@ export default function LandingPage() {
                 <button
                   key={tab.name}
                   type="button"
-                  className={`flex items-center gap-2.5 px-6 sm:px-8 py-2.5 rounded-full cursor-pointer transition-all duration-300 font-black text-xs sm:text-sm tracking-wide ${
+                  className={`flex items-center gap-2 px-5 sm:px-7 py-2 sm:py-2.5 rounded-full cursor-pointer transition-all duration-300 font-black text-xs sm:text-sm tracking-wide ${
                     isActive 
                       ? 'bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-600 text-white shadow-[0_4px_18px_rgba(37,99,235,0.45)] scale-[1.02]' 
                       : 'text-slate-600 hover:text-blue-600 hover:bg-white/60'
                   }`}
                   onClick={() => setActiveTab(tab.name)}
                 >
-                  <Icon size={18} className={isActive ? 'text-white' : 'text-slate-500'} />
+                  <Icon size={16} className={isActive ? 'text-white' : 'text-slate-500'} />
                   <span>{tab.name}</span>
                 </button>
               );
@@ -612,8 +608,8 @@ export default function LandingPage() {
             {activeTab === 'Flights' ? (
               <div className="pb-3 lg:pb-4">
                 {/* Flight Types & Tagline */}
-                <div className="flex flex-wrap items-center justify-between gap-3 mb-4 lg:mb-5 relative">
-                  <div className="inline-flex items-center p-1 bg-white/10 backdrop-blur-md border border-white/15 rounded-full gap-1">
+                <div className="flex flex-wrap items-center justify-center lg:justify-between gap-3 mb-4 lg:mb-5 relative">
+                  <div className="inline-flex items-center p-1 bg-white/10 backdrop-blur-md border border-white/15 rounded-full gap-1 max-w-full">
                     {[
                       { label: 'One Way', value: 'One Way' },
                       { label: 'Round Trip', value: 'Round Trip' },
@@ -643,13 +639,13 @@ export default function LandingPage() {
                               });
                             }
                           }}
-                          className={`flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-black transition-all duration-200 cursor-pointer ${
+                          className={`flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 rounded-full text-[11px] sm:text-xs font-black whitespace-nowrap transition-all duration-200 cursor-pointer ${
                             isSelected 
                               ? 'bg-white text-[#0f294d] shadow-[0_4px_12px_rgba(0,0,0,0.2)]' 
                               : 'text-blue-100/80 hover:text-white hover:bg-white/10'
                           }`}
                         >
-                          <span className={`w-2 h-2 rounded-full transition-all ${isSelected ? 'bg-blue-600 scale-100 ring-2 ring-blue-200' : 'bg-white/40'}`}></span>
+                          <span className={`w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full transition-all shrink-0 ${isSelected ? 'bg-blue-600 scale-100 ring-2 ring-blue-200' : 'bg-white/40'}`}></span>
                           {item.label}
                         </button>
                       );
@@ -772,7 +768,13 @@ export default function LandingPage() {
                             <p className="text-[11px] text-slate-500 font-semibold mt-1">{format(leg.date, 'EEEE')}</p>
 
                             {isPickerOpen && activeMultiPicker?.type === 'date' && (
-                              <div className="absolute top-[100%] left-0 sm:left-[-80px] z-[100] mt-1 shadow-2xl picker-popup" onClick={e => e.stopPropagation()}>
+                              <div
+                                className="fixed inset-0 z-[120] bg-slate-950/50 backdrop-blur-[2px] flex items-center justify-center p-4 sm:p-0 sm:bg-transparent sm:backdrop-blur-none sm:block sm:inset-auto sm:absolute sm:top-[100%] sm:left-[-80px] sm:mt-1 picker-popup"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  if (window.innerWidth < 640) setActiveMultiPicker(null);
+                                }}
+                              >
                                 <CustomCalendar
                                   startDate={leg.date}
                                   endDate={null}
@@ -982,7 +984,13 @@ export default function LandingPage() {
                   )}
 
                   {activeDatePicker === 'depart' && (
-                    <div className="absolute top-[100%] sm:top-[calc(100%-4px)] left-0 sm:left-[-80px] z-[100] mt-1 sm:mt-0 shadow-2xl picker-popup" onClick={e => e.stopPropagation()}>
+                    <div
+                      className="fixed inset-0 z-[120] bg-slate-950/50 backdrop-blur-[2px] flex items-center justify-center p-4 sm:p-0 sm:bg-transparent sm:backdrop-blur-none sm:block sm:inset-auto sm:absolute sm:top-[calc(100%-4px)] sm:left-[-80px] picker-popup"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        if (window.innerWidth < 640) setActiveDatePicker(null);
+                      }}
+                    >
                       <CustomCalendar 
                         startDate={departureDate} 
                         endDate={null}
@@ -999,7 +1007,13 @@ export default function LandingPage() {
                   )}
 
                   {activeDatePicker === 'return' && tripType === 'Round Trip' && (
-                    <div className="absolute top-[100%] sm:top-[calc(100%-4px)] right-0 sm:left-[-80px] sm:right-auto z-[100] mt-1 sm:mt-0 shadow-2xl picker-popup" onClick={e => e.stopPropagation()}>
+                    <div
+                      className="fixed inset-0 z-[120] bg-slate-950/50 backdrop-blur-[2px] flex items-center justify-center p-4 sm:p-0 sm:bg-transparent sm:backdrop-blur-none sm:block sm:inset-auto sm:absolute sm:top-[calc(100%-4px)] sm:left-[-80px] picker-popup"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        if (window.innerWidth < 640) setActiveDatePicker(null);
+                      }}
+                    >
                       <CustomCalendar 
                         startDate={returnDate} 
                         endDate={null}
@@ -1192,7 +1206,13 @@ export default function LandingPage() {
                     )}
 
                     {(activeDatePicker === 'depart' || activeDatePicker === 'return') && (
-                      <div className="absolute top-[100%] left-0 sm:left-[-200px] z-[100] mt-1 shadow-2xl picker-popup" onClick={e => e.stopPropagation()}>
+                      <div
+                        className="fixed inset-0 z-[120] bg-slate-950/50 backdrop-blur-[2px] flex items-center justify-center p-4 sm:p-0 sm:bg-transparent sm:backdrop-blur-none sm:block sm:inset-auto sm:absolute sm:top-[100%] sm:left-[-200px] sm:mt-1 picker-popup"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          if (window.innerWidth < 640) setActiveDatePicker(null);
+                        }}
+                      >
                         <DualMonthCalendar 
                           checkIn={departureDate} 
                           checkOut={returnDate}

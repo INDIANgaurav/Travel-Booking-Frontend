@@ -239,8 +239,8 @@ export default function CustomCalendar({ startDate, endDate, minDate, isOneWay, 
   };
 
   return (
-    <div className={`bg-white rounded-xl w-[calc(100vw-32px)] sm:w-[580px] shadow-2xl border border-gray-200 z-50 overflow-visible`} onClick={e => e.stopPropagation()}>
-      <div className="flex items-center justify-between px-3 py-1.5 bg-white border-b border-gray-100">
+    <div className="bg-white rounded-2xl w-[calc(100vw-32px)] max-w-[360px] sm:max-w-none sm:w-[580px] shadow-2xl border border-slate-200 z-50 overflow-hidden" onClick={e => e.stopPropagation()}>
+      <div className="flex items-center justify-between px-4 py-2.5 bg-slate-50/80 border-b border-slate-100 rounded-t-2xl">
         <div className="flex gap-4">
           <div className="font-bold text-gray-900 text-xs sm:text-sm">
             {startDate ? format(startDate, 'd MMM yy') : 'Select Departure'} 

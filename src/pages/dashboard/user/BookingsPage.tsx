@@ -135,10 +135,10 @@ export default function BookingsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F4F6F9] pb-24 font-sans relative">
+    <div className="min-h-screen bg-[#E9EEF5] pb-24 md:pb-12 font-sans relative">
       
       {/* Premium Navy Hero Header Banner */}
-      <div className="relative bg-gradient-to-br from-[#070b24] via-[#0b1031] to-[#040717] text-white pt-8 pb-20 px-6 sm:px-10 border-b border-white/10 shadow-lg overflow-hidden">
+      <div className="relative bg-gradient-to-br from-[#070b24] via-[#0b1031] to-[#040717] text-white pt-6 sm:pt-8 pb-16 sm:pb-20 px-4 sm:px-10 border-b border-white/10 shadow-lg overflow-hidden">
         {/* Ambient Glow & Grid Accents */}
         <div className="absolute top-0 right-0 w-[500px] h-[300px] bg-blue-600/10 blur-[100px] rounded-full pointer-events-none"></div>
         <div className="absolute -bottom-10 left-1/4 w-[400px] h-[200px] bg-indigo-500/10 blur-[90px] rounded-full pointer-events-none"></div>
@@ -265,10 +265,10 @@ export default function BookingsPage() {
                   className="bg-white rounded-2xl border border-slate-200/90 shadow-[0_4px_20px_-4px_rgba(15,23,42,0.06)] hover:shadow-[0_10px_30px_-4px_rgba(15,23,42,0.1)] transition-all duration-300 overflow-hidden"
                 >
                   {/* Top Bar: Status, Booking ID, PNR, Total Fare */}
-                  <div className="px-5 py-4 bg-slate-50/80 border-b border-slate-100 flex flex-wrap items-center justify-between gap-4">
-                    <div className="flex flex-wrap items-center gap-3">
+                  <div className="px-4 sm:px-5 py-3.5 sm:py-4 bg-slate-100/80 border-b border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div className="flex items-center justify-between sm:justify-start gap-3 w-full sm:w-auto">
                       {/* Status Pill */}
-                      <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black tracking-wide uppercase border ${
+                      <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] sm:text-xs font-black tracking-wide uppercase border ${
                         status === 'CONFIRMED' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' :
                         status === 'PENDING' ? 'bg-amber-50 text-amber-700 border-amber-200' :
                         'bg-rose-50 text-rose-700 border-rose-200'
@@ -280,13 +280,23 @@ export default function BookingsPage() {
                         {status}
                       </span>
 
+                      {/* Mobile Total Price (aligned right of status pill) */}
+                      <div className="text-right sm:hidden">
+                        <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block leading-none">Total Fare</span>
+                        <span className="text-lg font-black text-slate-900 tracking-tight">
+                          ₹{booking.totalAmount?.toLocaleString('en-IN') || '0'}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2 sm:gap-3">
                       {/* Booking ID Pill */}
-                      <div className="flex items-center gap-1.5 bg-white border border-slate-200/80 rounded-lg px-2.5 py-1 text-xs text-slate-600 font-semibold shadow-2xs">
-                        <span className="text-slate-400 font-medium">Booking ID:</span>
-                        <span className="font-mono font-bold text-slate-800">{bookingIdStr}</span>
+                      <div className="flex items-center gap-1.5 bg-white border border-slate-200 rounded-lg px-2.5 py-1 text-[11px] sm:text-xs text-slate-600 font-semibold shadow-2xs max-w-full">
+                        <span className="text-slate-400 font-medium shrink-0">ID:</span>
+                        <span className="font-mono font-bold text-slate-800 truncate max-w-[170px] sm:max-w-none">{bookingIdStr}</span>
                         <button
                           onClick={() => handleCopy(bookingIdStr, booking._id + '-bid')}
-                          className="text-slate-400 hover:text-blue-600 transition ml-1"
+                          className="text-slate-400 hover:text-blue-600 transition ml-0.5 shrink-0"
                           title="Copy Booking ID"
                         >
                           {copiedId === booking._id + '-bid' ? <Check size={13} className="text-emerald-600" /> : <Copy size={13} />}
@@ -295,12 +305,12 @@ export default function BookingsPage() {
 
                       {/* Airline PNR Badge */}
                       {pnr && (
-                        <div className="flex items-center gap-1.5 bg-blue-50/80 border border-blue-200/70 rounded-lg px-2.5 py-1 text-xs text-blue-900 font-bold">
+                        <div className="flex items-center gap-1.5 bg-blue-50 border border-blue-200/80 rounded-lg px-2.5 py-1 text-[11px] sm:text-xs text-blue-900 font-bold">
                           <span className="text-blue-600/80 font-medium uppercase text-[10px] tracking-wider">PNR:</span>
                           <span className="font-mono font-black">{pnr}</span>
                           <button
                             onClick={() => handleCopy(pnr, booking._id + '-pnr')}
-                            className="text-blue-400 hover:text-blue-800 transition ml-1"
+                            className="text-blue-400 hover:text-blue-800 transition ml-0.5"
                             title="Copy PNR"
                           >
                             {copiedId === booking._id + '-pnr' ? <Check size={13} className="text-emerald-600" /> : <Copy size={13} />}
@@ -309,8 +319,8 @@ export default function BookingsPage() {
                       )}
                     </div>
 
-                    {/* Total Price */}
-                    <div className="text-right">
+                    {/* Desktop Total Price */}
+                    <div className="hidden sm:block text-right shrink-0">
                       <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Total Fare</span>
                       <span className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
                         ₹{booking.totalAmount?.toLocaleString('en-IN') || '0'}

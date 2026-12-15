@@ -6,7 +6,7 @@ import toast from 'react-hot-toast';
 import Loader from '../../../components/common/Loader';
 
 const defaultSocketUrl = typeof window !== 'undefined' && window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1'
-  ? 'https://travel-go-backend-ozbw.onrender.com'
+  ? 'https://api.yatramandi.com'
   : 'http://localhost:5000';
 const SOCKET_URL = import.meta.env.VITE_API_URL || defaultSocketUrl;
 
@@ -456,23 +456,23 @@ export default function Helpdesk() {
               
               <div>
                 <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Priority</label>
-                <div className="grid grid-cols-3 gap-2.5">
+                <div className="grid grid-cols-3 gap-2">
                   {[
                     { value: 'Low', label: 'Low', dot: 'bg-emerald-500', active: 'border-emerald-500 bg-emerald-50/80 text-emerald-800' },
                     { value: 'Medium', label: 'Medium', dot: 'bg-amber-500', active: 'border-amber-500 bg-amber-50/80 text-amber-800' },
-                    { value: 'High', label: 'High • Urgent', dot: 'bg-red-500', active: 'border-red-500 bg-red-50/80 text-red-800' },
+                    { value: 'High', label: 'High', dot: 'bg-red-500', active: 'border-red-500 bg-red-50/80 text-red-800' },
                   ].map((item) => (
                     <button
                       key={item.value}
                       type="button"
                       onClick={() => setPriority(item.value)}
-                      className={`px-3 py-2 rounded-xl border text-xs font-semibold flex items-center justify-center gap-2 transition ${
+                      className={`px-2 py-2 rounded-xl border text-xs font-semibold whitespace-nowrap flex items-center justify-center gap-1.5 transition ${
                         priority === item.value
                           ? `${item.active} shadow-sm`
                           : 'border-slate-200 bg-slate-50/60 text-slate-600 hover:bg-white hover:border-slate-300'
                       }`}
                     >
-                      <span className={`w-2 h-2 rounded-full ${item.dot}`} />
+                      <span className={`w-2 h-2 rounded-full shrink-0 ${item.dot}`} />
                       {item.label}
                     </button>
                   ))}

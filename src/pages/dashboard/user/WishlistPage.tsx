@@ -7,7 +7,7 @@ export default function WishlistPage() {
   const navigate = useNavigate();
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-[#f7eefe] to-[#f4f7fa] font-sans pb-20 relative overflow-hidden">
+    <div className="min-h-screen bg-gradient-to-b from-[#f0e6fc] to-[#E9EEF5] font-sans pb-24 md:pb-12 relative overflow-hidden">
       {/* Dashed Background Pattern */}
       <div className="absolute inset-0 pointer-events-none opacity-20" style={{ backgroundImage: 'radial-gradient(#c2cce2 2px, transparent 2px)', backgroundSize: '30px 30px' }}></div>
       <svg className="absolute top-0 left-0 w-full h-full pointer-events-none opacity-30" preserveAspectRatio="none">
@@ -15,10 +15,10 @@ export default function WishlistPage() {
         <path d="M 800 400 Q 1100 100 1400 300 T 1900 200" fill="transparent" stroke="#8b9dc3" strokeWidth="2" strokeDasharray="10 15" />
       </svg>
 
-      <div className="max-w-[1200px] mx-auto px-6 pt-24 relative z-10">
+      <div className="max-w-[1200px] mx-auto px-4 sm:px-6 pt-6 sm:pt-10 relative z-10">
         
         {/* Breadcrumb */}
-        <div className="flex items-center gap-2 text-sm font-bold text-gray-900 mb-12">
+        <div className="flex items-center gap-2 text-xs sm:text-sm font-bold text-gray-900 mb-6 sm:mb-10">
           <button onClick={() => navigate('/')} className="hover:text-blue-600">Home</button>
           <span className="text-blue-600">›</span>
           <button onClick={() => navigate('/dashboard/profile')} className="hover:text-blue-600">My Account</button>
@@ -27,10 +27,10 @@ export default function WishlistPage() {
         </div>
 
         {/* Center Content */}
-        <div className="flex flex-col items-center justify-center mt-12">
+        <div className="flex flex-col items-center justify-center mt-4 sm:mt-8">
           
           {/* Polaroid Images Wrapper */}
-          <div className="relative w-full max-w-[600px] h-[350px] flex items-center justify-center mb-8">
+          <div className="relative w-full max-w-[600px] h-[250px] sm:h-[340px] flex items-center justify-center mb-4 sm:mb-8 scale-[0.72] sm:scale-100 origin-center">
             
             {/* Left Polaroid */}
             <div className="absolute left-[10%] transform -rotate-6 hover:rotate-0 hover:z-20 transition-all duration-300">

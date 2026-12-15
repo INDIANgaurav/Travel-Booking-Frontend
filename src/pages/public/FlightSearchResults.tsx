@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useSearchParams, useNavigate, Link, useLocation } from 'react-router-dom';
 import api from '../../services/api';
-import { ChevronDown, Check, Plane, Building2, User, ArrowLeft, ArrowRight, ShieldCheck, SlidersHorizontal, Clock, RotateCcw, Tag } from 'lucide-react';
+import { ChevronDown, ChevronLeft, ChevronRight, Check, Plane, Building2, User, ArrowLeft, ArrowRight, ShieldCheck, SlidersHorizontal, Clock, RotateCcw, Tag } from 'lucide-react';
 import { useSelector, useDispatch } from 'react-redux';
 import {  selectCurrentUser, logout, logoutUserThunk } from '../../store/authSlice';
 import CustomCalendar from '../../components/common/CustomCalendar';
@@ -118,6 +118,7 @@ export default function FlightSearchResults() {
 
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
   const [showFareSummaryModal, setShowFareSummaryModal] = useState(false);
+  const [isMobileSearchOpen, setIsMobileSearchOpen] = useState(false);
 
   // Picker States
   const [activeDatePicker, setActiveDatePicker] = useState<'depart' | 'return' | null>(null);
@@ -345,9 +346,33 @@ export default function FlightSearchResults() {
         </div>
 
         {/* Search Bar Row (Premium Dark) */}
-        <div className="bg-gradient-to-r from-[#0c1a40] to-blue-900 py-3 shadow-lg relative z-30">
+        <div className="bg-gradient-to-r from-[#0c1a40] to-blue-900 py-2.5 md:py-3 shadow-lg relative z-30">
           <div className="max-w-[1200px] mx-auto relative px-3 md:px-0">
-            <div className="flex flex-col md:flex-row items-stretch md:items-center gap-2 md:gap-2 justify-between md:justify-start w-full">
+            {/* Compact Mobile Summary + Toggle Bar */}
+            <div className="flex md:hidden items-center justify-between gap-2 bg-white/10 border border-white/15 rounded-xl px-3 py-2 text-white backdrop-blur-sm">
+              <div className="min-w-0">
+                <div className="flex items-center gap-1.5 text-sm font-black tracking-tight truncate">
+                  <span>{from}</span>
+                  <span className="text-blue-300">→</span>
+                  <span>{to}</span>
+                </div>
+                <p className="text-[11px] text-blue-100/85 font-semibold truncate">
+                  {formatDate(date)}{tripType === 'Round Trip' && returnDate ? ` – ${formatDate(returnDate)}` : ''} • {adults + children + infants} Pax
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsMobileSearchOpen(prev => !prev)}
+                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-blue-500 hover:bg-blue-400 text-white text-xs font-black shrink-0 cursor-pointer transition"
+              >
+                <span>{isMobileSearchOpen ? 'Hide' : 'Modify'}</span>
+                <ChevronDown size={14} className={`transition-transform duration-200 ${isMobileSearchOpen ? 'rotate-180' : ''}`} />
+              </button>
+            </div>
+
+            <div className={`grid transition-all duration-300 ease-out md:block ${isMobileSearchOpen ? 'grid-rows-[1fr] opacity-100 mt-2.5' : 'grid-rows-[0fr] opacity-0 pointer-events-none md:opacity-100 md:pointer-events-auto'}`}>
+              <div className="overflow-hidden min-h-0 md:overflow-visible">
+                <div className="flex flex-col md:flex-row items-stretch md:items-center gap-2 md:gap-2 justify-between md:justify-start w-full">
               
               <div 
                 className="flex flex-col bg-white/10 hover:bg-white/20 border border-white/20 rounded px-3 py-1 cursor-pointer w-full md:w-32 backdrop-blur-sm transition text-white"
@@ -417,11 +442,13 @@ export default function FlightSearchResults() {
               </div>
 
               <button 
-                onClick={(e) => { e.stopPropagation(); handleSearch(); }}
+                onClick={(e) => { e.stopPropagation(); setIsMobileSearchOpen(false); handleSearch(); }}
                 className="bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-400 hover:to-blue-500 text-white font-black tracking-wide text-sm px-8 py-3 rounded-full cursor-pointer transition-all shadow-lg hover:shadow-blue-500/30 transform hover:-translate-y-0.5 w-full md:w-auto mt-2 md:mt-0"
               >
                 SEARCH
               </button>
+            </div>
+              </div>
             </div>
           </div>
 
@@ -499,33 +526,29 @@ export default function FlightSearchResults() {
       </div>
 
       {loading ? (
-        <div className="w-full flex flex-col items-center justify-center py-32 bg-[#f8fafc] min-h-[600px] relative z-10 overflow-hidden">
+        <div className="w-full flex flex-col items-center justify-center py-8 px-4 bg-[#f8fafc] min-h-[calc(100vh-195px)] md:min-h-[540px] relative z-10 overflow-hidden text-center">
           <div className="absolute inset-0 opacity-40 pointer-events-none flex items-center justify-center">
-            <div className="w-64 h-64 bg-blue-200 rounded-full blur-[100px] animate-pulse"></div>
+            <div className="w-56 h-56 md:w-64 md:h-64 bg-blue-200 rounded-full blur-[90px] animate-pulse"></div>
           </div>
           
-          <div className="relative mb-8 z-10 flex flex-col items-center">
-            <div className="mb-8 flex items-center justify-center h-16 w-48 relative">
+          <div className="relative z-10 flex flex-col items-center w-full max-w-md mx-auto">
+            <div className="mb-5 md:mb-7 flex items-center justify-center h-14 md:h-16 w-full relative">
                {/* Animated Wind Lines */}
-               <div className="absolute left-0 top-1/2 -translate-y-1/2 w-32 h-8 overflow-hidden pointer-events-none">
+               <div className="absolute left-1/2 -translate-x-20 top-1/2 -translate-y-1/2 w-16 h-8 overflow-hidden pointer-events-none">
                  <div className="w-full h-full relative animate-[wind_1s_linear_infinite]">
-                    <div className="absolute top-[20%] left-[20%] w-3 h-[2px] bg-blue-300 rounded-full"></div>
-                    <div className="absolute top-[50%] left-[50%] w-8 h-[2px] bg-blue-400 rounded-full"></div>
-                    <div className="absolute top-[80%] left-[10%] w-5 h-[2px] bg-blue-300 rounded-full"></div>
-                 </div>
-                 <div className="w-full h-full relative animate-[wind_1.5s_linear_infinite] delay-75">
-                    <div className="absolute top-[30%] left-[70%] w-6 h-[2px] bg-blue-500 rounded-full"></div>
-                    <div className="absolute top-[70%] left-[40%] w-4 h-[2px] bg-blue-400 rounded-full"></div>
+                    <div className="absolute top-[25%] left-[20%] w-3 h-[2px] bg-blue-300 rounded-full"></div>
+                    <div className="absolute top-[55%] left-[45%] w-6 h-[2px] bg-blue-400 rounded-full"></div>
+                    <div className="absolute top-[80%] left-[15%] w-4 h-[2px] bg-blue-300 rounded-full"></div>
                  </div>
                </div>
                
-               {/* Smooth floating Plane */}
-               <div className="absolute right-0 animate-[float_3s_ease-in-out_infinite]">
-                 <Plane size={56} className="text-blue-600 transform rotate-12 drop-shadow-md" strokeWidth={2} fill="white" />
+               {/* Smooth floating Plane (dead-center) */}
+               <div className="animate-[float_3s_ease-in-out_infinite] flex items-center justify-center">
+                 <Plane size={44} className="text-blue-600 transform rotate-12 drop-shadow-md md:w-14 md:h-14" strokeWidth={2} fill="white" />
                </div>
             </div>
             
-            <h2 className="text-2xl md:text-3xl font-black text-[#0c1a40] tracking-tight mb-2">
+            <h2 className="text-xl sm:text-2xl md:text-3xl font-black text-[#0c1a40] tracking-tight mb-2">
               Searching for the best fares
             </h2>
             <p className="text-sm text-blue-600 font-black uppercase tracking-wider mb-2">
@@ -562,8 +585,8 @@ export default function FlightSearchResults() {
           </div>
         </div>
       ) : (
-        <div className="max-w-7xl mx-auto px-4 xl:px-6 pt-2 pb-6 md:py-6 w-full">
-          <div className="grid grid-cols-1 lg:grid-cols-[280px_1fr] gap-6 items-start">
+        <div className="max-w-7xl mx-auto px-3 sm:px-4 xl:px-6 pt-2 pb-24 md:py-6 w-full">
+          <div className="grid grid-cols-1 lg:grid-cols-[280px_1fr] gap-0 lg:gap-6 items-start">
             {/* Left Filters Sidebar (Fills Desktop Space with Real OTA Controls) */}
             <aside className="hidden lg:flex flex-col gap-4 sticky top-24 z-10">
               <div className="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-5">
@@ -745,7 +768,7 @@ export default function FlightSearchResults() {
             {/* Main Content - Flight Results */}
             <div className="w-full min-w-0">
               {/* Mobile & Tablet Filter Bar */}
-              <div className="flex lg:hidden items-center gap-2 mb-3 overflow-x-auto pb-1">
+              <div className="flex lg:hidden items-center gap-2 mb-2.5 overflow-x-auto pb-1 relative z-10">
                 <button
                   type="button"
                   onClick={() => setIsMobileFiltersOpen(true)}
@@ -815,9 +838,27 @@ export default function FlightSearchResults() {
             {tripType === 'One Way' && (
               <>
                 {/* Date Carousel */}
-                <div className="flex bg-white shadow-sm border border-gray-200 rounded mb-2 md:mb-4 overflow-hidden h-[60px] relative z-10">
-                  <div onClick={() => setSliderOffset(prev => prev - 1)} className="w-10 flex items-center justify-center border-r border-gray-100 text-blue-500 font-black text-xl cursor-pointer hover:bg-gray-50 bg-white">{'<'}</div>
-                  <div className="flex flex-1 divide-x divide-gray-100 text-center text-sm overflow-x-auto hidden-scrollbar">
+                <div className="flex items-stretch bg-white shadow-sm border border-slate-200/90 rounded-xl mb-3 md:mb-4 overflow-hidden h-[62px] relative z-10">
+                  <button
+                    type="button"
+                    aria-label="Previous date"
+                    onClick={() => {
+                      if (window.innerWidth < 640) {
+                        const prevDate = new Date(date);
+                        prevDate.setDate(prevDate.getDate() - 1);
+                        setDate(prevDate);
+                        setSliderOffset(0);
+                      } else {
+                        setSliderOffset(prev => prev - 1);
+                      }
+                    }}
+                    className="w-11 flex items-center justify-center border-r border-slate-100 text-slate-600 hover:text-blue-600 hover:bg-blue-50/70 active:scale-95 transition cursor-pointer bg-white shrink-0"
+                  >
+                    <span className="w-7 h-7 rounded-full bg-slate-100 flex items-center justify-center">
+                      <ChevronLeft size={16} strokeWidth={2.5} />
+                    </span>
+                  </button>
+                  <div className="flex flex-1 divide-x divide-slate-100 text-center text-sm overflow-hidden">
                     {[...Array(7)].map((_, i) => {
                       const d = new Date(date);
                       d.setDate(d.getDate() - 3 + i + sliderOffset);
@@ -849,7 +890,7 @@ export default function FlightSearchResults() {
                              setDate(d);
                              setSliderOffset(0);
                            }}
-                           className={`flex-none w-1/3 md:flex-1 py-2 cursor-pointer ${isSelected ? 'border-b-[3px] border-blue-500 bg-blue-50/50' : 'bg-white hover:bg-gray-50'} ${(i < 2 || i > 4) ? 'hidden md:block' : ''}`}
+                           className={`py-2 px-2 cursor-pointer transition-colors flex flex-col justify-center ${isSelected ? 'border-b-[3px] border-blue-600 bg-blue-50/70' : 'bg-white hover:bg-slate-50'} ${i === 3 ? 'w-full sm:w-1/3 lg:flex-1' : (i === 2 || i === 4) ? 'hidden sm:flex sm:w-1/3 lg:flex-1' : 'hidden lg:flex lg:flex-1'}`}
                         >
                           <p className={`font-bold text-[13px] ${isSelected ? 'text-blue-600' : 'text-gray-900'}`}>
                             {d.toLocaleDateString('en-GB', { weekday: 'short', month: 'short', day: 'numeric' })}
@@ -864,7 +905,25 @@ export default function FlightSearchResults() {
                       );
                     })}
                   </div>
-                  <div onClick={() => setSliderOffset(prev => prev + 1)} className="w-10 flex items-center justify-center border-l border-gray-100 text-blue-500 font-black text-xl cursor-pointer hover:bg-gray-50 bg-white">{'>'}</div>
+                  <button
+                    type="button"
+                    aria-label="Next date"
+                    onClick={() => {
+                      if (window.innerWidth < 640) {
+                        const nextDate = new Date(date);
+                        nextDate.setDate(nextDate.getDate() + 1);
+                        setDate(nextDate);
+                        setSliderOffset(0);
+                      } else {
+                        setSliderOffset(prev => prev + 1);
+                      }
+                    }}
+                    className="w-11 flex items-center justify-center border-l border-slate-100 text-slate-600 hover:text-blue-600 hover:bg-blue-50/70 active:scale-95 transition cursor-pointer bg-white shrink-0"
+                  >
+                    <span className="w-7 h-7 rounded-full bg-slate-100 flex items-center justify-center">
+                      <ChevronRight size={16} strokeWidth={2.5} />
+                    </span>
+                  </button>
                 </div>
 
                 {/* Sorting Tabs */}

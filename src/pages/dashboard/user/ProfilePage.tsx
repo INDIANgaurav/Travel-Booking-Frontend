@@ -203,7 +203,7 @@ export default function ProfilePage() {
   }
 
   return (
-    <div className="min-h-screen font-sans pb-20 relative overflow-hidden bg-[#e0e7ff]">
+    <div className="min-h-screen font-sans pb-24 md:pb-12 relative overflow-hidden bg-[#e0e7ff]">
       {/* Fullscreen Image Viewer */}
       {isImageViewerOpen && currentUser?.avatar && (
         <div className="fixed inset-0 z-[100] bg-black/90 flex items-center justify-center backdrop-blur-sm" onClick={() => setIsImageViewerOpen(false)}>
