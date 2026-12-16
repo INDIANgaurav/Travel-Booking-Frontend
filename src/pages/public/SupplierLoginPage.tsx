@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { Eye, EyeOff, Lock, Mail } from 'lucide-react';
+import { Eye, EyeOff, ArrowLeft } from 'lucide-react';
 import api from '../../services/api';
 import { useDispatch } from 'react-redux';
 import { setCredentials } from '../../store/authSlice';
@@ -21,7 +21,7 @@ const SupplierLoginPage: React.FC = () => {
     setLoading(true);
 
     try {
-      const response = await api.post('/api/auth/login', { email, password });
+      const response = await api.post('/api/auth/login', { email, password, portal: 'supplier' });
       const user = response.data;
 
       // Ensure only suppliers and their staff can log in here
@@ -54,6 +54,13 @@ const SupplierLoginPage: React.FC = () => {
       />
 
       <div className="max-w-md w-full bg-white rounded-xl shadow-2xl p-8 md:p-10 z-10 text-center relative">
+        <Link
+          to="/"
+          className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 hover:text-blue-600 transition mb-4 absolute top-5 left-5"
+        >
+          <ArrowLeft size={15} />
+          <span>Home</span>
+        </Link>
         {/* Top Logo */}
         <div className="flex flex-col items-center mb-6">
           <div className="w-14 h-14 bg-gradient-to-r from-blue-600 to-indigo-700 rounded-full flex items-center justify-center text-white font-black text-xl shadow-md mb-2">

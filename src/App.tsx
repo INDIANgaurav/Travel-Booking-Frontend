@@ -189,13 +189,13 @@ function App() {
   const ProtectedRoute = ({ children, allowedRoles }: { children?: React.ReactNode, allowedRoles?: string[] }) => {
     if (!isAuthenticated) {
       const path = typeof window !== 'undefined' ? window.location.pathname : '';
-      if (path.startsWith('/admin') || allowedRoles?.includes('SUPER_ADMIN')) {
+      if (path.startsWith('/admin') || path.startsWith('/sub-admin') || (allowedRoles?.includes('SUPER_ADMIN') && !allowedRoles?.includes('USER') && !allowedRoles?.includes('B2B_AGENT'))) {
         return <Navigate to="/admin/login" replace />;
       }
-      if (path.startsWith('/supplier') || allowedRoles?.includes('SUPPLIER_AGENT')) {
+      if (path.startsWith('/supplier') || (allowedRoles?.includes('SUPPLIER_AGENT') && !allowedRoles?.includes('USER') && !allowedRoles?.includes('B2B_AGENT'))) {
         return <Navigate to="/supplier/login" replace />;
       }
-      if (path.startsWith('/b2b') || allowedRoles?.includes('B2B_AGENT')) {
+      if (path.startsWith('/b2b') || path.startsWith('/agent-portal') || (allowedRoles?.includes('B2B_AGENT') && !allowedRoles?.includes('USER'))) {
         return <Navigate to="/b2b/login" replace />;
       }
       return <Navigate to="/?login=true" replace />;
