@@ -845,41 +845,74 @@ Note: Keep these credentials safe. Do not share publicly.
     </tbody>
   </table>
   ` : `
-  <h3>2.1 Sandbox Test Sectors</h3>
-  <p>Use any of the test sectors below to test search &amp; booking for <strong>${partner.companyName}</strong> in Sandbox mode (no real wallet balance is deducted):</p>
+  <h3>2.1 Sandbox Test Sectors (March 2027)</h3>
+  <p>Use any of the pre-seeded March 2027 test flights below for <strong>${partner.companyName}</strong> in Sandbox mode (no real wallet balance is deducted; call <code>GET /api/v1/b2b/flights/sectors</code> for the full live list):</p>
 
   <table class="data-table">
     <thead>
       <tr>
         <th style="width: 18%;">sfId</th>
-        <th style="width: 22%;">Sector</th>
-        <th style="width: 34%;">Flight &amp; Type</th>
-        <th style="width: 26%;">Expected Result</th>
+        <th style="width: 18%;">Sector</th>
+        <th style="width: 14%;">Travel Date</th>
+        <th style="width: 28%;">Flight &amp; Type</th>
+        <th style="width: 22%;">Expected Result</th>
       </tr>
     </thead>
     <tbody>
       <tr>
         <td><code>TC-DOM-DIR</code></td>
         <td><strong>DEL &rarr; BOM</strong></td>
+        <td><code>2027-03-15</code></td>
         <td>Air India AI-101 (Domestic Non-Stop)</td>
         <td><code>201 Created</code> &bull; PNR <code>TESTDOM...</code></td>
       </tr>
       <tr>
         <td><code>TC-INT-DIR</code></td>
         <td><strong>DEL &rarr; DXB</strong></td>
+        <td><code>2027-03-15</code></td>
         <td>IndiGo 6E-1401 (International Non-Stop)</td>
         <td><code>201 Created</code> &bull; PNR <code>TESTINT...</code></td>
       </tr>
       <tr>
         <td><code>TC-DOM-1STOP</code></td>
         <td><strong>DEL &rarr; GOI</strong> (via BOM)</td>
+        <td><code>2027-03-15</code></td>
         <td>IndiGo 6E-205 / 6E-512 (Domestic 1-Stop)</td>
         <td><code>201 Created</code> &bull; PNR <code>TESTDOM...</code></td>
       </tr>
       <tr>
         <td><code>TC-INT-1STOP</code></td>
         <td><strong>DEL &rarr; DXB</strong> (via BOM)</td>
+        <td><code>2027-03-15</code></td>
         <td>Air India AI-652 / AI-983 (Int'l 1-Stop)</td>
+        <td><code>201 Created</code> &bull; PNR <code>TESTINT...</code></td>
+      </tr>
+      <tr>
+        <td><code>TC-BOM-DEL-0310</code></td>
+        <td><strong>BOM &rarr; DEL</strong></td>
+        <td><code>2027-03-10</code></td>
+        <td>IndiGo 6E-172 (Domestic Non-Stop)</td>
+        <td><code>201 Created</code> &bull; PNR <code>TESTDOM...</code></td>
+      </tr>
+      <tr>
+        <td><code>TC-DEL-BLR-0312</code></td>
+        <td><strong>DEL &rarr; BLR</strong></td>
+        <td><code>2027-03-12</code></td>
+        <td>Air India AI-803 (Domestic Non-Stop)</td>
+        <td><code>201 Created</code> &bull; PNR <code>TESTDOM...</code></td>
+      </tr>
+      <tr>
+        <td><code>TC-BLR-DXB-0320</code></td>
+        <td><strong>BLR &rarr; DXB</strong></td>
+        <td><code>2027-03-20</code></td>
+        <td>IndiGo 6E-1485 (International Non-Stop)</td>
+        <td><code>201 Created</code> &bull; PNR <code>TESTINT...</code></td>
+      </tr>
+      <tr>
+        <td><code>TC-BOM-DXB-0325</code></td>
+        <td><strong>BOM &rarr; DXB</strong></td>
+        <td><code>2027-03-25</code></td>
+        <td>Air India AI-983 (International Non-Stop)</td>
         <td><code>201 Created</code> &bull; PNR <code>TESTINT...</code></td>
       </tr>
     </tbody>
