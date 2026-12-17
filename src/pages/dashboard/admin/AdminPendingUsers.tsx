@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import api from '../../../services/api';
 import toast from 'react-hot-toast';
-import { Search, CheckCircle, Trash2, Plus, X, Edit, FileText, Power } from 'lucide-react';
+import { Search, CheckCircle, Trash2, Plus, X, Edit, FileText, Power, Download, ZoomIn } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import Loader from '../../../components/common/Loader';
 import RefreshButton from '../../../components/ui/RefreshButton';
@@ -15,6 +15,33 @@ export default function AdminPendingUsers() {
   
   const navigate = useNavigate();
   const [selectedDocsAgent, setSelectedDocsAgent] = useState<any | null>(null);
+  const [previewDoc, setPreviewDoc] = useState<{ title: string; src: string } | null>(null);
+
+  const handleDownloadDoc = async (src: string, filename: string) => {
+    try {
+      if (src.startsWith('data:')) {
+        const link = document.createElement('a');
+        link.href = src;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        return;
+      }
+      const res = await fetch(src);
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+    } catch {
+      window.open(src, '_blank', 'noreferrer');
+    }
+  };
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
 
@@ -314,66 +341,85 @@ export default function AdminPendingUsers() {
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-4">
-                {/* PAN Card Copy */}
-                <div className="bg-gray-50 border border-gray-100 rounded-2xl p-4 flex flex-col">
-                  <h4 className="font-bold text-gray-800 mb-3 flex items-center justify-between">
-                    <span>PAN Card</span>
-                    <span className="text-[10px] bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full uppercase">{selectedDocsAgent.panNumber || 'N/A'}</span>
-                  </h4>
-                  <div className="flex-1 bg-white rounded-xl border border-gray-200 overflow-hidden flex items-center justify-center p-2 h-48">
-                    {selectedDocsAgent.panCardImage ? (
-                      selectedDocsAgent.panCardImage.startsWith('data:image') || selectedDocsAgent.panCardImage.startsWith('http') ? (
-                        <a href={selectedDocsAgent.panCardImage} target="_blank" rel="noreferrer" className="w-full h-full flex items-center justify-center">
-                          <img src={selectedDocsAgent.panCardImage} alt="PAN Card" className="max-w-full max-h-full object-contain hover:scale-105 transition-transform cursor-pointer" />
-                        </a>
-                      ) : (
-                        <div className="font-mono text-gray-500 break-all text-[10px] text-center">{selectedDocsAgent.panCardImage}</div>
-                      )
-                    ) : (
-                      <p className="text-gray-400 italic text-center w-full">No Image</p>
-                    )}
-                  </div>
-                </div>
-
-                {/* ID / Address Proof Copy */}
-                <div className="bg-gray-50 border border-gray-100 rounded-2xl p-4 flex flex-col">
-                  <h4 className="font-bold text-gray-800 mb-3 flex items-center justify-between">
-                    <span>ID Proof</span>
-                    <span className="text-[10px] bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full uppercase">{selectedDocsAgent.idProofType || 'N/A'}</span>
-                  </h4>
-                  <div className="flex-1 bg-white rounded-xl border border-gray-200 overflow-hidden flex items-center justify-center p-2 h-48">
-                    {selectedDocsAgent.idProofImage ? (
-                      selectedDocsAgent.idProofImage.startsWith('data:image') || selectedDocsAgent.idProofImage.startsWith('http') ? (
-                         <a href={selectedDocsAgent.idProofImage} target="_blank" rel="noreferrer" className="w-full h-full flex items-center justify-center">
-                          <img src={selectedDocsAgent.idProofImage} alt="Identity Proof" className="max-w-full max-h-full object-contain hover:scale-105 transition-transform cursor-pointer" />
-                         </a>
-                      ) : (
-                        <div className="font-mono text-gray-500 break-all text-[10px] text-center">{selectedDocsAgent.idProofImage}</div>
-                      )
-                    ) : (
-                      <p className="text-gray-400 italic text-center w-full">No Image</p>
-                    )}
-                  </div>
-                </div>
-
-                {/* GST Copy */}
-                {selectedDocsAgent.gstImage && (
-                  <div className="bg-gray-50 border border-gray-100 rounded-2xl p-4 flex flex-col md:col-span-2">
-                    <h4 className="font-bold text-gray-800 mb-3 flex items-center justify-between">
-                      <span>GST Certificate</span>
-                      <span className="text-[10px] bg-purple-100 text-purple-700 px-2 py-0.5 rounded-full uppercase">{selectedDocsAgent.gstn || 'N/A'}</span>
-                    </h4>
-                    <div className="flex-1 bg-white rounded-xl border border-gray-200 overflow-hidden flex items-center justify-center p-2 h-48 md:h-64">
-                      {selectedDocsAgent.gstImage.startsWith('data:image') || selectedDocsAgent.gstImage.startsWith('http') ? (
-                         <a href={selectedDocsAgent.gstImage} target="_blank" rel="noreferrer" className="w-full h-full flex items-center justify-center">
-                          <img src={selectedDocsAgent.gstImage} alt="GST Copy" className="max-w-full max-h-full object-contain hover:scale-105 transition-transform cursor-pointer" />
-                         </a>
-                      ) : (
-                        <div className="font-mono text-gray-500 break-all text-[10px] text-center">{selectedDocsAgent.gstImage}</div>
-                      )}
+                {[
+                  {
+                    title: 'PAN Card',
+                    badge: selectedDocsAgent.panNumber || 'N/A',
+                    badgeClass: 'bg-blue-100 text-blue-700',
+                    src: selectedDocsAgent.panCardImage,
+                    fileKey: 'pan-card',
+                    spanFull: false,
+                  },
+                  {
+                    title: 'ID Proof',
+                    badge: selectedDocsAgent.idProofType || 'N/A',
+                    badgeClass: 'bg-emerald-100 text-emerald-700',
+                    src: selectedDocsAgent.idProofImage,
+                    fileKey: 'id-proof',
+                    spanFull: false,
+                  },
+                  ...(selectedDocsAgent.gstImage
+                    ? [{
+                        title: 'GST Certificate',
+                        badge: selectedDocsAgent.gstn || 'N/A',
+                        badgeClass: 'bg-purple-100 text-purple-700',
+                        src: selectedDocsAgent.gstImage,
+                        fileKey: 'gst-certificate',
+                        spanFull: true,
+                      }]
+                    : []),
+                ].map((doc) => {
+                  const isImage = Boolean(doc.src && (doc.src.startsWith('data:image') || doc.src.startsWith('http')));
+                  const safeName = `${(selectedDocsAgent.name || 'agent').replace(/\s+/g, '-').toLowerCase()}-${doc.fileKey}`;
+                  return (
+                    <div key={doc.fileKey} className={`bg-gray-50 border border-gray-100 rounded-2xl p-4 flex flex-col ${doc.spanFull ? 'md:col-span-2' : ''}`}>
+                      <h4 className="font-bold text-gray-800 mb-3 flex items-center justify-between gap-2">
+                        <span className="flex items-center gap-2">
+                          <span>{doc.title}</span>
+                          <span className={`text-[10px] px-2 py-0.5 rounded-full uppercase ${doc.badgeClass}`}>{doc.badge}</span>
+                        </span>
+                        {isImage && (
+                          <span className="flex items-center gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => setPreviewDoc({ title: `${doc.title} — ${selectedDocsAgent.name}`, src: doc.src })}
+                              className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white border border-gray-200 text-gray-700 hover:bg-blue-50 hover:text-blue-700 hover:border-blue-200 text-[11px] font-semibold transition-colors"
+                              title="View Fullscreen"
+                            >
+                              <ZoomIn size={12} /> View
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleDownloadDoc(doc.src, `${safeName}.png`)}
+                              className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white border border-gray-200 text-gray-700 hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-200 text-[11px] font-semibold transition-colors"
+                              title="Download Document"
+                            >
+                              <Download size={12} />
+                            </button>
+                          </span>
+                        )}
+                      </h4>
+                      <div className={`flex-1 bg-white rounded-xl border border-gray-200 overflow-hidden flex items-center justify-center p-2 ${doc.spanFull ? 'h-48 md:h-64' : 'h-48'}`}>
+                        {doc.src ? (
+                          isImage ? (
+                            <button
+                              type="button"
+                              onClick={() => setPreviewDoc({ title: `${doc.title} — ${selectedDocsAgent.name}`, src: doc.src })}
+                              className="w-full h-full flex items-center justify-center group cursor-zoom-in"
+                              title="Click to zoom"
+                            >
+                              <img src={doc.src} alt={doc.title} className="max-w-full max-h-full object-contain group-hover:scale-105 transition-transform" />
+                            </button>
+                          ) : (
+                            <div className="font-mono text-gray-500 break-all text-[10px] text-center">{doc.src}</div>
+                          )
+                        ) : (
+                          <p className="text-gray-400 italic text-center w-full">No Image</p>
+                        )}
+                      </div>
                     </div>
-                  </div>
-                )}
+                  );
+                })}
               </div>
             </div>
             
@@ -399,6 +445,48 @@ export default function AdminPendingUsers() {
                 </button>
               </div>
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* Fullscreen Document Preview Lightbox */}
+      {previewDoc && (
+        <div
+          className="fixed inset-0 z-[60] flex flex-col bg-black/85 backdrop-blur-sm p-4 sm:p-6 animate-in fade-in"
+          onClick={() => setPreviewDoc(null)}
+        >
+          <div
+            className="flex items-center justify-between text-white pb-3 max-w-5xl w-full mx-auto"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h3 className="text-sm sm:text-base font-bold truncate">{previewDoc.title}</h3>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => handleDownloadDoc(previewDoc.src, `${previewDoc.title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.png`)}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-semibold transition-colors"
+              >
+                <Download size={14} /> Download
+              </button>
+              <button
+                type="button"
+                onClick={() => setPreviewDoc(null)}
+                className="p-2 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors"
+                title="Close preview"
+              >
+                <X size={18} />
+              </button>
+            </div>
+          </div>
+          <div
+            className="flex-1 flex items-center justify-center overflow-auto max-w-5xl w-full mx-auto"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <img
+              src={previewDoc.src}
+              alt={previewDoc.title}
+              className="max-w-full max-h-[82vh] object-contain rounded-xl shadow-2xl bg-white"
+            />
           </div>
         </div>
       )}
