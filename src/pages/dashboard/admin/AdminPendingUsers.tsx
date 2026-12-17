@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import api from '../../../services/api';
 import toast from 'react-hot-toast';
-import { Search, CheckCircle, Trash2, Plus, X, Edit } from 'lucide-react';
+import { Search, CheckCircle, Trash2, Plus, X, Edit, FileText, Power } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import Loader from '../../../components/common/Loader';
 import RefreshButton from '../../../components/ui/RefreshButton';
@@ -94,20 +94,20 @@ export default function AdminPendingUsers() {
 
   return (
     <div className="w-full space-y-6">
-      <div className="flex justify-between items-center bg-white p-4 rounded-xl shadow-sm border border-slate-200">
+      <div className="flex flex-col md:flex-row md:justify-between md:items-center gap-4 bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-200">
         <div>
-          <h1 className="text-2xl font-bold text-slate-800 tracking-tight">Pending Users</h1>
+          <h1 className="text-xl sm:text-2xl font-bold text-slate-800 tracking-tight">Pending Users</h1>
           <p className="text-sm text-slate-500 font-medium">Review and approve new agent sign-ups</p>
         </div>
-        <div className="flex items-center gap-4">
-          <div className="relative w-full md:w-auto">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5" />
+        <div className="flex items-center gap-3">
+          <div className="relative flex-1 md:flex-initial">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 w-4 h-4" />
             <input 
               type="text" 
               placeholder="Search agents..." 
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full md:w-64 pl-10 pr-4 py-2 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all"
+              className="w-full md:w-64 pl-9 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all"
             />
           </div>
           <RefreshButton onClick={fetchAgents} loading={loading} count={agents.length} />
@@ -115,125 +115,140 @@ export default function AdminPendingUsers() {
       </div>
 
       
-      <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+      <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm text-gray-600">
-            <thead className="bg-gray-50/80 text-gray-700 uppercase font-bold text-xs border-b border-gray-100">
+          <table className="w-full text-left text-sm text-slate-600">
+            <thead className="bg-slate-50/90 text-slate-500 uppercase font-bold text-[11px] tracking-wider border-b border-slate-200">
               <tr>
-                <th className="px-6 py-4 rounded-tl-2xl">Name</th>
-                <th className="px-6 py-4">Contact</th>
-                <th className="px-6 py-4">Company</th>
-                <th className="p-4 border-b border-gray-200 font-semibold text-gray-700 w-32">Status</th>
-                <th className="p-4 border-b border-gray-200 font-semibold text-gray-700 text-right">Actions</th>
+                <th className="px-5 py-3.5">Agent</th>
+                <th className="px-5 py-3.5">Contact</th>
+                <th className="px-5 py-3.5">Company</th>
+                <th className="px-5 py-3.5">Status</th>
+                <th className="px-5 py-3.5 whitespace-nowrap">Applied On</th>
+                <th className="px-5 py-3.5 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-100/80">
+            <tbody className="divide-y divide-slate-100">
               {filteredAgents.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="px-6 py-12 text-center text-gray-500">No agents found.</td>
+                  <td colSpan={6} className="px-6 py-12 text-center text-slate-500">No agents found.</td>
                 </tr>
               ) : (
-                filteredAgents.map((agent: any) => (
-                  <tr key={agent._id} className="hover:bg-blue-50/50 transition-colors group">
-                    <td className="px-6 py-4">
+                filteredAgents.map((agent: any) => {
+                  const statusLabel = (agent.agentStatus || 'PENDING_APPROVAL')
+                    .replace(/_/g, ' ')
+                    .toLowerCase()
+                    .replace(/\b\w/g, (c: string) => c.toUpperCase());
+                  const roleLabel = (agent.roles?.[0] || 'AGENT').replace(/_/g, ' ');
+
+                  return (
+                  <tr key={agent._id} className="hover:bg-slate-50/70 transition-colors group">
+                    <td className="px-5 py-4 whitespace-nowrap">
                       <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-full bg-gradient-to-br from-blue-100 to-indigo-100 text-blue-600 flex items-center justify-center font-bold shadow-inner group-hover:scale-105 transition-transform">
+                        <div className="w-9 h-9 rounded-full bg-gradient-to-br from-blue-100 to-indigo-100 text-blue-600 flex items-center justify-center font-bold text-sm shrink-0">
                           {agent.name.charAt(0).toUpperCase()}
                         </div>
-                        <span className="font-semibold text-gray-900">{agent.name}</span>
-                      </div>
-                    </td>
-                    <td className="px-6 py-4">
-                      <div className="flex flex-col gap-1.5">
-                        <div className="flex items-center gap-2">
-                          <span className="font-medium text-gray-800">{agent.email}</span>
-                        </div>
-                        <div className="flex items-center gap-2 text-xs text-gray-500">
-                          <span>{agent.phone || 'No phone'}</span>
+                        <div className="flex flex-col">
+                          <span className="font-semibold text-slate-900">{agent.name}</span>
+                          <span className="text-[11px] font-medium text-slate-400">{roleLabel}</span>
                         </div>
                       </div>
                     </td>
-                    <td className="px-6 py-4">
+                    <td className="px-5 py-4">
+                      <div className="flex flex-col gap-0.5">
+                        <span className="font-medium text-slate-800 whitespace-nowrap">{agent.email}</span>
+                        <span className="text-xs text-slate-500 whitespace-nowrap">{agent.phone || 'No phone'}</span>
+                      </div>
+                    </td>
+                    <td className="px-5 py-4">
                       {agent.companyName ? (
                         <div className="flex flex-col">
-                          <span className="font-semibold text-gray-800">{agent.companyName}</span>
-                          {agent.companyRole && <span className="text-xs text-gray-500">{agent.companyRole}</span>}
+                          <span className="font-semibold text-slate-800 whitespace-nowrap">{agent.companyName}</span>
+                          {agent.companyRole && <span className="text-xs text-slate-500">{agent.companyRole}</span>}
                         </div>
                       ) : (
-                        <span className="text-gray-400 italic text-xs">Not specified</span>
+                        <span className="text-slate-400 italic text-xs">Not specified</span>
                       )}
                     </td>
-                    <td className="px-6 py-4">
-                      <span className={`px-3 py-1 rounded-full text-xs font-bold inline-flex items-center ${
-                        agent.agentStatus === 'APPROVED' ? 'bg-green-100 text-green-700 border border-green-200' : 
-                        agent.agentStatus === 'REJECTED' ? 'bg-red-100 text-red-700 border border-red-200' :
-                        'bg-amber-100 text-amber-700 border border-amber-200'
-                      }`}>
-                        <span className={`w-1.5 h-1.5 rounded-full mr-1.5 ${
-                          agent.agentStatus === 'APPROVED' ? 'bg-green-500' : 
-                          agent.agentStatus === 'REJECTED' ? 'bg-red-500' :
-                          'bg-amber-500'
-                        }`}></span>
-                        {agent.agentStatus || 'PENDING_APPROVAL'}
-                      </span>
-                      {agent.isActive === false && (
-                        <span className="ml-2 px-2 py-1 rounded bg-gray-100 text-gray-600 border border-gray-200 text-xs font-bold">
-                          INACTIVE
+                    <td className="px-5 py-4 whitespace-nowrap">
+                      <div className="flex items-center gap-1.5">
+                        <span className={`px-2.5 py-1 rounded-full text-xs font-semibold inline-flex items-center ${
+                          agent.agentStatus === 'APPROVED' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 
+                          agent.agentStatus === 'REJECTED' ? 'bg-red-50 text-red-700 border border-red-200' :
+                          'bg-amber-50 text-amber-700 border border-amber-200'
+                        }`}>
+                          <span className={`w-1.5 h-1.5 rounded-full mr-1.5 ${
+                            agent.agentStatus === 'APPROVED' ? 'bg-emerald-500' : 
+                            agent.agentStatus === 'REJECTED' ? 'bg-red-500' :
+                            'bg-amber-500'
+                          }`}></span>
+                          {statusLabel}
                         </span>
-                      )}
+                        {agent.isActive === false && (
+                          <span className="px-2 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200 text-[11px] font-semibold">
+                            Inactive
+                          </span>
+                        )}
+                      </div>
                     </td>
-                    <td className="px-6 py-4 font-medium text-gray-600">
+                    <td className="px-5 py-4 font-medium text-slate-600 whitespace-nowrap">
                       {new Date(agent.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
                     </td>
-                    <td className="px-6 py-4 text-right">
-                      <div className="flex justify-end gap-2 items-center">
+                    <td className="px-5 py-4 text-right whitespace-nowrap">
+                      <div className="flex justify-end gap-1.5 items-center">
                         {(agent.panCardImage || agent.idProofImage || agent.gstImage || agent.officeAddress) && (
                           <button 
                             onClick={() => setSelectedDocsAgent(agent)}
-                            className="flex items-center gap-1 bg-purple-50 text-purple-700 hover:bg-purple-100 px-3 py-1.5 rounded-lg text-xs font-bold transition-colors border border-purple-200"
+                            className="inline-flex items-center gap-1 bg-purple-50 text-purple-700 hover:bg-purple-100 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-colors border border-purple-200"
                             title="View Verification Documents"
                           >
-                            Docs
+                            <FileText size={13} /> Docs
                           </button>
                         )}
                         {(agent.agentStatus !== 'APPROVED') && (
                           <>
                             <button 
                               onClick={() => handleApprove(agent._id, 'APPROVED')}
-                              className="flex items-center gap-1 bg-green-50 text-green-700 hover:bg-green-100 px-3 py-1.5 rounded-lg text-xs font-bold transition-colors border border-green-200"
+                              className="inline-flex items-center gap-1 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-colors border border-emerald-200"
+                              title="Approve Agent"
                             >
-                              <CheckCircle size={14} /> Approve
+                              <CheckCircle size={13} /> Approve
                             </button>
                             <button 
                               onClick={() => handleApprove(agent._id, 'REJECTED')}
-                              className="flex items-center gap-1 bg-red-50 text-red-700 hover:bg-red-100 px-3 py-1.5 rounded-lg text-xs font-bold transition-colors border border-red-200"
+                              className="inline-flex items-center gap-1 bg-red-50 text-red-700 hover:bg-red-100 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-colors border border-red-200"
+                              title="Reject Agent"
                             >
-                              <X size={14} /> Reject
+                              <X size={13} /> Reject
                             </button>
                           </>
                         )}
                         <button 
                           onClick={() => handleToggleActive(agent._id, agent.isActive !== false)}
-                          className={`flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold transition-colors border ${agent.isActive !== false ? 'bg-orange-50 text-orange-700 hover:bg-orange-100 border-orange-200' : 'bg-green-50 text-green-700 hover:bg-green-100 border-green-200'}`}
+                          className={`p-1.5 rounded-lg transition-colors border ${agent.isActive !== false ? 'bg-amber-50 text-amber-700 hover:bg-amber-100 border-amber-200' : 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border-emerald-200'}`}
+                          title={agent.isActive !== false ? 'Deactivate Account' : 'Activate Account'}
                         >
-                          {agent.isActive !== false ? 'Deactivate' : 'Activate'}
+                          <Power size={14} />
                         </button>
                         <button 
                           onClick={() => startEdit(agent)}
-                          className="flex items-center gap-1 bg-blue-50 text-blue-700 hover:bg-blue-100 px-3 py-1.5 rounded-lg text-xs font-bold transition-colors border border-blue-200"
+                          className="p-1.5 bg-blue-50 text-blue-700 hover:bg-blue-100 rounded-lg transition-colors border border-blue-200"
+                          title="Edit User Profile"
                         >
-                          Edit
+                          <Edit size={14} />
                         </button>
                         <button 
                           onClick={() => handleDelete(agent._id)}
-                          className="flex items-center gap-1 bg-gray-50 text-gray-700 hover:bg-gray-100 px-3 py-1.5 rounded-lg text-xs font-bold transition-colors border border-gray-200"
+                          className="p-1.5 bg-slate-50 text-slate-600 hover:bg-red-50 hover:text-red-600 rounded-lg transition-colors border border-slate-200"
+                          title="Delete Request"
                         >
                           <Trash2 size={14} />
                         </button>
                       </div>
                     </td>
                   </tr>
-                ))
+                  );
+                })
               )}
             </tbody>
           </table>

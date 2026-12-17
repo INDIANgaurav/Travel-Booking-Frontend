@@ -25,7 +25,7 @@ export default function UserProfileForm({ initialData, onSave, isSaving, isAdmin
         lastName: initialData.lastName || initialData.name?.split(' ').slice(1).join(' ') || '',
         email: initialData.email || '',
         phone: initialData.phone || '',
-        role: initialData.role || 'USER',
+        role: initialData.role || initialData.roles?.[0] || 'USER',
         companyName: initialData.companyName || '',
         walletBalance: initialData.walletBalance || 0,
         creditBalance: initialData.creditBalance || 0,
