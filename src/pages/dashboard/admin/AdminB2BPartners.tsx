@@ -506,7 +506,7 @@ Note: Keep these credentials safe. Do not share publicly.
     if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
       return `${window.location.protocol}//${window.location.hostname}:5000`;
     }
-    return import.meta.env.VITE_API_URL || 'https://travel-go-backend-ozbw.onrender.com';
+    return import.meta.env.VITE_API_URL || 'https://api.yatramandi.com';
   };
 
   const generateDocumentHtml = (partner: B2BClient, env: 'test' | 'live' = 'test', isDocDownload: boolean = false, isPreviewInModal: boolean = false) => {
@@ -698,8 +698,8 @@ Note: Keep these credentials safe. Do not share publicly.
   <div class="alert-box">
     <strong style="font-size: 11pt;">[BASE GATEWAY URL &bull; {{URL}} VARIABLE]</strong><br/>
     Throughout this specification, the variable <code style="font-weight: bold; color: #1e40af; font-size: 11pt;">{{URL}}</code> represents your assigned TrippeChalo India API Gateway URL:<br/><br/>
-    &bull; <strong>Company Gateway URL:</strong> <code style="font-weight: bold; color: #15803d; font-size: 11pt;">${isLive ? 'https://api.trippechalo.com' : 'https://sandbox-api.trippechalo.com'}</code><br/><br/>
-    <em>Set the variable <code>{{URL}}</code> in Postman or your code to <code>${isLive ? 'https://api.trippechalo.com' : 'https://sandbox-api.trippechalo.com'}</code>. All API endpoints start with <code>{{URL}}/api/v1/b2b/...</code></em>
+    &bull; <strong>Company Gateway URL:</strong> <code style="font-weight: bold; color: #15803d; font-size: 11pt;">${serverUrl}</code><br/><br/>
+    <em>Set the variable <code>{{URL}}</code> in Postman or your code to <code>${serverUrl}</code>. All API endpoints start with <code>{{URL}}/api/v1/b2b/...</code></em>
   </div>
 
   <table class="data-table">
@@ -714,7 +714,7 @@ Note: Keep these credentials safe. Do not share publicly.
       <tr>
         <td><strong>Gateway Base Variable</strong></td>
         <td><code style="color: #1e40af; font-weight: bold; font-size: 11pt;">{{URL}}</code></td>
-        <td>Resolves to <code>${isLive ? 'https://api.trippechalo.com' : 'https://sandbox-api.trippechalo.com'}</code></td>
+        <td>Resolves to <code>${serverUrl}</code></td>
       </tr>
       <tr>
         <td><strong>Username (Client ID)</strong></td>
@@ -746,8 +746,8 @@ Note: Keep these credentials safe. Do not share publicly.
 
   <div class="alert-box" style="border-left-color: #0284c7; background-color: #f0f9ff; color: #0369a1;">
     <strong style="font-size: 11pt;">[MACHINE-READABLE SPECIFICATIONS & DOWNLOADS]</strong><br/>
-    &bull; <strong>OpenAPI 3.1.0 JSON Contract:</strong> <a href="${isLive ? 'https://api.trippechalo.com' : 'https://sandbox-api.trippechalo.com'}/api/v1/b2b/docs/openapi.json" target="_blank" style="color: #0284c7; font-weight: bold;">Download OpenAPI 3.1 Spec</a> (Import directly into Swagger / SDK Generators).<br/>
-    &bull; <strong>Ready Postman Collection v2.1:</strong> <a href="${isLive ? 'https://api.trippechalo.com' : 'https://sandbox-api.trippechalo.com'}/api/v1/b2b/docs/postman.json?env=${env}" target="_blank" style="color: #d97706; font-weight: bold;">Download Postman v2.1 Collection</a> (Includes pre-configured auth scripts).
+    &bull; <strong>OpenAPI 3.1.0 JSON Contract:</strong> <a href="${serverUrl}/api/v1/b2b/docs/openapi.json" target="_blank" style="color: #0284c7; font-weight: bold;">Download OpenAPI 3.1 Spec</a> (Import directly into Swagger / SDK Generators).<br/>
+    &bull; <strong>Ready Postman Collection v2.1:</strong> <a href="${serverUrl}/api/v1/b2b/docs/postman.json?env=${env}" target="_blank" style="color: #d97706; font-weight: bold;">Download Postman v2.1 Collection</a> (Includes pre-configured auth scripts).
   </div>
 
   <h2>2. API FLOW OVERVIEW</h2>
@@ -784,8 +784,8 @@ Note: Keep these credentials safe. Do not share publicly.
       <tr>
         <td><strong>Step 4</strong></td>
         <td><span class="badge badge-post">POST</span> <code>{{URL}}/api/v1/b2b/flights/book</code></td>
-        <td>Book flight with Atomic CAS and Idempotency</td>
-        <td>Instant confirmation (HTTP 201) with 0 race condition</td>
+        <td>Confirm flight booking &amp; issue PNR</td>
+        <td>Instant confirmation (HTTP 201)</td>
       </tr>
       <tr>
         <td><strong>Step 5</strong></td>
@@ -803,9 +803,7 @@ Note: Keep these credentials safe. Do not share publicly.
   </table>
 
   <div class="alert-box" style="border-left-color: #2563eb; background-color: #eff6ff; color: #1e3a8a;">
-    <strong style="font-size: 11pt;">IDEMPOTENCY & NETWORK RETRY ARCHITECTURE:</strong><br/>
-    On all booking requests (Step 4), pass an <code>Idempotency-Key: &lt;UUID&gt;</code> header (e.g. <code>Idempotency-Key: 7d6e4b21-4f18-4b72-9b22-421710ec9471</code>).<br/>
-    If a timeout or network drop occurs and your system retries the request, TrippeChalo India recognizes the duplicate key and replays the original booking confirmation without deducting wallet funds or blocking duplicate seats.
+    <strong>Note:</strong> Optional <code>Idempotency-Key: &lt;UUID&gt;</code> header can be passed in Step 4 to safely retry booking requests without duplicate charges.
   </div>
 
   ${isLive ? `
@@ -847,70 +845,42 @@ Note: Keep these credentials safe. Do not share publicly.
     </tbody>
   </table>
   ` : `
-  <h3>2.1 Sandbox Testing Scenarios & Guaranteed Test Catalogue</h3>
-  <p>Before <strong>${partner.companyName}</strong> is upgraded to the Live Production environment, test the following <strong>4 standard test scenarios</strong> in Sandbox mode using the guaranteed test catalogue below:</p>
+  <h3>2.1 Sandbox Test Sectors</h3>
+  <p>Use any of the test sectors below to test search &amp; booking for <strong>${partner.companyName}</strong> in Sandbox mode (no real wallet balance is deducted):</p>
 
   <table class="data-table">
     <thead>
       <tr>
-        <th style="width: 12%;">Test ID</th>
-        <th style="width: 26%;">Scenario</th>
-        <th style="width: 32%;">Input & Sector</th>
-        <th style="width: 30%;">Expected Result & Status Code</th>
+        <th style="width: 18%;">sfId</th>
+        <th style="width: 22%;">Sector</th>
+        <th style="width: 34%;">Flight &amp; Type</th>
+        <th style="width: 26%;">Expected Result</th>
       </tr>
     </thead>
     <tbody>
       <tr>
-        <td><strong>TC-01</strong></td>
-        <td><strong>Domestic Direct (Non-Stop, 4 Passengers)</strong></td>
-        <td>
-          &bull; <strong>sfId: TC-DOM-DIR</strong><br/>
-          &bull; Sector: DEL to BOM (Air India AI-101, Non-Stop)<br/>
-          &bull; 4 Passengers: 2 Adults + 1 Child + 1 Infant<br/>
-          &bull; <em>Dedicated physical seat for all 4 passengers (No passports required)</em>
-        </td>
-        <td>
-          Returns <code>201 Created</code> with <strong>4 seats allocated</strong> under domestic PNR starting with <strong><code>TESTDOM</code></strong> (e.g. <code>TESTDOM108293</code>).
-        </td>
+        <td><code>TC-DOM-DIR</code></td>
+        <td><strong>DEL &rarr; BOM</strong></td>
+        <td>Air India AI-101 (Domestic Non-Stop)</td>
+        <td><code>201 Created</code> &bull; PNR <code>TESTDOM...</code></td>
       </tr>
       <tr>
-        <td><strong>TC-02</strong></td>
-        <td><strong>International Direct (Non-Stop, 4 Passengers)</strong></td>
-        <td>
-          &bull; <strong>sfId: TC-INT-DIR</strong><br/>
-          &bull; Sector: DEL to DXB (IndiGo 6E-1401, Non-Stop)<br/>
-          &bull; 4 Passengers: 2 Adults + 1 Child + 1 Infant<br/>
-          &bull; <em>Passports & DOBs provided for all 4 passengers (Dedicated physical seats)</em>
-        </td>
-        <td>
-          Returns <code>201 Created</code> with <strong>4 seats allocated</strong> under international PNR starting with <strong><code>TESTINT</code></strong> and masked passports (e.g. <code>Z1****67</code>).
-        </td>
+        <td><code>TC-INT-DIR</code></td>
+        <td><strong>DEL &rarr; DXB</strong></td>
+        <td>IndiGo 6E-1401 (International Non-Stop)</td>
+        <td><code>201 Created</code> &bull; PNR <code>TESTINT...</code></td>
       </tr>
       <tr>
-        <td><strong>TC-03</strong></td>
-        <td><strong>Domestic 1-Stop (Connecting, 4 Passengers)</strong></td>
-        <td>
-          &bull; <strong>sfId: TC-DOM-1STOP</strong><br/>
-          &bull; Sector: DEL to GOI via BOM (IndiGo 6E-205 / 6E-512, 1-Stop)<br/>
-          &bull; 4 Passengers: 2 Adults + 1 Child + 1 Infant<br/>
-          &bull; <em>Dedicated physical seats allocated across both flight segments</em>
-        </td>
-        <td>
-          Returns <code>201 Created</code> with <strong>4 seats allocated</strong> under domestic PNR starting with <strong><code>TESTDOM</code></strong> and 2 connecting segments.
-        </td>
+        <td><code>TC-DOM-1STOP</code></td>
+        <td><strong>DEL &rarr; GOI</strong> (via BOM)</td>
+        <td>IndiGo 6E-205 / 6E-512 (Domestic 1-Stop)</td>
+        <td><code>201 Created</code> &bull; PNR <code>TESTDOM...</code></td>
       </tr>
       <tr>
-        <td><strong>TC-04</strong></td>
-        <td><strong>International 1-Stop (Connecting, 4 Passengers)</strong></td>
-        <td>
-          &bull; <strong>sfId: TC-INT-1STOP</strong><br/>
-          &bull; Sector: DEL to DXB via BOM (Air India AI-652 / AI-983, 1-Stop)<br/>
-          &bull; 4 Passengers: 2 Adults + 1 Child + 1 Infant<br/>
-          &bull; <em>Passports provided for all 4 passengers (Dedicated physical seats)</em>
-        </td>
-        <td>
-          Returns <code>201 Created</code> with <strong>4 seats allocated</strong> under international PNR starting with <strong><code>TESTINT</code></strong> and 2 connecting segments.
-        </td>
+        <td><code>TC-INT-1STOP</code></td>
+        <td><strong>DEL &rarr; DXB</strong> (via BOM)</td>
+        <td>Air India AI-652 / AI-983 (Int'l 1-Stop)</td>
+        <td><code>201 Created</code> &bull; PNR <code>TESTINT...</code></td>
       </tr>
     </tbody>
   </table>
