@@ -20,7 +20,7 @@ export default function AdminPendingUsers() {
 
   const fetchAgents = async () => {
     try {
-      const { data } = await api.get(`/api/admin/users?role=B2B_AGENT&agentStatus=PENDING&page=${page}&limit=10`);
+      const { data } = await api.get(`/api/admin/users?role=B2B_AGENT,SUPPLIER_AGENT&agentStatus=PENDING,PENDING_APPROVAL,INCOMPLETE&page=${page}&limit=10`);
       setAgents(data.data || (Array.isArray(data) ? data : []));
       setTotalPages(data.totalPages || 1);
     } catch (error) {
