@@ -127,29 +127,29 @@ export default function FlightInvoice({ bookingId, isModal }: { bookingId?: stri
         ) : (
           <div></div>
         )}
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2 sm:gap-3">
           <button 
             onClick={() => navigate(`/dashboard/ticket/${booking._id || actualId}`)}
-            className="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-5 py-2 rounded-lg font-semibold shadow-md transition-colors text-sm"
+            className="flex items-center gap-1.5 sm:gap-2 bg-blue-600 hover:bg-blue-700 text-white px-3.5 sm:px-5 py-2 rounded-lg font-semibold shadow-md transition-colors text-xs sm:text-sm whitespace-nowrap"
           >
-            <Plane size={17} />
+            <Plane size={15} />
             View E-Ticket
           </button>
 
           <button 
             onClick={handlePrint}
-            className={`flex items-center gap-2 text-white px-5 py-2 rounded-lg font-semibold shadow-md transition-colors text-sm ${booking.type === 'HOTEL' ? 'bg-blue-600 hover:bg-blue-700' : 'bg-gray-800 hover:bg-gray-900'}`}
+            className={`flex items-center gap-1.5 sm:gap-2 text-white px-3.5 sm:px-5 py-2 rounded-lg font-semibold shadow-md transition-colors text-xs sm:text-sm whitespace-nowrap ${booking.type === 'HOTEL' ? 'bg-blue-600 hover:bg-blue-700' : 'bg-gray-800 hover:bg-gray-900'}`}
           >
-            <Printer size={17} />
+            <Printer size={15} />
             Print Invoice
           </button>
           
           {booking.type === 'FLIGHT' && booking.status === 'CONFIRMED' && (
             <button 
               onClick={handleWebCheckIn}
-              className="flex items-center gap-2 bg-green-600 hover:bg-green-700 text-white px-5 py-2 rounded-lg font-semibold shadow-md transition-colors text-sm"
+              className="flex items-center gap-1.5 sm:gap-2 bg-green-600 hover:bg-green-700 text-white px-3.5 sm:px-5 py-2 rounded-lg font-semibold shadow-md transition-colors text-xs sm:text-sm whitespace-nowrap"
             >
-              <Plane size={17} />
+              <Plane size={15} />
               Web Check-in
             </button>
           )}
@@ -309,7 +309,7 @@ export default function FlightInvoice({ bookingId, isModal }: { bookingId?: stri
               <p className="text-xs text-slate-200 font-mono font-semibold">{flightNo}</p>
             </div>
             <div className="w-full overflow-x-auto">
-              <table className="w-full text-left text-xs">
+              <table className="w-full min-w-[460px] text-left text-xs">
                 <thead className="bg-slate-100 border-b border-slate-200 text-slate-700 font-bold">
                   <tr>
                     <th className="px-4 py-2.5 w-1/3">Passenger Name(s)</th>
@@ -399,12 +399,12 @@ export default function FlightInvoice({ bookingId, isModal }: { bookingId?: stri
           </div>
 
           {/* Brand Footer with Logo */}
-          <div className="mt-8 pt-4 border-t border-slate-200 flex flex-col sm:flex-row justify-between items-center text-xs text-gray-500 gap-2">
-            <div className="flex items-center gap-2">
-              <img src="/trippechalo-logo.png" alt="TrippeChalo India" className="h-6 object-contain" />
+          <div className="mt-6 sm:mt-8 pt-4 border-t border-slate-200 flex flex-col sm:flex-row justify-between items-center text-center sm:text-left text-[11px] sm:text-xs text-gray-500 gap-2">
+            <div className="flex flex-col sm:flex-row items-center gap-1.5 sm:gap-2">
+              <img src="/trippechalo-logo.png" alt="TrippeChalo India" className="h-5 sm:h-6 object-contain" />
               <span>© {new Date().getFullYear()} TrippeChalo India Private Limited. All rights reserved.</span>
             </div>
-            <span className="font-bold text-blue-600">support@trippechalo.com | www.trippechalo.com</span>
+            <span className="font-bold text-blue-600 break-all">support@trippechalo.com | www.trippechalo.com</span>
           </div>
         </div>
       )}

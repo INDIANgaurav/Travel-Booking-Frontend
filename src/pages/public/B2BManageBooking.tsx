@@ -430,11 +430,11 @@ const B2BManageBooking: React.FC = () => {
 
       {/* View / Print Modal */}
       {selectedBooking && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
-          <div className="bg-white rounded-xl shadow-2xl w-full max-w-4xl overflow-hidden flex flex-col max-h-[90vh]">
+        <div className="fixed inset-0 z-[130] flex items-center justify-center bg-black/50 backdrop-blur-sm p-2 sm:p-4">
+          <div className="bg-white rounded-xl shadow-2xl w-full max-w-4xl overflow-hidden flex flex-col max-h-[92vh]">
             {/* Header */}
-            <div className="bg-[#171b3e] text-white px-6 py-4 flex justify-between items-center">
-              <h3 className="font-bold text-lg tracking-wide">View / Print</h3>
+            <div className="bg-[#171b3e] text-white px-4 sm:px-6 py-3 sm:py-4 flex justify-between items-center shrink-0">
+              <h3 className="font-bold text-base sm:text-lg tracking-wide">View / Print</h3>
               <button onClick={() => setSelectedBooking(null)} className="w-8 h-8 flex items-center justify-center rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors">
                 <span className="sr-only">Close</span>
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M6 18L18 6M6 6l12 12" /></svg>
@@ -442,22 +442,22 @@ const B2BManageBooking: React.FC = () => {
             </div>
             
             {/* Content */}
-            <div className="p-8 overflow-y-auto bg-[#fafbfd] flex-1">
+            <div className="p-3 sm:p-8 overflow-y-auto bg-[#fafbfd] flex-1">
               
               {modalView === 'invoice' ? (
                 <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden relative">
                   <button 
                     onClick={() => setModalView('summary')}
-                    className="absolute top-4 left-4 z-10 bg-gray-100 hover:bg-gray-200 text-gray-800 px-4 py-2 rounded-lg text-xs font-bold transition flex items-center gap-2"
+                    className="m-3 sm:m-0 sm:absolute sm:top-4 sm:left-4 z-10 bg-gray-100 hover:bg-gray-200 text-gray-800 px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg text-xs font-bold transition flex items-center gap-2"
                   >
                     ← Back to Summary
                   </button>
-                  <div className="pt-16">
+                  <div className="sm:pt-16">
                     <FlightInvoice bookingId={selectedBooking._id} isModal={true} />
                   </div>
                 </div>
               ) : modalView === 'cancel' ? (
-                <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden relative p-8">
+                <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden relative p-4 sm:p-8">
                   <button 
                     onClick={() => setModalView('summary')}
                     className="absolute top-4 left-4 z-10 bg-gray-100 hover:bg-gray-200 text-gray-800 px-4 py-2 rounded-lg text-xs font-bold transition flex items-center gap-2"
@@ -545,12 +545,18 @@ const B2BManageBooking: React.FC = () => {
                        <p className="text-gray-400 text-[10px] font-bold uppercase tracking-widest mb-1.5">Gross Value</p>
                        <p className="text-[#e85b2e] font-black text-2xl mb-8">₹ {selectedBooking.totalAmount?.toLocaleString() || '0.00'}</p>
                        
-                       <button className="bg-[#171b3e] text-white w-full py-3.5 rounded-xl text-sm font-bold hover:bg-blue-900 transition shadow-lg shadow-blue-900/20">Select</button>
+                       <button 
+                         type="button"
+                         onClick={() => setModalView('invoice')}
+                         className="bg-[#171b3e] text-white w-full py-3.5 rounded-xl text-sm font-bold hover:bg-blue-900 transition shadow-lg shadow-blue-900/20 cursor-pointer"
+                       >
+                         Select
+                       </button>
                     </div>
                   </div>
                   
                   {/* Checkboxes */}
-                  <div className="flex justify-center gap-10 mb-10">
+                  <div className="flex flex-wrap justify-center gap-4 sm:gap-10 mb-6 sm:mb-10">
                     <label className="flex items-center gap-3 cursor-pointer text-xs font-bold text-[#171b3e] uppercase tracking-wider">
                       <input type="checkbox" className="w-4 h-4 rounded border-gray-300 text-[#171b3e] focus:ring-[#171b3e]" />
                       HIDE FARE
@@ -562,7 +568,7 @@ const B2BManageBooking: React.FC = () => {
                   </div>
                   
                   {/* Buttons */}
-                  <div className="flex justify-center gap-4 flex-wrap max-w-3xl mx-auto">
+                  <div className="flex justify-center gap-2.5 sm:gap-4 flex-wrap max-w-3xl mx-auto">
                     {['Add MarkUp', 'Save', 'Invoice', 'Customer Invoice', 'Print Ticket', 'Mail', 'SMS'].map(btn => (
                       <button 
                         key={btn}
@@ -571,12 +577,12 @@ const B2BManageBooking: React.FC = () => {
                             setModalView('invoice');
                           }
                         }}
-                        className="bg-[#171b3e] text-white px-6 py-2.5 rounded-lg text-xs font-bold shadow-md hover:bg-blue-900 transition"
+                        className="bg-[#171b3e] text-white px-4 sm:px-6 py-2 sm:py-2.5 rounded-lg text-xs font-bold shadow-md hover:bg-blue-900 transition"
                       >
                         {btn}
                       </button>
                     ))}
-                    <div className="w-full basis-full h-0" />
+                    <div className="hidden sm:block w-full basis-full h-0" />
                     {['Cancel', 'Reschedule', 'Web Check-in'].map(btn => (
                       <button 
                         key={btn}
@@ -587,7 +593,7 @@ const B2BManageBooking: React.FC = () => {
                             setCancelReason('');
                           }
                         }}
-                        className="bg-[#171b3e] text-white px-6 py-2.5 rounded-lg text-xs font-bold shadow-md hover:bg-blue-900 transition"
+                        className="bg-[#171b3e] text-white px-4 sm:px-6 py-2 sm:py-2.5 rounded-lg text-xs font-bold shadow-md hover:bg-blue-900 transition"
                       >
                         {btn}
                       </button>
