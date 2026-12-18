@@ -1070,19 +1070,19 @@ export default function AgentFlightSearchResults(props: any) {
       )}
       
       {/* B2B Header Bar (Matching Reference Screenshot 2) */}
-      <header className="bg-white border-b border-gray-200 px-8 py-2.5 flex justify-between items-center shadow-sm sticky top-0 z-50">
+      <header className="bg-white border-b border-gray-200 px-3 sm:px-6 lg:px-8 py-2.5 flex justify-between items-center gap-2 shadow-sm sticky top-0 z-50">
         {/* Logo & Category Navigation */}
-        <div className="flex items-center gap-10">
-          <div className="flex items-center gap-3 cursor-pointer" onClick={() => { setHasSearched(false); navigate('/b2b/home'); }}>
-            <button onClick={(e) => { e.stopPropagation(); setHasSearched(false); }} className="mr-2 p-2 rounded-full hover:bg-gray-100 text-gray-700 transition hidden md:block">
+        <div className="flex items-center gap-4 lg:gap-10 min-w-0">
+          <div className="flex items-center gap-2 sm:gap-3 cursor-pointer min-w-0" onClick={() => { setHasSearched(false); navigate('/b2b/home'); }}>
+            <button onClick={(e) => { e.stopPropagation(); setHasSearched(false); }} className="mr-1 p-2 rounded-full hover:bg-gray-100 text-gray-700 transition hidden md:block">
               <ArrowLeft size={20} />
             </button>
-            <div className="flex items-center justify-center">
-              <img src="/tg-favicon.svg" alt="TrippeChalo India" className="w-10 h-10" crossOrigin="anonymous" />
+            <div className="flex items-center justify-center shrink-0">
+              <img src="/tg-favicon.svg" alt="TrippeChalo India" className="w-8 h-8 sm:w-10 sm:h-10" crossOrigin="anonymous" />
             </div>
-            <div>
-              <span className="text-xl font-black text-[#0c1a40] tracking-tight uppercase flex items-center gap-1.5">TRIPPE<span className="text-blue-600">CHALO</span><span className="text-[10px] bg-orange-500 text-white font-black px-1.5 py-0.5 rounded tracking-wide">INDIA</span></span>
-              <span className="block text-[8px] text-gray-400 font-bold uppercase tracking-widest -mt-1">B2B AGENT ENGINE</span>
+            <div className="min-w-0">
+              <span className="text-sm sm:text-xl font-black text-[#0c1a40] tracking-tight uppercase flex items-center gap-1 sm:gap-1.5 whitespace-nowrap">TRIPPE<span className="text-blue-600">CHALO</span><span className="text-[9px] sm:text-[10px] bg-orange-500 text-white font-black px-1 sm:px-1.5 py-0.5 rounded tracking-wide">INDIA</span></span>
+              <span className="hidden sm:block text-[8px] text-gray-400 font-bold uppercase tracking-widest -mt-1">B2B AGENT ENGINE</span>
             </div>
           </div>
 
@@ -1158,27 +1158,27 @@ export default function AgentFlightSearchResults(props: any) {
         </div>
 
         {/* Right Contacts & Agent Balance Profile */}
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-2 sm:gap-4 shrink-0">
           <div className="hidden lg:flex items-center gap-2 bg-amber-50 border border-amber-200 px-3 py-1.5 rounded-full text-xs font-bold text-amber-900">
             <span>Call Us: +91 9555934205</span>
           </div>
 
           <button 
             onClick={() => navigate('/b2b/dashboard/wallet')}
-            className="bg-gray-100 text-gray-800 hover:bg-gray-200 transition-colors cursor-pointer text-xs font-black px-4 py-2 rounded-full border border-gray-200"
+            className="bg-gray-100 text-gray-800 hover:bg-gray-200 transition-colors cursor-pointer text-[11px] sm:text-xs font-black px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-full border border-gray-200 whitespace-nowrap"
           >
-            Balance: ₹ {agentBalance.toLocaleString('en-IN')}
+            <span className="hidden sm:inline">Balance: </span>₹ {agentBalance.toLocaleString('en-IN')}
           </button>
 
           <div className="relative" ref={profileRef}>
             <div 
-              className="flex items-center gap-2 bg-blue-50 px-3 py-1.5 rounded-full border border-blue-100 cursor-pointer hover:bg-blue-100 transition"
+              className="flex items-center gap-2 bg-blue-50 px-1.5 sm:px-3 py-1 sm:py-1.5 rounded-full border border-blue-100 cursor-pointer hover:bg-blue-100 transition"
               onClick={() => setShowProfileMenu(!showProfileMenu)}
             >
-              <div className="w-7 h-7 rounded-full bg-[#0b1031] text-white flex items-center justify-center font-bold text-xs">
+              <div className="w-7 h-7 rounded-full bg-[#0b1031] text-white flex items-center justify-center font-bold text-xs shrink-0">
                 {agentInitial}
               </div>
-              <div className="text-left leading-tight">
+              <div className="hidden sm:block text-left leading-tight">
                 <span className="block text-xs font-black text-[#0c1a40]">{agentName}</span>
                 <span className="block text-[9px] text-gray-500 font-bold uppercase">({agentCode})</span>
               </div>
@@ -1219,35 +1219,35 @@ export default function AgentFlightSearchResults(props: any) {
       </header>
       
       {/* Enhanced Search Header Bar (Summary View) */}
-      <div className="bg-[#0b1031] text-white py-3 px-8 sticky top-0 z-40 shadow-md">
-        <div className="max-w-[1240px] mx-auto flex flex-col gap-3">
+      <div className="bg-[#0b1031] text-white py-3 px-3 sm:px-6 lg:px-8 sticky top-0 z-40 shadow-md">
+        <div className="max-w-[1240px] mx-auto flex flex-col gap-2.5 sm:gap-3">
           
           {/* Top Row: Route Title & Actions */}
-          <div className="flex items-center justify-between">
-            <h2 className="text-lg font-black text-white">
-              ({from}) {from} <span className="text-gray-400 mx-2">➔</span> ({to}) {to}
+          <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5">
+            <h2 className="text-base sm:text-lg font-black text-white">
+              ({from}) {from} <span className="text-gray-400 mx-1.5 sm:mx-2">➔</span> ({to}) {to}
             </h2>
-            <div className="flex items-center gap-4">
-              <div className="flex items-center gap-2 bg-white/10 rounded-full p-1">
+            <div className="flex flex-wrap items-center gap-2.5 sm:gap-4">
+              <div className="flex items-center gap-1 sm:gap-2 bg-white/10 rounded-full p-1 whitespace-nowrap">
                 <button 
                   onClick={handlePrevDay} 
                   title="Search previous day"
-                  className="px-3 py-1 text-xs font-bold hover:bg-white/20 active:scale-95 rounded-full transition cursor-pointer"
+                  className="px-2.5 sm:px-3 py-1 text-[11px] sm:text-xs font-bold hover:bg-white/20 active:scale-95 rounded-full transition cursor-pointer whitespace-nowrap"
                 >
-                  « Previous Day
+                  « Prev Day
                 </button>
                 <div className="w-px h-4 bg-white/20" />
                 <button 
                   onClick={handleNextDay} 
                   title="Search next day"
-                  className="px-3 py-1 text-xs font-bold hover:bg-white/20 active:scale-95 rounded-full transition cursor-pointer"
+                  className="px-2.5 sm:px-3 py-1 text-[11px] sm:text-xs font-bold hover:bg-white/20 active:scale-95 rounded-full transition cursor-pointer whitespace-nowrap"
                 >
                   Next Day »
                 </button>
               </div>
 
-              <div className="flex items-center gap-2 border-l border-white/20 pl-4">
-                <span className="text-xs font-bold cursor-pointer select-none" onClick={() => setShowIncentive(!showIncentive)}>Show Incentive</span>
+              <div className="flex items-center gap-2 sm:border-l sm:border-white/20 sm:pl-4">
+                <span className="text-[11px] sm:text-xs font-bold cursor-pointer select-none whitespace-nowrap" onClick={() => setShowIncentive(!showIncentive)}>Show Incentive</span>
                 <label className="relative inline-flex items-center cursor-pointer">
                   <input 
                     type="checkbox" 
@@ -1263,9 +1263,9 @@ export default function AgentFlightSearchResults(props: any) {
               </div>
 
               {/* Customer Markup / Self Booking Mode Toggle */}
-              <div className="flex items-center gap-2 border-l border-white/20 pl-4">
+              <div className="flex items-center gap-2 sm:border-l sm:border-white/20 sm:pl-4">
                 <span 
-                  className={`text-xs font-bold cursor-pointer select-none transition-colors ${applyMarkup ? 'text-white' : 'text-amber-300'}`}
+                  className={`text-[11px] sm:text-xs font-bold cursor-pointer select-none transition-colors whitespace-nowrap ${applyMarkup ? 'text-white' : 'text-amber-300'}`}
                   onClick={() => {
                     const next = !applyMarkup;
                     setApplyMarkup(next);
@@ -1294,7 +1294,7 @@ export default function AgentFlightSearchResults(props: any) {
 
               
 
-              <div className="flex items-center gap-2 border-l border-white/20 pl-4 text-xs font-bold text-gray-300">
+              <div className="flex items-center gap-2 sm:border-l sm:border-white/20 sm:pl-4 text-[11px] sm:text-xs font-bold text-gray-300 whitespace-nowrap">
                 Share By:
                 <button 
                   onClick={handleShareWhatsApp}
@@ -1315,15 +1315,15 @@ export default function AgentFlightSearchResults(props: any) {
           </div>
 
           {/* Bottom Row: Search Summary */}
-          <div className="flex items-center justify-between text-xs border-t border-white/10 pt-2">
-            <div className="flex items-center gap-6">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs border-t border-white/10 pt-2">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 sm:gap-6">
               <div className="flex items-center gap-2 text-gray-300">
                 <span className="font-bold text-white">{new Date(date).toLocaleDateString('en-GB', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })}</span>
               </div>
 
               {tripType === 'Round Trip' && returnDate && (
                 <>
-                  <div className="h-4 w-px bg-white/20" />
+                  <div className="hidden sm:block h-4 w-px bg-white/20" />
                   <div className="flex items-center gap-2 text-gray-300">
                     <span>Return:</span>
                     <span className="font-bold text-white">{new Date(returnDate).toLocaleDateString('en-GB', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })}</span>
@@ -1331,8 +1331,8 @@ export default function AgentFlightSearchResults(props: any) {
                 </>
               )}
 
-              <div className="h-4 w-px bg-white/20" />
-              <div className="flex items-center gap-2 text-gray-300">
+              <div className="hidden sm:block h-4 w-px bg-white/20" />
+              <div className="flex items-center gap-1.5 sm:gap-2 text-gray-300">
                 <span>Travellers:</span>
                 <span className="font-bold text-white">{adults} Adult, {children} Child, {infants} Infant · Economy</span>
               </div>
@@ -1340,7 +1340,7 @@ export default function AgentFlightSearchResults(props: any) {
 
             <button 
               onClick={() => setIsSearchModalOpen(true)} 
-              className="bg-blue-600 hover:bg-blue-500 text-white font-bold py-1.5 px-6 rounded-full text-[11px] transition uppercase shadow-md border border-blue-500"
+              className="bg-blue-600 hover:bg-blue-500 text-white font-bold py-1.5 px-4 sm:px-6 rounded-full text-[11px] transition uppercase shadow-md border border-blue-500 whitespace-nowrap"
             >
               Modify Search
             </button>

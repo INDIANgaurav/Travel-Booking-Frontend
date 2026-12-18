@@ -253,6 +253,7 @@ function App() {
         <Route path="/" element={<LandingPage />} />
         <Route path="/login" element={<Navigate to="/?login=true" replace />} />
         <Route path="/admin/login" element={<AdminLoginPage />} />
+        <Route path="/flights" element={<FlightSearchResults />} />
         <Route path="/flights/search" element={<FlightSearchResults />} />
         <Route path="/flights/booking" element={<FlightBookingPage />} />
         <Route path="/hotels/search" element={<HotelSearchResults />} />
@@ -270,6 +271,8 @@ function App() {
         <Route path="/invoice/:id" element={<FlightInvoice />} />
 
         {/* New Agent Sign Up, Agent Login, Agent B2B Engine & Supplier Login Public Routes */}
+        <Route path="/b2b" element={<Navigate to="/b2b/home" replace />} />
+        <Route path="/agent/login" element={<Navigate to="/b2b/login" replace />} />
         <Route path="/b2b/coming-soon" element={<FeatureComingSoonPage />} />
         <Route path="/b2b/signup" element={<AgentSignUpPage />} />
         <Route path="/b2b/login" element={<RetailAgentLoginPage />} />

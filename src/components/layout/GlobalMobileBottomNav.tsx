@@ -25,7 +25,9 @@ export default function GlobalMobileBottomNav() {
   
   const hasAdminRole = user && (isAdmin || isB2B || isSupplier);
 
-  const shouldHide = !hasAdminRole && hiddenPaths.some(path => location.pathname.startsWith(path));
+  const shouldHide =
+    location.pathname.startsWith('/b2b') ||
+    (!hasAdminRole && hiddenPaths.some(path => location.pathname.startsWith(path)));
 
   if (shouldHide) {
     return null;

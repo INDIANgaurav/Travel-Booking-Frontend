@@ -142,12 +142,12 @@ const B2BManageBooking: React.FC = () => {
         </div>
 
         {/* Search Tabs */}
-        <div className="flex overflow-x-auto hidden-scrollbar whitespace-nowrap border-b border-gray-100 mb-2 md:mb-6">
+        <div className="grid grid-cols-3 sm:flex border-b border-gray-100 mb-2 md:mb-6">
           {['SEARCH BY DATE', 'SEARCH BY MONTH', 'SEARCH BY OPTIONS'].map(tab => (
             <button
               key={tab}
               onClick={() => setSearchTab(tab)}
-              className={`px-4 py-3 text-xs font-bold transition-all border-b-[3px] tracking-wide ${
+              className={`px-1 sm:px-4 py-2.5 sm:py-3 text-[10px] sm:text-xs font-bold text-center transition-all border-b-[3px] tracking-tight sm:tracking-wide whitespace-nowrap ${
                 searchTab === tab 
                   ? 'border-[#0b1031] text-[#0b1031]' 
                   : 'border-transparent text-gray-500 hover:text-gray-800'

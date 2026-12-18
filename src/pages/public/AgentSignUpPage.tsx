@@ -96,18 +96,18 @@ const AgentSignUpPage: React.FC = () => {
   return (
     <div className="min-h-screen bg-[#f8fafc] font-sans text-gray-800 flex flex-col">
       {/* Header Bar */}
-      <header className="bg-white border-b border-gray-200 px-6 py-3 flex justify-between items-center shadow-sm sticky top-0 z-50">
-        <div className="flex items-center gap-10">
-          <Link to="/" className="flex items-center gap-2">
-            <div className="w-10 h-10 bg-blue-600 rounded-full flex items-center justify-center text-white font-bold text-xl shadow-md">
+      <header className="bg-white border-b border-gray-200 px-3 sm:px-6 py-2.5 sm:py-3 flex justify-between items-center gap-2 shadow-sm sticky top-0 z-50">
+        <div className="flex items-center gap-4 sm:gap-10 min-w-0">
+          <Link to="/" className="flex items-center gap-2 min-w-0">
+            <div className="w-8 h-8 sm:w-10 sm:h-10 shrink-0 bg-blue-600 rounded-full flex items-center justify-center text-white font-bold text-sm sm:text-xl shadow-md">
               TC
             </div>
-            <div>
-              <span className="text-xl font-black text-[#0c1a40] tracking-tight flex items-center gap-1.5">
+            <div className="min-w-0">
+              <span className="text-sm sm:text-xl font-black text-[#0c1a40] tracking-tight flex items-center gap-1 sm:gap-1.5 whitespace-nowrap">
                 TRIPPE<span className="text-blue-600">CHALO</span>
-                <span className="text-[10px] bg-orange-500 text-white font-black px-1.5 py-0.5 rounded tracking-wide">INDIA</span>
+                <span className="text-[9px] sm:text-[10px] bg-orange-500 text-white font-black px-1 sm:px-1.5 py-0.5 rounded tracking-wide">INDIA</span>
               </span>
-              <span className="block text-[9px] text-gray-400 font-semibold tracking-widest uppercase -mt-1">B2B Portal</span>
+              <span className="block text-[8px] sm:text-[9px] text-gray-400 font-semibold tracking-widest uppercase -mt-0.5 sm:-mt-1">B2B Portal</span>
             </div>
           </Link>
           
@@ -118,19 +118,19 @@ const AgentSignUpPage: React.FC = () => {
           </nav>
         </div>
 
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-1.5 sm:gap-4 shrink-0">
           <div className="hidden lg:flex items-center gap-2 bg-amber-50 border border-amber-200 px-3 py-1.5 rounded-full text-xs font-bold text-amber-800">
             <Phone size={14} className="text-amber-600" />
             <span>Call Us: +91 9555934205</span>
           </div>
 
-          <Link to="/b2b/login" className="bg-[#0b1338] text-white px-5 py-2 rounded-full font-bold text-xs flex items-center gap-1.5 hover:bg-blue-900 transition-all shadow-sm">
-            <span>Register / Login</span>
-            <ArrowRight size={14} />
+          <Link to="/b2b/login" className="bg-[#0b1338] text-white px-3 sm:px-5 py-1.5 sm:py-2 rounded-full font-bold text-[11px] sm:text-xs flex items-center gap-1 sm:gap-1.5 hover:bg-blue-900 transition-all shadow-sm whitespace-nowrap">
+            <span><span className="hidden sm:inline">Register / </span>Login</span>
+            <ArrowRight size={13} />
           </Link>
 
-          <Link to="/supplier/login" className="border border-gray-300 text-gray-700 px-4 py-1.5 rounded-full font-bold text-xs hover:border-blue-600 hover:text-blue-600 transition-all">
-            Supplier Login ↗
+          <Link to="/supplier/login" className="border border-gray-300 text-gray-700 px-2.5 sm:px-4 py-1.5 rounded-full font-bold text-[11px] sm:text-xs hover:border-blue-600 hover:text-blue-600 transition-all whitespace-nowrap">
+            Supplier<span className="hidden sm:inline"> Login</span> ↗
           </Link>
         </div>
       </header>
