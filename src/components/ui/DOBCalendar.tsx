@@ -112,7 +112,8 @@ export default function DOBCalendar({ value, onChange, minDate, maxDate, initial
       </div>
 
       {isOpen && (
-        <div className={`absolute ${dropdownPosition === 'top' ? 'bottom-[110%]' : 'top-[110%]'} left-0 z-50 bg-white border border-gray-200 rounded-lg shadow-[0_10px_30px_rgba(0,0,0,0.1)] w-[290px] p-4 animate-in fade-in zoom-in duration-200 select-none`}>
+        <div className="fixed inset-0 z-[150] bg-slate-900/50 backdrop-blur-[1px] flex items-center justify-center p-4 sm:p-0 sm:bg-transparent sm:backdrop-blur-none sm:block sm:inset-auto sm:static">
+          <div className={`sm:absolute ${dropdownPosition === 'top' ? 'sm:bottom-[110%]' : 'sm:top-[110%]'} sm:left-0 z-50 bg-white border border-gray-200 rounded-xl sm:rounded-lg shadow-[0_10px_30px_rgba(0,0,0,0.2)] w-full max-w-[310px] sm:w-[290px] p-4 animate-in fade-in zoom-in duration-200 select-none`}>
           
           <div className="flex justify-between items-center mb-5">
             <button 
@@ -237,6 +238,7 @@ export default function DOBCalendar({ value, onChange, minDate, maxDate, initial
                Today
              </button>
           </div>
+        </div>
         </div>
       )}
     </div>

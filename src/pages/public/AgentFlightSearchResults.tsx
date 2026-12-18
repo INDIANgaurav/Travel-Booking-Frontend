@@ -815,40 +815,40 @@ export default function AgentFlightSearchResults(props: any) {
 
       {/* + More Fares Modal (Matching Screenshot 5) */}
       {moreFaresFlight && (
-        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[60] flex items-center justify-center p-4">
+        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[120] flex items-center justify-center p-3 sm:p-4">
           <div className="bg-[#f8f9fa] rounded-2xl max-w-5xl w-full max-h-[95vh] shadow-2xl border border-gray-200 overflow-hidden animate-in fade-in zoom-in duration-200 relative flex flex-col">
             {/* Close Button Top Right */}
             <button 
               onClick={() => setMoreFaresFlight(null)}
-              className="absolute top-4 right-4 w-8 h-8 bg-red-500 hover:bg-red-600 rounded-full flex items-center justify-center text-white transition-colors z-20 shadow-md"
+              className="absolute top-3 right-3 sm:top-4 sm:right-4 w-8 h-8 bg-red-500 hover:bg-red-600 rounded-full flex items-center justify-center text-white transition-colors z-20 shadow-md"
             >
               <X size={16} strokeWidth={3} />
             </button>
 
             {/* Header Bar */}
-            <div className="bg-white px-6 py-4 flex justify-between items-center border-b border-gray-100 shrink-0">
+            <div className="bg-white px-4 sm:px-6 py-3 sm:py-4 flex flex-wrap justify-between items-center gap-2 pr-12 sm:pr-14 border-b border-gray-100 shrink-0">
               
-              <div className="flex items-center gap-4 text-[#0c1a40]">
-                <div className="flex items-center gap-2">
-                  <img src={moreFaresFlight.airlineLogo} alt={moreFaresFlight.airline} className="w-8 h-8 object-contain" />
-                  <div>
-                    <span className="font-black text-sm block leading-tight">{moreFaresFlight.airline}</span>
+              <div className="flex items-center gap-3 sm:gap-4 text-[#0c1a40] min-w-0">
+                <div className="flex items-center gap-2 min-w-0">
+                  <img src={moreFaresFlight.airlineLogo} alt={moreFaresFlight.airline} className="w-7 h-7 sm:w-8 sm:h-8 object-contain shrink-0" />
+                  <div className="min-w-0">
+                    <span className="font-black text-xs sm:text-sm block leading-tight truncate">{moreFaresFlight.airline}</span>
                     <span className="text-[10px] text-gray-500 font-bold block">{moreFaresFlight.flightNumber}</span>
                   </div>
                 </div>
                 
-                <div className="flex items-baseline gap-2">
-                  <span className="font-black text-base">{from}</span>
+                <div className="flex items-baseline gap-1.5 shrink-0">
+                  <span className="font-black text-sm sm:text-base">{from}</span>
                   <span className="text-gray-500 text-xs font-bold">{formatTime(moreFaresFlight.departureTime)}</span>
                 </div>
               </div>
 
-              <div className="text-[10px] font-bold text-gray-400">
+              <div className="text-[10px] font-bold text-gray-400 whitespace-nowrap">
                 --- Non-Stop ---
               </div>
 
-              <div className="flex items-baseline gap-2 pr-10 text-[#0c1a40]">
-                <span className="font-black text-base">{to}</span>
+              <div className="flex items-baseline gap-1.5 text-[#0c1a40] shrink-0">
+                <span className="font-black text-sm sm:text-base">{to}</span>
                 <span className="text-gray-500 text-xs font-bold">{formatTime(moreFaresFlight.arrivalTime)}</span>
               </div>
             </div>
@@ -1030,9 +1030,10 @@ export default function AgentFlightSearchResults(props: any) {
                   </div>
 
                   {/* Modal Bottom Bar */}
-                  <div className="bg-white p-5 border-t border-gray-100 flex justify-between items-center rounded-b-2xl shadow-[0_-4px_10px_rgba(0,0,0,0.02)]">
-                    <div className="text-sm font-black text-[#0c1a40] uppercase">
-                      {selectedFareType} <span className="text-[#0c1a40] text-lg ml-3">₹ {getTierPrice(selectedFareType).toLocaleString('en-IN')}.00</span>
+                  <div className="bg-white p-3.5 sm:p-5 border-t border-gray-100 flex flex-wrap justify-between items-center gap-3 rounded-b-2xl shadow-[0_-4px_10px_rgba(0,0,0,0.02)]">
+                    <div className="text-xs sm:text-sm font-black text-[#0c1a40] uppercase flex items-baseline gap-2 flex-wrap">
+                      <span>{selectedFareType}</span>
+                      <span className="text-[#0c1a40] text-base sm:text-lg whitespace-nowrap">₹ {getTierPrice(selectedFareType).toLocaleString('en-IN')}.00</span>
                     </div>
 
                     <button
@@ -1057,7 +1058,7 @@ export default function AgentFlightSearchResults(props: any) {
                           }
                         });
                       }}
-                      className="bg-[#0b1031] hover:bg-blue-900 text-white font-bold text-sm px-10 py-3 rounded-full transition-all shadow-md cursor-pointer"
+                      className="bg-[#0b1031] hover:bg-blue-900 text-white font-bold text-xs sm:text-sm px-6 sm:px-10 py-2.5 sm:py-3 rounded-full transition-all shadow-md cursor-pointer whitespace-nowrap ml-auto"
                     >
                       Book
                     </button>
@@ -1737,7 +1738,7 @@ export default function AgentFlightSearchResults(props: any) {
       )}
       {/* Search Modal */}
       {isSearchModalOpen && (
-        <div className="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-[100] flex items-start justify-center p-4 pt-[10vh] overflow-y-auto" onClick={() => setIsSearchModalOpen(false)}>
+        <div className="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-[120] flex items-start justify-center p-3 sm:p-4 pt-[6vh] sm:pt-[10vh] pb-24 sm:pb-8 overflow-y-auto" onClick={() => setIsSearchModalOpen(false)}>
           <div 
             className={`bg-white rounded-2xl w-full max-w-[1050px] shadow-2xl relative animate-in fade-in zoom-in-95 duration-200 transition-all ${(activeDatePicker || isFromPickerOpen || isToPickerOpen || isTravellerPickerOpen) ? 'mb-[450px]' : 'mb-[10vh]'}`}
             onClick={(e) => { e.stopPropagation(); closeAllPickers(); }}

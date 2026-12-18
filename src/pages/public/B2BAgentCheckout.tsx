@@ -161,6 +161,7 @@ const B2BAgentCheckout: React.FC = () => {
   const [promoCode, setPromoCode] = useState('');
   const [appliedPromo, setAppliedPromo] = useState<any>(null);
   const [promoError, setPromoError] = useState('');
+  const [bookingError, setBookingError] = useState<string | null>(null);
   const [isApplyingPromo, setIsApplyingPromo] = useState(false);
   const [availablePromos, setAvailablePromos] = useState<any[]>([]);
 
@@ -436,7 +437,10 @@ const B2BAgentCheckout: React.FC = () => {
       }
     } catch (e: any) {
       isSubmittingRef.current = false;
-      toast.error(e.response?.data?.message || 'Failed to create booking');
+      const errMsg = e.response?.data?.message || 'Failed to create booking';
+      setBookingError(errMsg);
+      idempotencyKeyRef.current = `TC-B2B-${Date.now().toString(36).toUpperCase()}-${Math.random().toString(36).substring(2, 9).toUpperCase()}`;
+      toast.error(errMsg);
     } finally {
       setIsBooking(false);
     }
@@ -748,7 +752,7 @@ const B2BAgentCheckout: React.FC = () => {
       <div className="max-w-[1200px] mx-auto px-4 flex flex-col lg:flex-row gap-6 items-start pb-36 lg:pb-28">
         
         {/* Left Column - Main Content */}
-        <div className="flex-1 space-y-6">
+        <div className="w-full flex-1 space-y-6">
           
           {/* Flight Details Card */}
           {currentStep === 1 ? (
@@ -765,12 +769,12 @@ const B2BAgentCheckout: React.FC = () => {
                 </button>
               </div>
 
-              <div className="p-6">
-                <div className="flex justify-between items-start mb-6">
+              <div className="p-4 sm:p-6">
+                <div className="flex flex-wrap justify-between items-center gap-2 mb-6">
                   <div className="text-[10px] font-bold text-[#0c1a40]">
                     {fareType} (HR) | <span className={isNonRefundable ? "text-red-500 font-bold" : "text-emerald-600 font-bold"}>{isNonRefundable ? 'Non Refundable' : 'Refundable'}</span>
                   </div>
-                  <div className="bg-[#eef2f9] text-[#0c1a40] text-[10px] font-bold px-4 py-1 rounded-full border border-blue-100">
+                  <div className="bg-[#eef2f9] text-[#0c1a40] text-[10px] font-bold px-3 sm:px-4 py-1 rounded-full border border-blue-100 whitespace-nowrap">
                     One Way
                   </div>
                 </div>
@@ -1216,9 +1220,9 @@ const B2BAgentCheckout: React.FC = () => {
                 </div>
               </div>
 
-              <div className="flex gap-6">
+              <div className="flex flex-col md:flex-row gap-4 md:gap-6">
                 {/* Left Side: Payment Options */}
-                <div className="w-[35%] space-y-3">
+                <div className="w-full md:w-[35%] space-y-2.5 sm:space-y-3">
                    {['Credit Card', 'Net Banking', 'UPI', 'Debit Card', 'Agency Account'].map(method => {
                      const isSelected = paymentMethod === method;
                      return (
@@ -1227,15 +1231,15 @@ const B2BAgentCheckout: React.FC = () => {
                          onClick={() => setPaymentMethod(method)}
                          className={`border rounded-full px-4 py-2 flex items-center gap-3 cursor-pointer transition ${isSelected ? 'border-blue-300 bg-[#e0effe]' : 'border-gray-200 hover:bg-gray-50'}`}
                        >
-                         <input type="radio" name="paymentMethod" checked={isSelected} readOnly className={`w-3 h-3 ${isSelected ? 'accent-blue-600' : ''}`} />
-                         <span className="text-xs font-bold text-[#0c1a40]">{method}</span>
+                         <input type="radio" name="paymentMethod" checked={isSelected} readOnly className={`w-3 h-3 shrink-0 ${isSelected ? 'accent-blue-600' : ''}`} />
+                         <span className="text-xs font-bold text-[#0c1a40] whitespace-nowrap">{method}</span>
                        </div>
                      );
                    })}
                 </div>
 
                 {/* Right Side: Form */}
-                <div className="w-[65%] pl-6 border-l border-gray-100">
+                <div className="w-full md:w-[65%] md:pl-6 md:border-l border-t md:border-t-0 pt-4 md:pt-0 border-gray-100">
                   <label className="block text-[10px] font-bold text-gray-500 mb-1">
                     Agency Internal Office Remarks* <br/>
                     <span className="font-normal italic">(DEL-BOM 22-Jul-2026)</span>
@@ -1429,13 +1433,13 @@ const B2BAgentCheckout: React.FC = () => {
 
       {/* Review Booking Modal */}
       {showReviewModal && (
-        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[100] flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl w-full max-w-[1000px] max-h-[95vh] overflow-y-auto shadow-2xl animate-in zoom-in-95 duration-200">
+        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[120] flex items-center justify-center p-2 sm:p-4">
+          <div className="bg-white rounded-2xl w-full max-w-[1000px] max-h-[92vh] overflow-y-auto shadow-2xl animate-in zoom-in-95 duration-200">
             {/* Modal Header */}
-            <div className="flex justify-between items-center p-5 border-b border-gray-100 sticky top-0 bg-white z-10 rounded-t-2xl">
-              <h2 className="text-xl font-black text-[#0c1a40]">REVIEW YOUR BOOKING</h2>
-              <div className="flex items-center gap-4">
-                <div className="bg-[#f0f4ff] text-[#0c1a40] text-xs font-black px-4 py-1.5 rounded-full border border-blue-100 uppercase">
+            <div className="flex flex-wrap justify-between items-center gap-2 p-4 sm:p-5 border-b border-gray-100 sticky top-0 bg-white z-10 rounded-t-2xl">
+              <h2 className="text-base sm:text-xl font-black text-[#0c1a40]">REVIEW YOUR BOOKING</h2>
+              <div className="flex items-center gap-2 sm:gap-4 ml-auto">
+                <div className="bg-[#f0f4ff] text-[#0c1a40] text-[10px] sm:text-xs font-black px-3 sm:px-4 py-1 sm:py-1.5 rounded-full border border-blue-100 uppercase whitespace-nowrap">
                   {flight.departureAirportCode} ➔ {flight.arrivalAirportCode} (ONE_WAY)
                 </div>
                 <button onClick={() => setShowReviewModal(false)} className="text-[#0c1a40] hover:bg-gray-100 p-1.5 rounded-full">
@@ -1444,21 +1448,21 @@ const B2BAgentCheckout: React.FC = () => {
               </div>
             </div>
 
-            <div className="p-6 flex gap-6 items-start bg-white">
+            <div className="p-3 sm:p-6 flex flex-col lg:flex-row gap-4 lg:gap-6 items-start bg-white">
               {/* Left Content */}
-              <div className="w-[70%] space-y-6">
+              <div className="w-full lg:w-[70%] space-y-4 sm:space-y-6">
                 
                 {/* Flight Info Box */}
-                <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
-                  <div className="text-center text-[10px] font-bold text-gray-500 mb-6 uppercase">
+                <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-4 sm:p-6">
+                  <div className="text-center text-[10px] font-bold text-gray-500 mb-4 sm:mb-6 uppercase">
                     One Way {new Date(flight.departureTime).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}
                   </div>
                   
-                  <div className="font-black text-sm text-[#0c1a40] mb-4 uppercase">
+                  <div className="font-black text-xs sm:text-sm text-[#0c1a40] mb-3 sm:mb-4 uppercase">
                     {flight.departureCity} ({flight.departureAirportCode}) ➔ {flight.arrivalCity} ({flight.arrivalAirportCode})
                   </div>
                   
-                  <div className="flex items-center gap-2 text-[9px] font-bold text-gray-600 mb-6">
+                  <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 text-[9px] font-bold text-gray-600 mb-4 sm:mb-6">
                     <span className="border border-gray-200 rounded-full px-3 py-1">1 Adult</span>
                     <span className="border border-gray-200 rounded-full px-3 py-1">ONE_WAY</span>
                     <span className="border border-gray-200 rounded-full px-3 py-1 uppercase">{flight.cabinClass || 'ECONOMY'}</span>
@@ -1597,9 +1601,9 @@ const B2BAgentCheckout: React.FC = () => {
               </div>
 
               {/* Right Sidebar - Fare Summary */}
-              <div className="w-[30%]">
+              <div className="w-full lg:w-[30%]">
                 <h3 className="text-[#0c1a40] text-sm font-black mb-3">Fare Summary</h3>
-                <div className="bg-[#f0f4ff] rounded-xl shadow-sm p-5 space-y-4">
+                <div className="bg-[#f0f4ff] rounded-xl shadow-sm p-4 sm:p-5 space-y-3 sm:space-y-4">
                   <div className="flex justify-between items-center text-xs text-[#0c1a40]">
                     <span>Base Fare</span>
                     <span className="font-normal">₹{(totalBaseFare).toLocaleString('en-IN')}.00</span>
@@ -1625,12 +1629,13 @@ const B2BAgentCheckout: React.FC = () => {
             </div>
 
             {/* Sticky Bottom Action Bar */}
-            <div className="sticky bottom-[70px] lg:bottom-0 bg-[#f9fafc] p-4 px-6 flex justify-between items-center z-10 rounded-b-2xl">
+            <div className="sticky bottom-0 bg-[#f9fafc] p-3.5 sm:p-4 px-4 sm:px-6 border-t border-gray-100 flex flex-wrap justify-between items-center gap-2 z-10 rounded-b-2xl">
               <div className="flex flex-col">
                 <div className="text-sm font-black text-[#0c1a40]">
                   Total Payable <span className="text-emerald-500 text-lg ml-1">₹{(totalFare).toLocaleString('en-IN')}.00</span>
                 </div>
                 {holdError && <span className="text-xs text-red-500 font-bold">{holdError}</span>}
+                {bookingError && <span className="text-xs text-red-600 font-bold mt-0.5">{bookingError}</span>}
               </div>
               {(timeLeft <= 0 || holdError) ? (
                 <button 

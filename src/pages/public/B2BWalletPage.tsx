@@ -291,12 +291,12 @@ export default function B2BWalletPage() {
             </div>
             
             {/* Tabs */}
-            <div className="flex overflow-x-auto border-b border-gray-200 scrollbar-hide [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] px-2">
+            <div className="flex overflow-x-auto border-b border-gray-200 scrollbar-hide [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] px-2 sm:px-4">
               {['INSTANT', 'NET_TRANSFER', 'CASH', 'CHEQUE', 'OTHER', 'WITHDRAW_FUNDS'].map((tab) => (
                 <button
                   key={tab}
                   onClick={() => { setActiveTab(tab as any); setOfflinePaymentMode(''); }}
-                  className={`px-6 py-4 text-[11px] font-black whitespace-nowrap uppercase tracking-wider transition-all border-b-[3px] ${
+                  className={`px-3 sm:px-6 py-3 sm:py-4 text-[10px] sm:text-[11px] font-black whitespace-nowrap uppercase tracking-wide sm:tracking-wider transition-all border-b-[3px] shrink-0 ${
                     activeTab === tab 
                       ? 'border-[#0b1031] text-[#0b1031]' 
                       : 'border-transparent text-gray-400 hover:text-gray-600'
