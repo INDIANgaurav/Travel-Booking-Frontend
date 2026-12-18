@@ -288,25 +288,31 @@ export default function AdminB2BPartners() {
     fetchPartnerBookings(partner._id);
   };
 
-  const handlePromoteToLive = async (partner: B2BClient) => {
+  const handleUpdatePartnerEnv = async (partner: B2BClient, targetStatus: 'Live' | 'Testing') => {
     try {
       setIsPromotingPartner(true);
       const res = await api.put(`/api/admin/b2b-clients/${partner._id}`, {
-        status: 'Live',
-        isVerified: true
+        status: targetStatus,
+        isVerified: targetStatus === 'Live',
       });
       if (res.data.success) {
-        toast.success(`🎉 Partner "${partner.companyName}" successfully verified & upgraded to LIVE PRODUCTION!`);
+        toast.success(
+          targetStatus === 'Live'
+            ? `Partner "${partner.companyName}" upgraded to LIVE PRODUCTION!`
+            : `Partner "${partner.companyName}" switched back to TESTING (Sandbox) mode.`
+        );
         const updated = res.data.data;
-        setPartners(prev => prev.map(p => p._id === updated._id ? { ...p, ...updated } : p));
-        setPartnerForBookings(prev => prev ? { ...prev, ...updated } : null);
+        setPartners((prev) => prev.map((p) => (p._id === updated._id ? { ...p, ...updated } : p)));
+        setPartnerForBookings((prev) => (prev ? { ...prev, ...updated } : null));
       }
     } catch (error: any) {
-      toast.error(error.response?.data?.error || 'Failed to promote partner to live');
+      toast.error(error.response?.data?.error || `Failed to switch partner to ${targetStatus}`);
     } finally {
       setIsPromotingPartner(false);
     }
   };
+
+  const handlePromoteToLive = (partner: B2BClient) => handleUpdatePartnerEnv(partner, 'Live');
 
   const copyVerificationSnippet = (booking: PartnerBooking) => {
     const isTest = booking.isTestBooking || booking.details?.isTestBooking;
@@ -3000,16 +3006,39 @@ Note: Keep these credentials safe. Do not share publicly.
             </div>
 
             {/* Modal Footer */}
-            <div className="p-4 bg-gray-50 border-t border-gray-100 flex items-center justify-between text-xs text-gray-500">
+            <div className="p-4 bg-gray-50 border-t border-gray-100 flex flex-wrap items-center justify-between gap-3 text-xs text-gray-500">
               <div className="flex items-center gap-2">
                 <span>Showing <strong>{filteredBookings.length}</strong> of {partnerBookings.length} bookings</span>
               </div>
-              <button 
-                onClick={() => setIsBookingsModalOpen(false)}
-                className="px-4 py-2 bg-gray-900 hover:bg-gray-800 text-white font-semibold rounded-lg text-xs transition cursor-pointer"
-              >
-                Close Audit View
-              </button>
+              <div className="flex items-center gap-2">
+                {partnerForBookings?.status === 'Live' ? (
+                  <button
+                    type="button"
+                    disabled={isPromotingPartner}
+                    onClick={() => handleUpdatePartnerEnv(partnerForBookings, 'Testing')}
+                    className="px-4 py-2 bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 font-bold rounded-lg text-xs transition cursor-pointer disabled:opacity-60"
+                  >
+                    {isPromotingPartner ? 'Switching...' : 'Switch Back to Testing'}
+                  </button>
+                ) : (
+                  partnerForBookings && (
+                    <button
+                      type="button"
+                      disabled={isPromotingPartner}
+                      onClick={() => handleUpdatePartnerEnv(partnerForBookings, 'Live')}
+                      className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-lg text-xs transition cursor-pointer disabled:opacity-60"
+                    >
+                      {isPromotingPartner ? 'Upgrading...' : 'Promote to Live'}
+                    </button>
+                  )
+                )}
+                <button 
+                  onClick={() => setIsBookingsModalOpen(false)}
+                  className="px-4 py-2 bg-gray-900 hover:bg-gray-800 text-white font-semibold rounded-lg text-xs transition cursor-pointer"
+                >
+                  Close Audit View
+                </button>
+              </div>
             </div>
           </div>
         </div>
