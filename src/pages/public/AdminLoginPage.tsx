@@ -163,7 +163,8 @@ const AdminLoginPage: React.FC = () => {
 
           <div className="flex items-center justify-between pt-1">
             <Link 
-              to="/forgot-password?portal=admin" 
+              to="/forgot-password?portal=admin"
+              state={{ email: email.trim() }} 
               className="text-xs font-semibold text-blue-600 hover:text-blue-800 hover:underline transition-colors"
             >
               Forgot Password?

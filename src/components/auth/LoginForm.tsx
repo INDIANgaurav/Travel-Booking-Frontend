@@ -141,7 +141,7 @@ export default function LoginForm({ onSuccess, onToggleMode }: LoginFormProps) {
         </div>
 
         <div className="flex justify-end -mt-2 mb-4">
-          <Link to="/forgot-password" className="text-sm text-blue-600 font-semibold hover:underline">
+          <Link to="/forgot-password" state={{ email: email.trim() }} className="text-sm text-blue-600 font-semibold hover:underline">
             Forgot Password?
           </Link>
         </div>
