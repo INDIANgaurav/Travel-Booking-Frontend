@@ -57,14 +57,14 @@ export default function AdminBookings() {
     if (d.isAirIqFare || d.airIq_booking_id || d.airIq_ticket_id) {
       return { name: 'AirIQ', badgeClass: 'bg-blue-50 text-blue-700 border-blue-200' };
     }
+    if (d.isSeriesFare || d.seriesFareId) {
+      return { name: 'Series Fare', badgeClass: 'bg-amber-50 text-amber-700 border-amber-200' };
+    }
     if (d.isGapiFare) {
       return { name: 'GAPI', badgeClass: 'bg-emerald-50 text-emerald-700 border-emerald-200' };
     }
     if (d.nexus_response || d.flight_keys) {
       return { name: 'Nexus DMC', badgeClass: 'bg-purple-50 text-purple-700 border-purple-200' };
-    }
-    if (d.isSeriesFare || d.seriesFareId) {
-      return { name: 'Series Fare', badgeClass: 'bg-amber-50 text-amber-700 border-amber-200' };
     }
     return { name: 'Direct Airline', badgeClass: 'bg-gray-50 text-gray-600 border-gray-200' };
   };
@@ -199,8 +199,6 @@ export default function AdminBookings() {
                   options={[
                     { value: 'ALL', label: 'All Suppliers' },
                     { value: 'AirIQ', label: 'AirIQ' },
-                    { value: 'Nexus DMC', label: 'Nexus DMC' },
-                    { value: 'GAPI', label: 'GAPI' },
                     { value: 'Series Fare', label: 'Series Fare' },
                     { value: 'Direct Airline', label: 'Direct Airline' }
                   ]}
