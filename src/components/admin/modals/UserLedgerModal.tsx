@@ -1,6 +1,7 @@
-import React, { useState, useEffect } from 'react';
-import { X, FileText, Download, Search, Filter } from 'lucide-react';
+import React, { useState, useEffect, useMemo } from 'react';
+import { X, FileText, Download, Search, Filter, RotateCcw } from 'lucide-react';
 import api from '../../../services/api';
+import toast from 'react-hot-toast';
 import DOBCalendar from '../../../components/ui/DOBCalendar';
 import Dropdown from '../../../components/ui/Dropdown';
 
@@ -14,7 +15,7 @@ export default function UserLedgerModal({ isOpen, onClose, user }: UserLedgerMod
   const [fromDate, setFromDate] = useState('');
   const [toDate, setToDate] = useState('');
   const [category, setCategory] = useState('ALL');
-  
+
   const [data, setData] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
   const [page, setPage] = useState(1);
@@ -26,93 +27,197 @@ export default function UserLedgerModal({ isOpen, onClose, user }: UserLedgerMod
     }
   }, [isOpen, user?._id, page]);
 
-  const fetchData = async () => {
+  const fetchData = async (overrideFrom?: string, overrideTo?: string) => {
     if (!user?._id) return;
+    const fDate = overrideFrom !== undefined ? overrideFrom : fromDate;
+    const tDate = overrideTo !== undefined ? overrideTo : toDate;
     try {
       setLoading(true);
       let url = `/api/account-statement?page=${page}&limit=50&userId=${user._id}`;
-      if (fromDate && toDate) {
-        url += `&fromDate=${fromDate}&toDate=${toDate}`;
-      }
+      if (fDate) url += `&fromDate=${fDate}`;
+      if (tDate) url += `&toDate=${tDate}`;
       const res = await api.get(url);
-      if (res.data && res.data.data) {
-        setData(res.data.data);
-        setTotalPages(res.data.totalPages || 1);
-      }
+      const rows = Array.isArray(res.data?.data) ? res.data.data : [];
+      setData(rows);
+      setTotalPages(res.data?.totalPages || 1);
     } catch (error) {
       console.error('Error fetching ledger statement:', error);
+      toast.error('Failed to fetch ledger statement');
     } finally {
       setLoading(false);
     }
+  };
+
+  const filteredData = useMemo(() => {
+    if (category === 'ALL') return data;
+    return data.filter((row) => {
+      const hay = `${row.productName || ''} ${row.description || ''}`.toLowerCase();
+      if (category === 'TOPUP') return hay.includes('topup') || hay.includes('top-up') || hay.includes('recharge') || (row.credit || 0) > 0;
+      if (category === 'FLIGHT') return hay.includes('flight') || hay.includes('ticket') || (row.airlinePnr && row.airlinePnr !== '—');
+      if (category === 'HOTEL') return hay.includes('hotel');
+      return true;
+    });
+  }, [data, category]);
+
+  const totals = useMemo(() => {
+    return filteredData.reduce(
+      (acc, row) => {
+        const dr = Number(row.netAmountDebited ?? row.debit ?? 0);
+        const cr = Number(row.credit ?? 0);
+        acc.debit += isNaN(dr) ? 0 : dr;
+        acc.credit += isNaN(cr) ? 0 : cr;
+        return acc;
+      },
+      { debit: 0, credit: 0 }
+    );
+  }, [filteredData]);
+
+  const handleResetFilters = () => {
+    setFromDate('');
+    setToDate('');
+    setCategory('ALL');
+    setPage(1);
+    fetchData('', '');
+  };
+
+  const handleDownloadCsv = () => {
+    if (filteredData.length === 0) {
+      toast.error('No transactions to export');
+      return;
+    }
+    const headers = ['S.No', 'Date', 'Reference ID', 'Category', 'Description', 'Debit (INR)', 'Credit (INR)', 'Balance (INR)'];
+    const rows = filteredData.map((row, idx) => {
+      const rawDate = row.dateTime || row.date || row.createdAt;
+      const dateStr = rawDate ? new Date(rawDate).toLocaleString('en-IN') : '-';
+      const dr = Number(row.netAmountDebited ?? row.debit ?? 0);
+      const cr = Number(row.credit ?? 0);
+      const bal = Number(row.balance ?? 0);
+      return [
+        row.sNo || idx + 1,
+        `"${dateStr}"`,
+        `"${row.referenceNo || row.referenceNumber || '-'}"`,
+        `"${row.productName || '-'}"`,
+        `"${(row.description || '-').replace(/"/g, '""')}"`,
+        dr,
+        cr,
+        bal,
+      ].join(',');
+    });
+    const csv = [headers.join(','), ...rows].join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `Ledger_${(user.companyName || user.name || 'Agent').replace(/\s+/g, '_')}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+    toast.success('Ledger CSV downloaded');
   };
 
   if (!isOpen || !user) return null;
 
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
-      <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={onClose} />
-      
-      <div className="relative w-full max-w-6xl h-[90vh] bg-white rounded-2xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200 flex flex-col">
-        
+      <div className="absolute inset-0 bg-slate-950/60 backdrop-blur-sm" onClick={onClose} />
+
+      <div className="relative w-full max-w-6xl h-[88vh] bg-white rounded-3xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200 flex flex-col border border-slate-200">
         {/* Header */}
-        <div className="px-6 py-4 bg-gradient-to-r from-gray-900 to-gray-800 flex justify-between items-center text-white shrink-0">
+        <div className="px-6 py-4 bg-gradient-to-r from-[#0f172a] via-[#172554] to-[#1e3a8a] flex justify-between items-center text-white shrink-0">
           <div className="flex items-center gap-3">
-            <div className="p-2 bg-white/10 rounded-lg backdrop-blur-md">
+            <div className="p-2.5 bg-white/10 rounded-xl border border-white/10">
               <FileText size={20} className="text-white" />
             </div>
             <div>
-              <h2 className="text-lg font-black tracking-wide">Ledger Account</h2>
-              <p className="text-xs text-gray-300 font-bold uppercase">{user.name} • {user.email || 'N/A'}</p>
+              <h2 className="text-lg font-black tracking-tight">Ledger Account</h2>
+              <p className="text-xs text-slate-300 font-medium">
+                {user.companyName || user.name} &bull; {user.email || 'N/A'}
+              </p>
             </div>
           </div>
-          <button onClick={onClose} className="p-2 hover:bg-white/10 rounded-full transition-colors bg-white/5">
+          <button
+            onClick={onClose}
+            className="p-2 hover:bg-white/15 rounded-full transition-colors bg-white/5"
+            aria-label="Close modal"
+          >
             <X size={20} />
           </button>
         </div>
 
-        {/* Details & Filters */}
-        <div className="bg-gray-50 border-b border-gray-200 shrink-0">
-          <div className="px-6 py-4 grid grid-cols-1 md:grid-cols-2 gap-4">
+        {/* Summary Strip & Filters */}
+        <div className="bg-slate-50 border-b border-slate-200 shrink-0">
+          <div className="px-6 py-3.5 flex flex-wrap items-center justify-between gap-4">
             <div>
-              <h3 className="font-black text-gray-800 uppercase tracking-widest">{user.companyName || user.name}</h3>
-              <p className="text-xs font-bold text-gray-500 mt-1">Phone: {user.phone}</p>
-              <p className="text-xs font-bold text-gray-500">Address: {user.address || 'Not Provided'}</p>
+              <h3 className="text-sm font-black text-slate-800 uppercase tracking-wide">{user.companyName || user.name}</h3>
+              <p className="text-xs font-medium text-slate-500 mt-0.5">
+                Phone: {user.phone || 'N/A'} &bull; Address: {user.officeAddress || user.address || 'Not Provided'}
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <div className="px-3.5 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs">
+                <span className="text-emerald-700 font-semibold">Total CR: </span>
+                <span className="text-emerald-800 font-black">₹{totals.credit.toLocaleString('en-IN')}</span>
+              </div>
+              <div className="px-3.5 py-1.5 rounded-xl bg-red-50 border border-red-200 text-xs">
+                <span className="text-red-700 font-semibold">Total DR: </span>
+                <span className="text-red-800 font-black">₹{totals.debit.toLocaleString('en-IN')}</span>
+              </div>
+              <div className="px-3.5 py-1.5 rounded-xl bg-blue-50 border border-blue-200 text-xs">
+                <span className="text-blue-700 font-semibold">Wallet Balance: </span>
+                <span className="text-blue-800 font-black">₹{Number(user.walletBalance || 0).toLocaleString('en-IN')}</span>
+              </div>
             </div>
           </div>
-          
-          <div className="px-6 py-4 bg-white border-t border-gray-100 flex flex-wrap gap-4 items-end">
-            <div>
-              <label className="block text-[10px] font-black text-gray-400 uppercase tracking-wider mb-1">From Date</label>
-              <div className="h-[38px] flex items-center">
-                <DOBCalendar value={fromDate} onChange={setFromDate} placeholder="Select Date" />
-              </div>
+
+          <div className="px-6 py-3.5 bg-white border-t border-slate-200/80 flex flex-wrap gap-3 items-end">
+            <div className="w-44">
+              <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">From Date</label>
+              <DOBCalendar value={fromDate} onChange={setFromDate} placeholder="From date" />
+            </div>
+            <div className="w-44">
+              <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">To Date</label>
+              <DOBCalendar value={toDate} onChange={setToDate} placeholder="To date" />
             </div>
             <div>
-              <label className="block text-[10px] font-black text-gray-400 uppercase tracking-wider mb-1">To Date</label>
-              <div className="h-[38px] flex items-center">
-                <DOBCalendar value={toDate} onChange={setToDate} placeholder="Select Date" />
-              </div>
-            </div>
-            <div>
-              <label className="block text-[10px] font-black text-gray-400 uppercase tracking-wider mb-1">Category</label>
+              <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Category</label>
               <Dropdown
                 value={category}
                 onChange={setCategory}
                 options={[
-                  { value: 'ALL', label: '-- ALL --' },
+                  { value: 'ALL', label: 'All Categories' },
+                  { value: 'TOPUP', label: 'Wallet Topup' },
                   { value: 'FLIGHT', label: 'Flight' },
                   { value: 'HOTEL', label: 'Hotel' },
-                  { value: 'TOPUP', label: 'Wallet Topup' },
                 ]}
-                className="w-40 bg-gray-50 border border-gray-200 rounded-lg text-sm font-bold text-gray-700"
+                className="w-40 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-700"
               />
             </div>
-            <button onClick={() => { setPage(1); fetchData(); }} className="flex items-center gap-2 px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold rounded-lg transition-all shadow-sm">
-              <Search size={16} /> {loading ? 'Fetching...' : 'Fetch'}
+
+            <button
+              type="button"
+              onClick={() => { setPage(1); fetchData(); }}
+              className="inline-flex items-center gap-1.5 px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-xl transition-all shadow-sm"
+            >
+              <Search size={14} /> {loading ? 'Fetching...' : 'Fetch'}
             </button>
-            
-            <button className="flex items-center gap-2 px-5 py-2.5 bg-emerald-500 hover:bg-emerald-600 text-white text-sm font-bold rounded-lg transition-all shadow-sm ml-auto">
-              <Download size={16} /> Download
+
+            {(fromDate || toDate || category !== 'ALL') && (
+              <button
+                type="button"
+                onClick={handleResetFilters}
+                className="inline-flex items-center gap-1.5 px-3 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl transition-all"
+              >
+                <RotateCcw size={13} /> Reset
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={handleDownloadCsv}
+              className="inline-flex items-center gap-1.5 px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl transition-all shadow-sm ml-auto"
+            >
+              <Download size={14} /> Export CSV
             </button>
           </div>
         </div>
@@ -120,94 +225,121 @@ export default function UserLedgerModal({ isOpen, onClose, user }: UserLedgerMod
         {/* Table */}
         <div className="flex-1 overflow-auto bg-white">
           <table className="w-full text-sm text-left">
-            <thead className="bg-[#4285F4] text-white sticky top-0 z-10 shadow-sm">
+            <thead className="bg-slate-100 text-slate-600 sticky top-0 z-10 border-b border-slate-200">
               <tr>
-                <th className="px-4 py-3 font-bold text-xs uppercase tracking-wider border-r border-blue-400/30">Txn Date</th>
-                <th className="px-4 py-3 font-bold text-xs uppercase tracking-wider border-r border-blue-400/30">ID</th>
-                <th className="px-4 py-3 font-bold text-xs uppercase tracking-wider border-r border-blue-400/30">TxnId // Remarks</th>
-                <th className="px-4 py-3 font-bold text-xs uppercase tracking-wider border-r border-blue-400/30">Narration</th>
-                <th className="px-4 py-3 font-bold text-xs uppercase tracking-wider border-r border-blue-400/30 text-right">DR</th>
-                <th className="px-4 py-3 font-bold text-xs uppercase tracking-wider border-r border-blue-400/30 text-right">CR</th>
-                <th className="px-4 py-3 font-bold text-xs uppercase tracking-wider border-r border-blue-400/30 text-right">Balance</th>
+                <th className="px-5 py-3 font-bold text-[11px] uppercase tracking-wider whitespace-nowrap">Txn Date</th>
+                <th className="px-5 py-3 font-bold text-[11px] uppercase tracking-wider whitespace-nowrap">Ref ID</th>
+                <th className="px-5 py-3 font-bold text-[11px] uppercase tracking-wider whitespace-nowrap">Category</th>
+                <th className="px-5 py-3 font-bold text-[11px] uppercase tracking-wider">Remarks / Narration</th>
+                <th className="px-5 py-3 font-bold text-[11px] uppercase tracking-wider text-right text-red-600 whitespace-nowrap">DR</th>
+                <th className="px-5 py-3 font-bold text-[11px] uppercase tracking-wider text-right text-emerald-600 whitespace-nowrap">CR</th>
+                <th className="px-5 py-3 font-bold text-[11px] uppercase tracking-wider text-right whitespace-nowrap">Balance</th>
               </tr>
             </thead>
-            <tbody>
-              {loading && data.length === 0 ? (
+            <tbody className="divide-y divide-slate-100">
+              {loading && filteredData.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="px-4 py-12 text-center text-gray-500 font-bold bg-gray-50">
+                  <td colSpan={7} className="px-5 py-14 text-center text-slate-500 font-semibold">
                     Loading ledger data...
                   </td>
                 </tr>
-              ) : data.length === 0 ? (
+              ) : filteredData.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="px-4 py-12 text-center text-gray-400 font-bold bg-gray-50">
+                  <td colSpan={7} className="px-5 py-14 text-center text-slate-400 font-semibold">
                     <div className="flex flex-col items-center justify-center">
-                      <Filter size={32} className="mb-3 opacity-20" />
-                      No transactions found for the selected period.
+                      <Filter size={30} className="mb-2.5 opacity-25" />
+                      No transactions found for the selected filters.
                     </div>
                   </td>
                 </tr>
               ) : (
-                data.map((row, idx) => (
-                  <tr key={idx} className="hover:bg-gray-50/50 transition-colors border-b border-gray-100 last:border-0">
-                    <td className="px-4 py-3 text-xs font-semibold text-gray-700 border-r border-gray-100/50">
-                      {new Date(row.date).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}
-                      <br/>
-                      <span className="text-[10px] text-gray-400 font-medium">
-                        {new Date(row.date).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true })}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3 text-xs font-bold text-gray-800 border-r border-gray-100/50">
-                      {row._id?.substring(row._id.length - 6).toUpperCase() || '-'}
-                    </td>
-                    <td className="px-4 py-3 text-xs font-semibold text-gray-600 border-r border-gray-100/50">
-                      <span className="bg-gray-100 text-gray-700 px-2 py-0.5 rounded mr-2 font-mono text-[10px]">
-                        {row.referenceNumber || row.transactionId || '-'}
-                      </span>
-                      {row.description || '-'}
-                    </td>
-                    <td className="px-4 py-3 text-xs text-gray-500 font-medium border-r border-gray-100/50">
-                      -
-                    </td>
-                    <td className="px-4 py-3 text-xs font-bold text-red-500 text-right border-r border-gray-100/50">
-                      {row.debit > 0 ? row.debit.toLocaleString() : '0'}
-                    </td>
-                    <td className="px-4 py-3 text-xs font-bold text-emerald-500 text-right border-r border-gray-100/50">
-                      {row.credit > 0 ? row.credit.toLocaleString() : '0'}
-                    </td>
-                    <td className="px-4 py-3 text-xs font-bold text-blue-600 text-right">
-                      {row.balance?.toLocaleString() || 0}
-                    </td>
-                  </tr>
-                ))
+                filteredData.map((row, idx) => {
+                  const rawDate = row.dateTime || row.date || row.createdAt;
+                  const parsedDate = rawDate ? new Date(rawDate) : null;
+                  const validDate = parsedDate && !isNaN(parsedDate.getTime());
+                  const dr = Number(row.netAmountDebited ?? row.debit ?? 0);
+                  const cr = Number(row.credit ?? 0);
+                  const bal = Number(row.balance ?? 0);
+                  const refId = row.referenceNo || row.referenceNumber || row.transactionId || (row.sNo ? `#${row.sNo}` : '-');
+
+                  return (
+                    <tr key={idx} className="hover:bg-slate-50/80 transition-colors">
+                      <td className="px-5 py-3.5 text-xs font-semibold text-slate-800 whitespace-nowrap">
+                        {validDate ? (
+                          <>
+                            <div>{parsedDate.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}</div>
+                            <div className="text-[11px] text-slate-400 font-medium">
+                              {parsedDate.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true })}
+                            </div>
+                          </>
+                        ) : (
+                          <span className="text-slate-400">-</span>
+                        )}
+                      </td>
+                      <td className="px-5 py-3.5 text-xs whitespace-nowrap">
+                        <span className="bg-slate-100 text-slate-700 px-2.5 py-1 rounded-lg font-mono text-[11px] font-semibold border border-slate-200/80">
+                          {refId}
+                        </span>
+                      </td>
+                      <td className="px-5 py-3.5 text-xs whitespace-nowrap">
+                        <span className="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-blue-50 text-blue-700 border border-blue-100">
+                          {row.productName || (cr > 0 ? 'Wallet TopUp' : 'Wallet Debit')}
+                        </span>
+                      </td>
+                      <td className="px-5 py-3.5 text-xs font-medium text-slate-700">
+                        {row.description || '-'}
+                      </td>
+                      <td className="px-5 py-3.5 text-xs font-bold text-red-600 text-right whitespace-nowrap">
+                        {dr > 0 ? `₹${dr.toLocaleString('en-IN')}` : '-'}
+                      </td>
+                      <td className="px-5 py-3.5 text-xs font-bold text-emerald-600 text-right whitespace-nowrap">
+                        {cr > 0 ? `₹${cr.toLocaleString('en-IN')}` : '-'}
+                      </td>
+                      <td className="px-5 py-3.5 text-xs font-bold text-slate-900 text-right whitespace-nowrap">
+                        ₹{bal.toLocaleString('en-IN')}
+                      </td>
+                    </tr>
+                  );
+                })
               )}
             </tbody>
-            <tfoot className="bg-gray-100 font-black text-gray-800 sticky bottom-0">
+            <tfoot className="bg-slate-50 font-black text-slate-800 sticky bottom-0 border-t border-slate-200">
               <tr>
-                <td colSpan={4} className="px-4 py-3 text-right uppercase border-t border-gray-200">Total Cash Balance</td>
-                <td className="px-4 py-3 text-right text-red-600 border-t border-gray-200">₹0</td>
-                <td className="px-4 py-3 text-right text-emerald-600 border-t border-gray-200">₹0</td>
-                <td className="px-4 py-3 text-right text-blue-600 border-t border-gray-200">₹{user.walletBalance || 0}</td>
+                <td colSpan={4} className="px-5 py-3.5 text-right text-xs uppercase tracking-wider text-slate-500">
+                  Total Summary
+                </td>
+                <td className="px-5 py-3.5 text-right text-xs text-red-600 whitespace-nowrap">
+                  ₹{totals.debit.toLocaleString('en-IN')}
+                </td>
+                <td className="px-5 py-3.5 text-right text-xs text-emerald-600 whitespace-nowrap">
+                  ₹{totals.credit.toLocaleString('en-IN')}
+                </td>
+                <td className="px-5 py-3.5 text-right text-xs text-blue-700 whitespace-nowrap">
+                  ₹{Number(user.walletBalance || 0).toLocaleString('en-IN')}
+                </td>
               </tr>
             </tfoot>
           </table>
         </div>
+
         {/* Pagination Controls */}
-        {data.length > 0 && (
-          <div className="px-6 py-3 border-t border-gray-200 bg-gray-50 flex items-center justify-between shrink-0">
-            <span className="text-xs font-bold text-gray-500">Page {page} of {totalPages}</span>
+        {filteredData.length > 0 && (
+          <div className="px-6 py-3 border-t border-slate-200 bg-slate-50 flex items-center justify-between shrink-0">
+            <span className="text-xs font-bold text-slate-500">Page {page} of {totalPages}</span>
             <div className="flex gap-2">
-              <button 
-                onClick={() => setPage(p => Math.max(1, p - 1))}
+              <button
+                type="button"
+                onClick={() => setPage((p) => Math.max(1, p - 1))}
                 disabled={page === 1}
-                className="px-3 py-1 bg-white border border-gray-200 rounded text-xs font-bold text-gray-700 hover:bg-gray-50 disabled:opacity-50"
+                className="px-3.5 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-bold text-slate-700 hover:bg-slate-100 disabled:opacity-50 transition-colors"
               >
                 Previous
               </button>
-              <button 
-                onClick={() => setPage(p => Math.min(totalPages, p + 1))}
+              <button
+                type="button"
+                onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
                 disabled={page === totalPages || totalPages === 0}
-                className="px-3 py-1 bg-white border border-gray-200 rounded text-xs font-bold text-gray-700 hover:bg-gray-50 disabled:opacity-50"
+                className="px-3.5 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-bold text-slate-700 hover:bg-slate-100 disabled:opacity-50 transition-colors"
               >
                 Next
               </button>
