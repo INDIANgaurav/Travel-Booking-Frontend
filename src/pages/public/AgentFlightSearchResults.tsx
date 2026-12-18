@@ -525,7 +525,7 @@ export default function AgentFlightSearchResults(props: any) {
                    
                  </div>
                )}
-               {flight.isSeriesFare && flight.agentCommission && flight.agentCommission > 0 && (
+               {Number(flight.isSeriesFare) > 0 && Number(flight.agentCommission) > 0 && (
                  <span className="text-[9px] font-bold text-gray-500 uppercase">(Includes ₹ {flight.agentCommission} Taxes)</span>
                )}
              </div>
@@ -551,7 +551,7 @@ export default function AgentFlightSearchResults(props: any) {
         </div>
 
         {/* Tags Bar */}
-        <div className="bg-gray-50/80 px-5 py-2 border-t border-gray-100 flex items-center justify-between text-[10px] font-bold">
+        <div className="bg-gray-50/80 px-3 sm:px-5 py-2 border-t border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[10px] font-bold">
           <div className="flex items-center gap-2 flex-wrap">
             {flight.seatsAvailable !== undefined ? (
               <span className={`px-2 py-0.5 rounded ${flight.seatsAvailable < 10 ? 'bg-red-600 text-white font-black shadow-sm animate-pulse' : 'bg-emerald-100 text-emerald-800'}`}>
@@ -582,15 +582,15 @@ export default function AgentFlightSearchResults(props: any) {
             <span className="bg-purple-100 text-purple-800 px-2 py-0.5 rounded uppercase">INSTANT FARE</span>
             <span className="text-blue-700 font-bold uppercase">Class: {flight.cabinClass || 'Economy'}</span>
           </div>
-          <div className="flex items-center gap-4 text-[#0c1a40]">
+          <div className="flex items-center justify-end gap-3 sm:gap-4 text-[#0c1a40] shrink-0">
             <span 
-              className="cursor-pointer text-[11px] font-bold hover:text-blue-600 hover:underline transition-colors" 
+              className="cursor-pointer text-[11px] font-bold hover:text-blue-600 hover:underline transition-colors whitespace-nowrap" 
               onClick={(e) => { e.stopPropagation(); setShowFareRulesForFlight(flight); }}
             >
               Fare Rules
             </span>
             <button 
-              className="cursor-pointer text-[11px] font-black border border-gray-300 px-4 py-1.5 rounded flex items-center gap-1 hover:bg-gray-50 transition-colors"
+              className="cursor-pointer text-[11px] font-black border border-gray-300 px-3 sm:px-4 py-1.5 rounded flex items-center gap-1 hover:bg-gray-50 transition-colors whitespace-nowrap"
               onClick={(e) => { e.stopPropagation(); setExpandedFlightId(expandedFlightId === flight._id ? null : flight._id); }}
             >
               Flight Details

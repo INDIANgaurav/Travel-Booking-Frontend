@@ -558,22 +558,22 @@ const B2BAgentCheckout: React.FC = () => {
   const totalFare = initialTotalFare - promoDiscount;
 
   return (
-    <div className="min-h-screen bg-[#f4f7fb] font-sans pb-24 text-[#0c1a40]">
-      <header className="bg-[#0b1031] px-6 lg:px-10 py-3 flex justify-between items-center sticky top-0 z-50 shadow-xl border-b border-white/10 relative">
+    <div className="min-h-screen bg-[#f4f7fb] font-sans pb-36 lg:pb-24 text-[#0c1a40]">
+      <header className="bg-[#0b1031] px-3 sm:px-6 lg:px-10 py-2.5 sm:py-3 flex justify-between items-center gap-2 sticky top-0 z-50 shadow-xl border-b border-white/10 relative">
         {/* Subtle background glow effect */}
         <div className="absolute inset-0 overflow-hidden pointer-events-none">
           <div className="absolute top-0 left-1/4 w-96 h-96 bg-blue-600/20 rounded-full blur-[100px] pointer-events-none"></div>
         </div>
         
         {/* Logo & Category Navigation */}
-        <div className="flex items-center gap-10 relative z-10">
-          <div className="flex items-center gap-3 cursor-pointer group" onClick={() => navigate('/b2b/home')}>
-            <div className="flex items-center justify-center bg-white p-1.5 rounded-xl shadow-[0_0_15px_rgba(255,255,255,0.3)] group-hover:scale-105 transition-transform">
-              <img src="/tg-favicon.svg" alt="TrippeChalo India" className="w-8 h-8" crossOrigin="anonymous" />
+        <div className="flex items-center gap-4 lg:gap-10 relative z-10 min-w-0">
+          <div className="flex items-center gap-2 sm:gap-3 cursor-pointer group min-w-0" onClick={() => navigate('/b2b/home')}>
+            <div className="flex items-center justify-center shrink-0 bg-white p-1 sm:p-1.5 rounded-xl shadow-[0_0_15px_rgba(255,255,255,0.3)] group-hover:scale-105 transition-transform">
+              <img src="/tg-favicon.svg" alt="TrippeChalo India" className="w-7 h-7 sm:w-8 sm:h-8" crossOrigin="anonymous" />
             </div>
-            <div>
-              <span className="text-xl font-black text-white tracking-tight uppercase">TRIPPE<span className="text-blue-400">CHALO</span> <span className="text-xs font-bold text-orange-400">INDIA</span></span>
-              <span className="block text-[9px] text-blue-200/80 font-bold uppercase tracking-[0.2em] -mt-1">B2B AGENT ENGINE</span>
+            <div className="min-w-0">
+              <span className="text-sm sm:text-xl font-black text-white tracking-tight uppercase whitespace-nowrap block">TRIPPE<span className="text-blue-400">CHALO</span> <span className="text-[10px] sm:text-xs font-bold text-orange-400">INDIA</span></span>
+              <span className="hidden sm:block text-[9px] text-blue-200/80 font-bold uppercase tracking-[0.2em] -mt-1">B2B AGENT ENGINE</span>
             </div>
           </div>
 
@@ -636,7 +636,7 @@ const B2BAgentCheckout: React.FC = () => {
         </div>
 
         {/* Right Contacts & Agent Profile */}
-        <div className="flex items-center gap-5 relative z-10">
+        <div className="flex items-center gap-2 sm:gap-5 relative z-10 shrink-0">
           <div className="hidden lg:flex flex-col items-end">
             <span className="text-[10px] text-gray-400 font-bold tracking-wider uppercase mb-0.5">Support</span>
             <div className="flex items-center gap-1.5 text-blue-400 font-black text-xs bg-blue-500/10 px-3 py-1 rounded-lg border border-blue-500/20">
@@ -648,20 +648,20 @@ const B2BAgentCheckout: React.FC = () => {
             onClick={() => navigate('/b2b/dashboard/wallet')}
             className="flex flex-col items-end cursor-pointer group"
           >
-            <span className="text-[10px] text-gray-400 font-bold tracking-wider uppercase mb-0.5 group-hover:text-gray-300 transition-colors">Balance</span>
-            <div className="flex items-center gap-1.5 text-green-400 font-black text-sm bg-green-500/10 px-4 py-1 rounded-lg border border-green-500/20 shadow-[0_0_15px_rgba(74,222,128,0.1)]">
+            <span className="hidden sm:block text-[10px] text-gray-400 font-bold tracking-wider uppercase mb-0.5 group-hover:text-gray-300 transition-colors">Balance</span>
+            <div className="flex items-center gap-1 text-green-400 font-black text-xs sm:text-sm bg-green-500/10 px-2.5 sm:px-4 py-1 rounded-lg border border-green-500/20 shadow-[0_0_15px_rgba(74,222,128,0.1)] whitespace-nowrap">
               <span>₹ {agentBalance.toLocaleString('en-IN')}</span>
             </div>
           </div>
 
-          <div className="h-8 w-px bg-white/10 mx-1"></div>
+          <div className="hidden sm:block h-8 w-px bg-white/10 mx-1"></div>
 
           <div className="relative" ref={profileRef}>
             <div 
-              className="flex items-center gap-3 bg-white/5 px-2 py-1.5 pr-4 rounded-full border border-white/10 cursor-pointer hover:bg-white/10 transition-all hover:shadow-[0_0_20px_rgba(255,255,255,0.05)]"
+              className="flex items-center gap-1.5 sm:gap-3 bg-white/5 px-1.5 sm:px-2 py-1 sm:py-1.5 pr-2 sm:pr-4 rounded-full border border-white/10 cursor-pointer hover:bg-white/10 transition-all hover:shadow-[0_0_20px_rgba(255,255,255,0.05)]"
               onClick={() => setShowProfileMenu(!showProfileMenu)}
             >
-              <div className="w-9 h-9 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 text-white flex items-center justify-center font-bold text-sm shadow-inner border border-white/20">
+              <div className="w-8 h-8 sm:w-9 sm:h-9 shrink-0 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 text-white flex items-center justify-center font-bold text-xs sm:text-sm shadow-inner border border-white/20">
                 {agentInitial}
               </div>
               <div className="text-left leading-tight hidden sm:block">
@@ -706,42 +706,42 @@ const B2BAgentCheckout: React.FC = () => {
       </header>
 
       {/* Top Header Navigation */}
-      <div className="bg-white border-b border-gray-200 py-3 mb-6 shadow-sm relative">
-        <div className="absolute left-8 top-1/2 -translate-y-1/2">
+      <div className="bg-white border-b border-gray-200 px-3 sm:px-8 py-2.5 sm:py-3 mb-4 sm:mb-6 shadow-sm relative">
+        <div className="max-w-[1200px] mx-auto flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-4 relative">
           <button 
             onClick={() => navigate(-1)} 
-            className="flex items-center gap-1 px-3 py-1.5 text-sm font-bold text-[#0c1a40] bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors"
+            className="self-start sm:self-auto sm:absolute sm:left-0 flex items-center gap-1 px-3 py-1 text-xs sm:text-sm font-bold text-[#0c1a40] bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors whitespace-nowrap"
           >
             ← Back
           </button>
-        </div>
-        <div className="max-w-[1200px] mx-auto flex items-center justify-center gap-4">
+          <div className="flex items-center justify-center gap-2 sm:gap-4 w-full sm:w-auto px-2">
           
-          <div className="flex flex-col items-center">
-            <div className="w-8 h-8 rounded-full bg-[#0b1031] text-white flex items-center justify-center font-bold text-sm mb-1">
-              1
+            <div className="flex flex-col items-center">
+              <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#0b1031] text-white flex items-center justify-center font-bold text-xs sm:text-sm mb-1">
+                1
+              </div>
+              <span className="text-[10px] sm:text-xs font-black text-[#0b1031] whitespace-nowrap">Flight Details</span>
             </div>
-            <span className="text-xs font-black text-[#0b1031]">Flight Details</span>
-          </div>
 
-          <div className="w-32 h-[1px] bg-gray-300 -mt-5"></div>
+            <div className="w-8 sm:w-32 h-[1px] bg-gray-300 -mt-4 sm:-mt-5"></div>
 
-          <div className="flex flex-col items-center">
-            <div className="w-8 h-8 rounded-full bg-white border border-gray-300 text-gray-500 flex items-center justify-center font-bold text-sm mb-1">
-              2
+            <div className="flex flex-col items-center">
+              <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-white border border-gray-300 text-gray-500 flex items-center justify-center font-bold text-xs sm:text-sm mb-1">
+                2
+              </div>
+              <span className="text-[10px] sm:text-xs font-bold text-gray-500 whitespace-nowrap">Traveller Details</span>
             </div>
-            <span className="text-xs font-bold text-gray-500">Traveller Details</span>
-          </div>
 
-          <div className="w-32 h-[1px] bg-gray-300 -mt-5"></div>
+            <div className="w-8 sm:w-32 h-[1px] bg-gray-300 -mt-4 sm:-mt-5"></div>
 
-          <div className="flex flex-col items-center">
-            <div className="w-8 h-8 rounded-full bg-white border border-gray-300 text-gray-500 flex items-center justify-center font-bold text-sm mb-1">
-              3
+            <div className="flex flex-col items-center">
+              <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-white border border-gray-300 text-gray-500 flex items-center justify-center font-bold text-xs sm:text-sm mb-1">
+                3
+              </div>
+              <span className="text-[10px] sm:text-xs font-bold text-gray-500 whitespace-nowrap">Payments</span>
             </div>
-            <span className="text-xs font-bold text-gray-500">Payments</span>
-          </div>
 
+          </div>
         </div>
       </div>
 
@@ -791,16 +791,16 @@ const B2BAgentCheckout: React.FC = () => {
                             </div>
                           </div>
                         )}
-                        <div className="flex items-center justify-between">
-                          <div className="flex items-center gap-4 w-[25%]">
-                            <img src={flight.airlineLogo} alt="Airline" className="w-10 h-10 object-contain" />
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
+                          <div className="flex items-center gap-3 sm:w-[25%] shrink-0">
+                            <img src={flight.airlineLogo} alt="Airline" className="w-9 h-9 sm:w-10 sm:h-10 object-contain shrink-0" />
                             <div>
                               <div className="font-black text-[#0c1a40]">{segment.airline.slice(0, 2).toUpperCase()}</div>
                               <div className="text-[10px] text-gray-500 font-bold">{segment.flightNo}</div>
                             </div>
                           </div>
 
-                          <div className="w-[75%] flex justify-between items-center">
+                          <div className="w-full sm:w-[75%] flex justify-between items-center gap-2">
                             <div>
                               <div className="text-lg font-black text-[#0c1a40]">
                                 {new Date(segment.departureTime).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false })}
@@ -811,7 +811,7 @@ const B2BAgentCheckout: React.FC = () => {
                               <div className="text-[9px] text-gray-400">{new Date(segment.departureTime).toLocaleDateString('en-US', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}</div>
                             </div>
 
-                            <div className="flex flex-col items-center flex-1 px-8">
+                            <div className="flex flex-col items-center flex-1 px-2 sm:px-8">
                               <div className="w-full flex items-center relative">
                                 <div className="w-full h-px bg-gray-300"></div>
                                 <Plane size={14} className="text-gray-400 absolute left-1/2 -ml-2 -mt-1 transform rotate-90" />
@@ -833,16 +833,16 @@ const B2BAgentCheckout: React.FC = () => {
                     ))}
                   </div>
                 ) : (
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-4 w-[25%]">
-                      <img src={flight.airlineLogo} alt="Airline" className="w-10 h-10 object-contain" />
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
+                    <div className="flex items-center gap-3 sm:w-[25%] shrink-0">
+                      <img src={flight.airlineLogo} alt="Airline" className="w-9 h-9 sm:w-10 sm:h-10 object-contain shrink-0" />
                       <div>
                         <div className="font-black text-[#0c1a40]">{flight.airline.slice(0, 2).toUpperCase()}</div>
                         <div className="text-[10px] text-gray-500 font-bold">{flight.flightNumber}</div>
                       </div>
                     </div>
 
-                    <div className="w-[75%] flex justify-between items-center">
+                    <div className="w-full sm:w-[75%] flex justify-between items-center gap-2">
                       <div>
                         <div className="text-lg font-black text-[#0c1a40]">
                           {new Date(flight.departureTime).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false })}
@@ -855,8 +855,8 @@ const B2BAgentCheckout: React.FC = () => {
                         <div className="text-[9px] text-gray-400">{new Date(flight.departureTime).toLocaleDateString('en-US', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}</div>
                       </div>
 
-                      <div className="flex flex-col items-center flex-1 px-8">
-                        <div className="text-[10px] text-gray-400 font-bold mb-1">
+                      <div className="flex flex-col items-center flex-1 px-2 sm:px-8">
+                        <div className="text-[10px] text-gray-400 font-bold mb-2 whitespace-nowrap">
                           {Math.floor(flight.durationMinutes / 60)}h {flight.durationMinutes % 60}m
                         </div>
                         <div className="w-full flex items-center relative">
@@ -1124,9 +1124,9 @@ const B2BAgentCheckout: React.FC = () => {
                   Contact Information
                 </div>
                 
-                <div className="flex justify-between items-center mb-4">
+                <div className="flex flex-wrap justify-between items-center gap-2 mb-4">
                   <p className="text-[10px] text-gray-500">(Your ticket and flight info will be sent here)</p>
-                  <label className="flex items-center gap-2 text-[10px] text-gray-600 cursor-pointer">
+                  <label className="flex items-center gap-2 text-[10px] text-gray-600 cursor-pointer whitespace-nowrap">
                     <input 
                       type="checkbox" 
                       className="rounded" 
