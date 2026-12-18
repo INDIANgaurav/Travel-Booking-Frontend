@@ -330,6 +330,7 @@ const B2BAgentCheckout: React.FC = () => {
         promoCode: appliedPromo?.code,
         date: flight.departureTime,
         bookingMode: 'B2B',
+        paymentMethod: paymentMethod === 'Agency Account' ? 'WALLET' : 'RAZORPAY',
         details: {
           flight_keys: [flight._id],
           passengers: passengers.map(p => ({
@@ -368,8 +369,9 @@ const B2BAgentCheckout: React.FC = () => {
         navigate('/b2b/booking-status', { state: { booking: data.booking } });
       } else {
         const rzpKey = data.keyId || import.meta.env.VITE_RAZORPAY_KEY_ID || '';
-        if (!rzpKey) {
-          toast.error('Payment gateway configuration is missing.');
+        if (!rzpKey || !data.orderId) {
+          toast.error('Razorpay payment order could not be initialized. Please check server Razorpay configuration.');
+          isSubmittingRef.current = false;
           setIsBooking(false);
           return;
         }
@@ -1204,7 +1206,7 @@ const B2BAgentCheckout: React.FC = () => {
                   Payment
                 </div>
                 <div className="text-[10px] font-bold text-gray-500">
-                  Available Balance: <span className="text-[#0c1a40] text-xs font-black">₹716.24 ▲</span>
+                  Available Balance: <span className="text-[#0c1a40] text-xs font-black">₹{Number(agentBalance || 0).toLocaleString('en-IN')}</span>
                 </div>
               </div>
 
