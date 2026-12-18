@@ -1,5 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { X, FileText, Download, Search, Filter, RotateCcw } from 'lucide-react';
+import ExcelJS from 'exceljs';
+import { saveAs } from 'file-saver';
 import api from '../../../services/api';
 import toast from 'react-hot-toast';
 import DOBCalendar from '../../../components/ui/DOBCalendar';
@@ -80,40 +82,197 @@ export default function UserLedgerModal({ isOpen, onClose, user }: UserLedgerMod
     fetchData('', '');
   };
 
-  const handleDownloadCsv = () => {
+  const handleDownloadExcel = async () => {
     if (filteredData.length === 0) {
       toast.error('No transactions to export');
       return;
     }
-    const headers = ['S.No', 'Date', 'Reference ID', 'Category', 'Description', 'Debit (INR)', 'Credit (INR)', 'Balance (INR)'];
-    const rows = filteredData.map((row, idx) => {
-      const rawDate = row.dateTime || row.date || row.createdAt;
-      const dateStr = rawDate ? new Date(rawDate).toLocaleString('en-IN') : '-';
-      const dr = Number(row.netAmountDebited ?? row.debit ?? 0);
-      const cr = Number(row.credit ?? 0);
-      const bal = Number(row.balance ?? 0);
-      return [
-        row.sNo || idx + 1,
-        `"${dateStr}"`,
-        `"${row.referenceNo || row.referenceNumber || '-'}"`,
-        `"${row.productName || '-'}"`,
-        `"${(row.description || '-').replace(/"/g, '""')}"`,
-        dr,
-        cr,
-        bal,
-      ].join(',');
-    });
-    const csv = [headers.join(','), ...rows].join('\n');
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `Ledger_${(user.companyName || user.name || 'Agent').replace(/\s+/g, '_')}.csv`;
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    URL.revokeObjectURL(url);
-    toast.success('Ledger CSV downloaded');
+
+    try {
+      const workbook = new ExcelJS.Workbook();
+      workbook.creator = 'TrippeChalo India Private Limited';
+      workbook.created = new Date();
+
+      const sheet = workbook.addWorksheet('Ledger Statement', {
+        views: [{ state: 'frozen', ySplit: 5 }],
+      });
+
+      const accountName = user.companyName || user.name || 'Agent';
+      const now = new Date();
+      const dateFileTag = now.toISOString().split('T')[0];
+      const downloadedAt = now.toLocaleString('en-IN', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: true,
+      });
+      const periodText =
+        fromDate && toDate
+          ? `${fromDate} to ${toDate}`
+          : fromDate
+          ? `From ${fromDate}`
+          : toDate
+          ? `Up to ${toDate}`
+          : 'All Dates';
+
+      // Row 1: Title Banner
+      sheet.mergeCells('A1:H1');
+      const titleCell = sheet.getCell('A1');
+      titleCell.value = 'TRIPPECHALO INDIA PRIVATE LIMITED — AGENT LEDGER STATEMENT';
+      titleCell.font = { name: 'Calibri', size: 14, bold: true, color: { argb: 'FFFFFFFF' } };
+      titleCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1A3673' } };
+      titleCell.alignment = { vertical: 'middle', horizontal: 'center' };
+      sheet.getRow(1).height = 32;
+
+      // Row 2 & 3: Account & Download Metadata
+      sheet.mergeCells('A2:D2');
+      sheet.getCell('A2').value = `Account: ${accountName} (${user.email || 'N/A'})`;
+      sheet.mergeCells('E2:H2');
+      sheet.getCell('E2').value = `Downloaded On: ${downloadedAt}`;
+
+      sheet.mergeCells('A3:D3');
+      sheet.getCell('A3').value = `Phone: ${user.phone || 'N/A'}   |   Period: ${periodText}`;
+      sheet.mergeCells('E3:H3');
+      sheet.getCell('E3').value = `Wallet Balance: ₹${Number(user.walletBalance || 0).toLocaleString('en-IN')}`;
+
+      [2, 3].forEach((r) => {
+        const row = sheet.getRow(r);
+        row.height = 22;
+        row.eachCell((cell) => {
+          cell.font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FF1E293B' } };
+          cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF1F5F9' } };
+          cell.alignment = { vertical: 'middle', horizontal: 'left', indent: 1 };
+        });
+        sheet.getCell(`E${r}`).alignment = { vertical: 'middle', horizontal: 'right', indent: 1 };
+      });
+
+      sheet.getRow(4).height = 10;
+
+      // Row 5: Table Headers
+      const headers = ['S.No', 'Txn Date & Time', 'Reference ID', 'Category', 'Description / Narration', 'Debit (INR)', 'Credit (INR)', 'Balance (INR)'];
+      const headerRow = sheet.getRow(5);
+      headerRow.values = headers;
+      headerRow.height = 26;
+      headerRow.eachCell((cell, colNumber) => {
+        cell.font = { name: 'Calibri', size: 11, bold: true, color: { argb: 'FFFFFFFF' } };
+        cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0F172A' } };
+        cell.alignment = {
+          vertical: 'middle',
+          horizontal: colNumber >= 6 ? 'right' : colNumber === 1 ? 'center' : 'left',
+        };
+        cell.border = {
+          top: { style: 'thin', color: { argb: 'FF334155' } },
+          bottom: { style: 'thin', color: { argb: 'FF334155' } },
+          left: { style: 'thin', color: { argb: 'FF334155' } },
+          right: { style: 'thin', color: { argb: 'FF334155' } },
+        };
+      });
+
+      // Data Rows
+      const maxLens = [8, 24, 18, 18, 36, 16, 16, 18];
+      filteredData.forEach((row, idx) => {
+        const rawDate = row.dateTime || row.date || row.createdAt;
+        const dateStr = rawDate
+          ? new Date(rawDate).toLocaleString('en-IN', {
+              day: '2-digit',
+              month: 'short',
+              year: 'numeric',
+              hour: '2-digit',
+              minute: '2-digit',
+              hour12: true,
+            })
+          : '-';
+        const dr = Number(row.netAmountDebited ?? row.debit ?? 0);
+        const cr = Number(row.credit ?? 0);
+        const bal = Number(row.balance ?? 0);
+        const refId = String(row.referenceNo || row.referenceNumber || row.transactionId || (row.sNo ? `#${row.sNo}` : '-'));
+        const cat = String(row.productName || (cr > 0 ? 'Wallet TopUp' : 'Wallet Debit'));
+        const desc = String(row.description || '-');
+        const sno = row.sNo || idx + 1;
+
+        const excelRow = sheet.addRow([sno, dateStr, refId, cat, desc, dr, cr, bal]);
+        excelRow.height = 22;
+
+        const bgArgb = idx % 2 === 1 ? 'FFF8FAFC' : 'FFFFFFFF';
+        excelRow.eachCell((cell, colNumber) => {
+          cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: bgArgb } };
+          cell.border = {
+            top: { style: 'thin', color: { argb: 'FFE2E8F0' } },
+            bottom: { style: 'thin', color: { argb: 'FFE2E8F0' } },
+            left: { style: 'thin', color: { argb: 'FFE2E8F0' } },
+            right: { style: 'thin', color: { argb: 'FFE2E8F0' } },
+          };
+          if (colNumber >= 6) {
+            cell.numFmt = '₹#,##0';
+            cell.alignment = { vertical: 'middle', horizontal: 'right' };
+            cell.font = {
+              name: 'Calibri',
+              size: 10,
+              bold: true,
+              color: {
+                argb: colNumber === 6 && dr > 0 ? 'FFDC2626' : colNumber === 7 && cr > 0 ? 'FF059669' : 'FF0F172A',
+              },
+            };
+          } else {
+            cell.alignment = { vertical: 'middle', horizontal: colNumber === 1 ? 'center' : 'left' };
+            cell.font = { name: 'Calibri', size: 10, color: { argb: 'FF334155' } };
+          }
+        });
+
+        [String(sno), dateStr, refId, cat, desc].forEach((val, i) => {
+          maxLens[i] = Math.max(maxLens[i], val.length + 4);
+        });
+      });
+
+      // Total Summary Row
+      const totalRow = sheet.addRow([
+        '',
+        '',
+        '',
+        '',
+        'TOTAL SUMMARY',
+        totals.debit,
+        totals.credit,
+        Number(user.walletBalance || 0),
+      ]);
+      totalRow.height = 25;
+      totalRow.eachCell((cell, colNumber) => {
+        cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFEFF6FF' } };
+        cell.border = {
+          top: { style: 'medium', color: { argb: 'FF93C5FD' } },
+          bottom: { style: 'medium', color: { argb: 'FF93C5FD' } },
+          left: { style: 'thin', color: { argb: 'FFBFDBFE' } },
+          right: { style: 'thin', color: { argb: 'FFBFDBFE' } },
+        };
+        cell.font = {
+          name: 'Calibri',
+          size: 11,
+          bold: true,
+          color: {
+            argb: colNumber === 6 ? 'FFDC2626' : colNumber === 7 ? 'FF059669' : colNumber === 8 ? 'FF1D4ED8' : 'FF1E293B',
+          },
+        };
+        if (colNumber >= 6) {
+          cell.numFmt = '₹#,##0';
+          cell.alignment = { vertical: 'middle', horizontal: 'right' };
+        } else if (colNumber === 5) {
+          cell.alignment = { vertical: 'middle', horizontal: 'right' };
+        }
+      });
+
+      // Auto-expand every column cleanly
+      sheet.columns = maxLens.map((w) => ({ width: Math.min(w, 55) }));
+
+      const buffer = await workbook.xlsx.writeBuffer();
+      const safeName = accountName.replace(/[^a-zA-Z0-9]+/g, '_').replace(/^_|_$/g, '');
+      saveAs(new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), `TrippeChalo_Ledger_${safeName}_${dateFileTag}.xlsx`);
+      toast.success('Excel Ledger downloaded');
+    } catch (err) {
+      console.error('Excel export failed:', err);
+      toast.error('Failed to export Excel');
+    }
   };
 
   if (!isOpen || !user) return null;
@@ -214,10 +373,10 @@ export default function UserLedgerModal({ isOpen, onClose, user }: UserLedgerMod
 
             <button
               type="button"
-              onClick={handleDownloadCsv}
+              onClick={handleDownloadExcel}
               className="inline-flex items-center gap-1.5 px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl transition-all shadow-sm ml-auto"
             >
-              <Download size={14} /> Export CSV
+              <Download size={14} /> Export Excel
             </button>
           </div>
         </div>
