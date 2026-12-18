@@ -61,13 +61,27 @@ const B2BAgentCheckout: React.FC = () => {
     initializeTimer();
   }, [storageKey]);
   const [holdError, setHoldError] = useState('');
-  const [currentStep, setCurrentStep] = useState<1 | 2 | 3>(1);
-  const [mobile, setMobile] = useState('');
-  const [email, setEmail] = useState('');
-  const [fillMyContact, setFillMyContact] = useState(false);
-  const [showErrors, setShowErrors] = useState(false);
+  const draftKey = `b2b_checkout_draft_${flight?._id || 'new'}`;
+  const savedDraft = (() => {
+    try {
+      const raw = sessionStorage.getItem(draftKey);
+      return raw ? JSON.parse(raw) : null;
+    } catch { return null; }
+  })();
   const user = useSelector(selectCurrentUser);
+  const [currentStep, setCurrentStep] = useState<1 | 2 | 3>(() => savedDraft?.currentStep || 1);
+  const [fillMyContact, setFillMyContact] = useState<boolean>(() => savedDraft?.fillMyContact ?? true);
+  const [mobile, setMobile] = useState<string>(() => savedDraft?.mobile ?? (user?.phone || ''));
+  const [email, setEmail] = useState<string>(() => savedDraft?.email ?? (user?.email || ''));
+  const [showErrors, setShowErrors] = useState(false);
   const dispatch = useDispatch();
+
+  useEffect(() => {
+    if (fillMyContact && user) {
+      if (!mobile && user.phone) setMobile(user.phone);
+      if (!email && user.email) setEmail(user.email);
+    }
+  }, [fillMyContact, user]);
   const agentName = user?.companyName || (user?.firstName ? `${user.firstName} ${user.lastName || ''}`.trim() : user?.name) || '';
   const agentInitial = (agentName.charAt(0) || '').toUpperCase();
   const agentCode = user?.agencyCode || user?.agencyId || (user?._id ? `UPTF${user._id.slice(-6).toUpperCase()}` : '');
@@ -224,12 +238,21 @@ const B2BAgentCheckout: React.FC = () => {
   };
 
   const [passengers, setPassengers] = useState<Passenger[]>(() => {
+    if (savedDraft?.passengers && Array.isArray(savedDraft.passengers) && savedDraft.passengers.length > 0) {
+      return savedDraft.passengers;
+    }
     const p: Passenger[] = [];
     for (let i = 0; i < adults; i++) p.push({ type: 'ADULT', title: '', firstName: '', lastName: '', nationality: 'IN' });
     for (let i = 0; i < childrenCount; i++) p.push({ type: 'CHILD', title: '', firstName: '', lastName: '', nationality: 'IN', dob: '' });
     for (let i = 0; i < infants; i++) p.push({ type: 'INFANT', title: '', firstName: '', lastName: '', nationality: 'IN', dob: '', needSeparateSeat: false });
     return p;
   });
+
+  useEffect(() => {
+    try {
+      sessionStorage.setItem(draftKey, JSON.stringify({ passengers, mobile, email, fillMyContact, currentStep }));
+    } catch {}
+  }, [draftKey, passengers, mobile, email, fillMyContact, currentStep]);
 
   const handlePassengerChange = (index: number, field: keyof Passenger, value: any) => {
     const updated = [...passengers];
@@ -1437,7 +1460,12 @@ const B2BAgentCheckout: React.FC = () => {
           <div className="bg-white rounded-2xl w-full max-w-[1000px] max-h-[92vh] overflow-y-auto shadow-2xl animate-in zoom-in-95 duration-200">
             {/* Modal Header */}
             <div className="flex flex-wrap justify-between items-center gap-2 p-4 sm:p-5 border-b border-gray-100 sticky top-0 bg-white z-10 rounded-t-2xl">
-              <h2 className="text-base sm:text-xl font-black text-[#0c1a40]">REVIEW YOUR BOOKING</h2>
+              <div className="flex items-center gap-2">
+                <h2 className="text-base sm:text-xl font-black text-[#0c1a40]">REVIEW YOUR BOOKING</h2>
+                <span className={`font-mono text-[11px] font-black px-2 py-0.5 rounded-full border ${minutes === 0 && seconds <= 60 ? 'bg-red-50 text-red-600 border-red-200 animate-pulse' : 'bg-amber-50 text-amber-700 border-amber-200'}`}>
+                  ⏱ {minutes.toString().padStart(2, '0')}:{seconds.toString().padStart(2, '0')}
+                </span>
+              </div>
               <div className="flex items-center gap-2 sm:gap-4 ml-auto">
                 <div className="bg-[#f0f4ff] text-[#0c1a40] text-[10px] sm:text-xs font-black px-3 sm:px-4 py-1 sm:py-1.5 rounded-full border border-blue-100 uppercase whitespace-nowrap">
                   {flight.departureAirportCode} ➔ {flight.arrivalAirportCode} (ONE_WAY)
@@ -1629,30 +1657,30 @@ const B2BAgentCheckout: React.FC = () => {
             </div>
 
             {/* Sticky Bottom Action Bar */}
-            <div className="sticky bottom-0 bg-[#f9fafc] p-3.5 sm:p-4 px-4 sm:px-6 border-t border-gray-100 flex flex-wrap justify-between items-center gap-2 z-10 rounded-b-2xl">
-              <div className="flex flex-col">
-                <div className="text-sm font-black text-[#0c1a40]">
-                  Total Payable <span className="text-emerald-500 text-lg ml-1">₹{(totalFare).toLocaleString('en-IN')}.00</span>
+            <div className="sticky bottom-0 bg-[#f9fafc] p-3.5 sm:p-4 px-4 sm:px-6 border-t border-gray-100 flex flex-col gap-2 z-10 rounded-b-2xl">
+              {holdError && <div className="text-xs text-red-500 font-bold">{holdError}</div>}
+              {bookingError && <div className="text-xs text-red-600 font-bold bg-red-50 border border-red-200 rounded-lg px-3 py-1.5">{bookingError}</div>}
+              <div className="flex justify-between items-center gap-2 w-full">
+                <div className="text-xs sm:text-sm font-black text-[#0c1a40]">
+                  Total Payable <span className="text-emerald-500 text-base sm:text-lg ml-1 whitespace-nowrap">₹{(totalFare).toLocaleString('en-IN')}.00</span>
                 </div>
-                {holdError && <span className="text-xs text-red-500 font-bold">{holdError}</span>}
-                {bookingError && <span className="text-xs text-red-600 font-bold mt-0.5">{bookingError}</span>}
+                {(timeLeft <= 0 || holdError) ? (
+                  <button 
+                    onClick={() => navigate('/b2b/home')}
+                    className="bg-gray-400 text-white font-bold text-xs sm:text-sm px-6 sm:px-8 py-2.5 sm:py-3 rounded-full shadow transition whitespace-nowrap"
+                  >
+                    Session Expired
+                  </button>
+                ) : (
+                  <button 
+                    onClick={handleConfirmBooking}
+                    disabled={isBooking}
+                    className="bg-[#0b1031] hover:bg-blue-900 text-white font-bold text-xs sm:text-sm px-6 sm:px-8 py-2.5 sm:py-3 rounded-full shadow transition disabled:opacity-50 whitespace-nowrap"
+                  >
+                    {isBooking ? 'Processing...' : 'Book Ticket'}
+                  </button>
+                )}
               </div>
-              {(timeLeft <= 0 || holdError) ? (
-                <button 
-                  onClick={() => navigate('/b2b/home')}
-                  className="bg-gray-400 text-white font-bold text-sm px-8 py-3 rounded-full shadow transition"
-                >
-                  Session Expired
-                </button>
-              ) : (
-                <button 
-                  onClick={handleConfirmBooking}
-                  disabled={isBooking}
-                  className="bg-[#0b1031] hover:bg-blue-900 text-white font-bold text-sm px-8 py-3 rounded-full shadow transition disabled:opacity-50"
-                >
-                  {isBooking ? 'Processing...' : 'Book Ticket'}
-                </button>
-              )}
             </div>
           </div>
         </div>

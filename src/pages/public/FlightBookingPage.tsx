@@ -19,10 +19,25 @@ export default function FlightBookingPage() {
 
   const { selectedOutbound, selectedReturn, selectedLegs = [], tripType, adults: initialAdults = 1, children: initialChildren = 0, infants: initialInfants = 0 } = location.state || {};
 
-  const [bookingStep, setBookingStep] = useState(1); 
-  const [maxStepReached, setMaxStepReached] = useState(1); 
-  const [contactEmail, setContactEmail] = useState('');
-  const [contactPhone, setContactPhone] = useState('');
+  const b2cDraftKey = `b2c_checkout_draft_${selectedOutbound?._id || 'new'}`;
+  const savedB2cDraft = (() => {
+    try {
+      const raw = sessionStorage.getItem(b2cDraftKey);
+      return raw ? JSON.parse(raw) : null;
+    } catch { return null; }
+  })();
+
+  const [bookingStep, setBookingStep] = useState(() => savedB2cDraft?.bookingStep || 1); 
+  const [maxStepReached, setMaxStepReached] = useState(() => savedB2cDraft?.bookingStep || 1); 
+  const [contactEmail, setContactEmail] = useState<string>(() => savedB2cDraft?.contactEmail ?? (user?.email || ''));
+  const [contactPhone, setContactPhone] = useState<string>(() => savedB2cDraft?.contactPhone ?? (user?.phone || ''));
+
+  useEffect(() => {
+    if (user) {
+      if (!contactEmail && user.email) setContactEmail(user.email);
+      if (!contactPhone && user.phone) setContactPhone(user.phone);
+    }
+  }, [user]);
   
   const [showQuickTopup, setShowQuickTopup] = useState(false);
   const [topupAmount, setTopupAmount] = useState('');
@@ -89,11 +104,22 @@ export default function FlightBookingPage() {
   }, [storageKey]);
   const [holdError, setHoldError] = useState('');
   
-  const initialPassengers = [];
+  const initialPassengers: any[] = [];
   for (let i = 0; i < initialAdults; i++) initialPassengers.push({ title: '', firstName: '', lastName: '', type: 'Adult', nationality: 'IN' });
   for (let i = 0; i < initialChildren; i++) initialPassengers.push({ title: '', firstName: '', lastName: '', type: 'Child', nationality: 'IN' });
   for (let i = 0; i < initialInfants; i++) initialPassengers.push({ title: '', firstName: '', lastName: '', type: 'Infant', nationality: 'IN' });
-  const [passengers, setPassengers] = useState<any[]>(initialPassengers);
+  const [passengers, setPassengers] = useState<any[]>(() => {
+    if (savedB2cDraft?.passengers && Array.isArray(savedB2cDraft.passengers) && savedB2cDraft.passengers.length > 0) {
+      return savedB2cDraft.passengers;
+    }
+    return initialPassengers;
+  });
+
+  useEffect(() => {
+    try {
+      sessionStorage.setItem(b2cDraftKey, JSON.stringify({ passengers, contactEmail, contactPhone, bookingStep }));
+    } catch {}
+  }, [b2cDraftKey, passengers, contactEmail, contactPhone, bookingStep]);
 
   // List of major Indian airport codes to determine domestic vs international
   const indianAirports = new Set(['DEL','BOM','NMI','BLR','MAA','CCU','HYD','AMD','PNQ','GOI','GOX','COK','TRV','CCJ','JAI','ATQ','LKO','BBI','PAT','GAU','IXB','IXZ','IXC','SXR','VNS','BHO','IDR','NAG','RPR','BDQ','STV']);

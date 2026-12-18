@@ -1223,12 +1223,34 @@ export default function AgentFlightSearchResults(props: any) {
       <div className="bg-[#0b1031] text-white py-3 px-3 sm:px-6 lg:px-8 sticky top-0 z-40 shadow-md">
         <div className="max-w-[1240px] mx-auto flex flex-col gap-2.5 sm:gap-3">
           
-          {/* Top Row: Route Title & Actions */}
+          {/* Top Row: Route Title + Mobile Modify Search + Desktop Actions */}
           <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5">
-            <h2 className="text-base sm:text-lg font-black text-white">
-              ({from}) {from} <span className="text-gray-400 mx-1.5 sm:mx-2">➔</span> ({to}) {to}
-            </h2>
-            <div className="flex flex-wrap items-center gap-2.5 sm:gap-4">
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="text-sm sm:text-lg font-black text-white">
+                ({from}) {from} <span className="text-gray-400 mx-1 sm:mx-2">➔</span> ({to}) {to}
+              </h2>
+              <button 
+                onClick={() => setIsSearchModalOpen(true)} 
+                className="lg:hidden bg-blue-600 hover:bg-blue-500 text-white font-bold py-1.5 px-3.5 rounded-full text-[10px] transition uppercase shadow-md border border-blue-500 whitespace-nowrap shrink-0"
+              >
+                Modify Search
+              </button>
+            </div>
+
+            {/* Mobile Compact Summary Info */}
+            <div className="flex lg:hidden flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-gray-300 border-t border-white/10 pt-2">
+              <span className="font-bold text-white">{new Date(date).toLocaleDateString('en-GB', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })}</span>
+              {tripType === 'Round Trip' && returnDate && (
+                <>
+                  <span>•</span>
+                  <span>Ret: <strong className="text-white">{new Date(returnDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}</strong></span>
+                </>
+              )}
+              <span>•</span>
+              <span>{adults} Adult{children > 0 ? `, ${children} Child` : ''}{infants > 0 ? `, ${infants} Inf` : ''} · Economy</span>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between lg:justify-end gap-2.5 sm:gap-4">
               <div className="flex items-center gap-1 sm:gap-2 bg-white/10 rounded-full p-1 whitespace-nowrap">
                 <button 
                   onClick={handlePrevDay} 
@@ -1247,56 +1269,8 @@ export default function AgentFlightSearchResults(props: any) {
                 </button>
               </div>
 
-              <div className="flex items-center gap-2 sm:border-l sm:border-white/20 sm:pl-4">
-                <span className="text-[11px] sm:text-xs font-bold cursor-pointer select-none whitespace-nowrap" onClick={() => setShowIncentive(!showIncentive)}>Show Incentive</span>
-                <label className="relative inline-flex items-center cursor-pointer">
-                  <input 
-                    type="checkbox" 
-                    className="sr-only peer" 
-                    checked={showIncentive} 
-                    onChange={(e) => {
-                      setShowIncentive(e.target.checked);
-                      localStorage.setItem('b2b_show_incentive', String(e.target.checked));
-                    }} 
-                  />
-                  <div className="w-9 h-5 bg-gray-600 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-green-500"></div>
-                </label>
-              </div>
-
-              {/* Customer Markup / Self Booking Mode Toggle */}
-              <div className="flex items-center gap-2 sm:border-l sm:border-white/20 sm:pl-4">
-                <span 
-                  className={`text-[11px] sm:text-xs font-bold cursor-pointer select-none transition-colors whitespace-nowrap ${applyMarkup ? 'text-white' : 'text-amber-300'}`}
-                  onClick={() => {
-                    const next = !applyMarkup;
-                    setApplyMarkup(next);
-                    localStorage.setItem('b2b_apply_markup', String(next));
-                    toast(next ? 'Customer Mode: Markup Applied (+₹ added to fares)' : 'Self Booking Mode: Markup OFF (Wholesale Net Fare)', { icon: next ? '💼' : '👤' });
-                  }}
-                  title={applyMarkup ? "Customer Mode: Displaying fares with your markup added" : "Self Booking Mode: Displaying pure wholesale net fare"}
-                >
-                  {applyMarkup ? 'Markup: ON' : 'Markup: OFF (Self)'}
-                </span>
-                <label className="relative inline-flex items-center cursor-pointer">
-                  <input 
-                    type="checkbox" 
-                    className="sr-only peer" 
-                    checked={applyMarkup} 
-                    onChange={(e) => {
-                      const next = e.target.checked;
-                      setApplyMarkup(next);
-                      localStorage.setItem('b2b_apply_markup', String(next));
-                      toast(next ? 'Customer Mode: Markup Applied (+₹ added to fares)' : 'Self Booking Mode: Markup OFF (Wholesale Net Fare)', { icon: next ? '💼' : '👤' });
-                    }} 
-                  />
-                  <div className="w-9 h-5 bg-gray-600 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-blue-500"></div>
-                </label>
-              </div>
-
-              
-
-              <div className="flex items-center gap-2 sm:border-l sm:border-white/20 sm:pl-4 text-[11px] sm:text-xs font-bold text-gray-300 whitespace-nowrap">
-                Share By:
+              <div className="flex items-center gap-2 lg:order-last lg:border-l lg:border-white/20 lg:pl-4 text-[11px] sm:text-xs font-bold text-gray-300 whitespace-nowrap">
+                Share:
                 <button 
                   onClick={handleShareWhatsApp}
                   title="Share quotation via WhatsApp"
@@ -1312,19 +1286,67 @@ export default function AgentFlightSearchResults(props: any) {
                   <span className="text-xs">@</span>
                 </button>
               </div>
+
+              <div className="w-full lg:w-auto flex items-center justify-between lg:justify-start gap-3 sm:gap-4 pt-1 lg:pt-0 border-t border-white/10 lg:border-t-0">
+                <div className="flex items-center gap-2 lg:border-l lg:border-white/20 lg:pl-4">
+                  <span className="text-[11px] sm:text-xs font-bold cursor-pointer select-none whitespace-nowrap" onClick={() => setShowIncentive(!showIncentive)}>Show Incentive</span>
+                  <label className="relative inline-flex items-center cursor-pointer">
+                    <input 
+                      type="checkbox" 
+                      className="sr-only peer" 
+                      checked={showIncentive} 
+                      onChange={(e) => {
+                        setShowIncentive(e.target.checked);
+                        localStorage.setItem('b2b_show_incentive', String(e.target.checked));
+                      }} 
+                    />
+                    <div className="w-9 h-5 bg-gray-600 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-green-500"></div>
+                  </label>
+                </div>
+
+                {/* Customer Markup / Self Booking Mode Toggle */}
+                <div className="flex items-center gap-2 lg:border-l lg:border-white/20 lg:pl-4">
+                  <span 
+                    className={`text-[11px] sm:text-xs font-bold cursor-pointer select-none transition-colors whitespace-nowrap ${applyMarkup ? 'text-white' : 'text-amber-300'}`}
+                    onClick={() => {
+                      const next = !applyMarkup;
+                      setApplyMarkup(next);
+                      localStorage.setItem('b2b_apply_markup', String(next));
+                      toast(next ? 'Customer Mode: Markup Applied (+₹ added to fares)' : 'Self Booking Mode: Markup OFF (Wholesale Net Fare)', { icon: next ? '💼' : '👤' });
+                    }}
+                    title={applyMarkup ? "Customer Mode: Displaying fares with your markup added" : "Self Booking Mode: Displaying pure wholesale net fare"}
+                  >
+                    {applyMarkup ? 'Markup: ON' : 'Markup: OFF (Self)'}
+                  </span>
+                  <label className="relative inline-flex items-center cursor-pointer">
+                    <input 
+                      type="checkbox" 
+                      className="sr-only peer" 
+                      checked={applyMarkup} 
+                      onChange={(e) => {
+                        const next = e.target.checked;
+                        setApplyMarkup(next);
+                        localStorage.setItem('b2b_apply_markup', String(next));
+                        toast(next ? 'Customer Mode: Markup Applied (+₹ added to fares)' : 'Self Booking Mode: Markup OFF (Wholesale Net Fare)', { icon: next ? '💼' : '👤' });
+                      }} 
+                    />
+                    <div className="w-9 h-5 bg-gray-600 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-blue-500"></div>
+                  </label>
+                </div>
+              </div>
             </div>
           </div>
 
-          {/* Bottom Row: Search Summary */}
-          <div className="flex flex-wrap items-center justify-between gap-2 text-xs border-t border-white/10 pt-2">
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 sm:gap-6">
+          {/* Desktop Bottom Row: Search Summary */}
+          <div className="hidden lg:flex items-center justify-between gap-2 text-xs border-t border-white/10 pt-2">
+            <div className="flex flex-wrap items-center gap-6">
               <div className="flex items-center gap-2 text-gray-300">
                 <span className="font-bold text-white">{new Date(date).toLocaleDateString('en-GB', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })}</span>
               </div>
 
               {tripType === 'Round Trip' && returnDate && (
                 <>
-                  <div className="hidden sm:block h-4 w-px bg-white/20" />
+                  <div className="h-4 w-px bg-white/20" />
                   <div className="flex items-center gap-2 text-gray-300">
                     <span>Return:</span>
                     <span className="font-bold text-white">{new Date(returnDate).toLocaleDateString('en-GB', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })}</span>
@@ -1332,8 +1354,8 @@ export default function AgentFlightSearchResults(props: any) {
                 </>
               )}
 
-              <div className="hidden sm:block h-4 w-px bg-white/20" />
-              <div className="flex items-center gap-1.5 sm:gap-2 text-gray-300">
+              <div className="h-4 w-px bg-white/20" />
+              <div className="flex items-center gap-2 text-gray-300">
                 <span>Travellers:</span>
                 <span className="font-bold text-white">{adults} Adult, {children} Child, {infants} Infant · Economy</span>
               </div>
@@ -1341,7 +1363,7 @@ export default function AgentFlightSearchResults(props: any) {
 
             <button 
               onClick={() => setIsSearchModalOpen(true)} 
-              className="bg-blue-600 hover:bg-blue-500 text-white font-bold py-1.5 px-4 sm:px-6 rounded-full text-[11px] transition uppercase shadow-md border border-blue-500 whitespace-nowrap"
+              className="bg-blue-600 hover:bg-blue-500 text-white font-bold py-1.5 px-6 rounded-full text-[11px] transition uppercase shadow-md border border-blue-500 whitespace-nowrap"
             >
               Modify Search
             </button>
@@ -1754,9 +1776,9 @@ export default function AgentFlightSearchResults(props: any) {
               </button>
             </div>
 
-            <div className="p-8">
+            <div className="p-4 sm:p-8">
               {/* Flight Types */}
-              <div className="flex flex-wrap items-center gap-6 mb-6">
+              <div className="flex flex-wrap items-center gap-4 sm:gap-6 mb-3 sm:mb-6">
                 <label className="flex items-center gap-2 cursor-pointer group">
                   <input type="radio" name="tripType" checked={tripType === 'One Way'} onChange={() => setTripType('One Way')} className="w-4 h-4 text-blue-600 focus:ring-blue-500" />
                   <span className={`text-[13px] font-bold transition-colors ${tripType === 'One Way' ? 'text-gray-900' : 'text-gray-600 group-hover:text-gray-900'}`}>One Way</span>
@@ -1776,13 +1798,13 @@ export default function AgentFlightSearchResults(props: any) {
                 
                 {/* FROM */}
                 <div 
-                  className="w-full lg:flex-1 min-w-0 p-3 px-5 border-b lg:border-b-0 lg:border-r border-gray-200 cursor-pointer hover:bg-blue-50/30 transition-colors group relative"
+                  className="w-full lg:flex-1 min-w-0 p-2.5 sm:p-3 px-4 sm:px-5 border-b lg:border-b-0 lg:border-r border-gray-200 cursor-pointer hover:bg-blue-50/30 transition-colors group relative"
                   onClick={(e) => { e.stopPropagation(); closeAllPickers(); setIsFromPickerOpen(true); }}
                 >
-                  <div className="flex items-center justify-between mb-1">
-                    <span className="text-sm font-bold text-gray-500 group-hover:text-blue-600 transition-colors">From</span>
+                  <div className="flex items-center justify-between mb-0.5 sm:mb-1">
+                    <span className="text-xs sm:text-sm font-bold text-gray-500 group-hover:text-blue-600 transition-colors">From</span>
                   </div>
-                  <div className="w-full text-[32px] leading-none font-black text-gray-900 truncate bg-transparent flex flex-col mt-1">
+                  <div className="w-full text-2xl sm:text-[32px] leading-none font-black text-gray-900 truncate bg-transparent flex flex-col mt-0.5 sm:mt-1">
                     {from}
                   </div>
                   
@@ -1808,13 +1830,13 @@ export default function AgentFlightSearchResults(props: any) {
 
                 {/* TO */}
                 <div 
-                  className="w-full lg:flex-1 min-w-0 p-3 px-5 border-b lg:border-b-0 lg:border-r border-gray-200 cursor-pointer hover:bg-blue-50/30 transition-colors group relative"
+                  className="w-full lg:flex-1 min-w-0 p-2.5 sm:p-3 px-4 sm:px-5 border-b lg:border-b-0 lg:border-r border-gray-200 cursor-pointer hover:bg-blue-50/30 transition-colors group relative"
                   onClick={(e) => { e.stopPropagation(); closeAllPickers(); setIsToPickerOpen(true); }}
                 >
-                  <div className="flex items-center justify-between mb-1">
-                    <span className="text-sm font-bold text-gray-500 group-hover:text-blue-600 transition-colors">To</span>
+                  <div className="flex items-center justify-between mb-0.5 sm:mb-1">
+                    <span className="text-xs sm:text-sm font-bold text-gray-500 group-hover:text-blue-600 transition-colors">To</span>
                   </div>
-                  <div className="w-full text-[32px] leading-none font-black text-gray-900 truncate bg-transparent flex flex-col mt-1">
+                  <div className="w-full text-2xl sm:text-[32px] leading-none font-black text-gray-900 truncate bg-transparent flex flex-col mt-0.5 sm:mt-1">
                     {to}
                   </div>
 
@@ -1828,20 +1850,21 @@ export default function AgentFlightSearchResults(props: any) {
                 {/* Departure Date */}
                 <div className="relative flex flex-col sm:flex-row w-full lg:w-auto">
                   <div 
-                    className="w-full sm:flex-1 lg:w-[150px] p-3 px-5 border-b sm:border-b-0 sm:border-r border-gray-200 cursor-pointer hover:bg-blue-50/30 transition-colors group"
+                    className="w-full sm:flex-1 lg:w-[150px] p-2.5 sm:p-3 px-4 sm:px-5 border-b sm:border-b-0 sm:border-r border-gray-200 cursor-pointer hover:bg-blue-50/30 transition-colors group"
                     onClick={(e) => { e.stopPropagation(); closeAllPickers(); setActiveDatePicker('depart'); }}
                   >
-                    <div className="flex items-center gap-1 mb-1">
-                      <span className="text-sm font-bold text-gray-500 group-hover:text-blue-600 transition-colors">Departure</span>
+                    <div className="flex items-center gap-1 mb-0.5 sm:mb-1">
+                      <span className="text-xs sm:text-sm font-bold text-gray-500 group-hover:text-blue-600 transition-colors">Departure</span>
                       <ChevronDown size={16} className="text-blue-600" />
                     </div>
                     {date ? (
                       <>
-                        <div className="flex items-baseline gap-1 mt-1">
-                          <h3 className="text-[40px] leading-none font-black text-gray-900">{format(new Date(date), 'd')}</h3>
-                          <span className="text-xl font-bold text-gray-900">{format(new Date(date), "MMM''yy")}</span>
+                        <div className="flex items-baseline gap-1 mt-0.5 sm:mt-1">
+                          <h3 className="text-2xl sm:text-[40px] leading-none font-black text-gray-900">{format(new Date(date), 'd')}</h3>
+                          <span className="text-base sm:text-xl font-bold text-gray-900">{format(new Date(date), "MMM''yy")}</span>
+                          <span className="text-[11px] text-gray-500 font-medium ml-1 sm:hidden">{format(new Date(date), 'EEE')}</span>
                         </div>
-                        <p className="text-[12px] text-gray-500 font-medium mt-1">{format(new Date(date), 'EEEE')}</p>
+                        <p className="hidden sm:block text-[12px] text-gray-500 font-medium mt-1">{format(new Date(date), 'EEEE')}</p>
                       </>
                     ) : (
                       <p className="text-sm font-bold text-gray-400 mt-3">Select Date</p>
