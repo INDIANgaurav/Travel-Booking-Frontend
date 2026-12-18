@@ -76,7 +76,7 @@ const CitySelect = ({ value, onChange, placeholder }: { value: string, onChange:
         className="w-full text-sm font-bold text-[#0c1a40] bg-transparent outline-none placeholder:text-gray-400 placeholder:font-normal h-full"
       />
       {isOpen && (
-        <div className="absolute top-[calc(100%+10px)] left-0 z-[60] bg-white border border-gray-200 rounded-xl shadow-2xl w-[320px] max-h-[300px] overflow-y-auto animate-in fade-in zoom-in duration-200 text-left">
+        <div className="absolute top-[calc(100%+10px)] left-0 z-[60] bg-white border border-gray-200 rounded-xl shadow-2xl w-[min(320px,calc(100vw-3rem))] max-h-[300px] overflow-y-auto animate-in fade-in zoom-in duration-200 text-left">
           <div className="text-[10px] text-gray-500 font-bold px-3 py-2 uppercase tracking-wider bg-gray-50/80 sticky top-0 border-b border-gray-100 backdrop-blur-sm">{searchQuery ? 'Search Results' : 'Popular Cities'}</div>
           <div className="py-1">
             {filteredCities.length === 0 ? (
@@ -525,12 +525,12 @@ interface RecentSearch {
       </header>
 
       {/* Main Search Engine Box (Matching Reference Screenshot 2) */}
-      <main className="w-full px-4 md:px-8 lg:px-12 xl:px-16 pt-10 pb-24 lg:pb-16 relative overflow-hidden flex-1 flex flex-col justify-start">
+      <main className="w-full px-3 sm:px-6 md:px-8 lg:px-12 xl:px-16 pt-4 sm:pt-8 md:pt-10 pb-24 lg:pb-16 relative overflow-hidden flex-1 flex flex-col justify-start">
         <InteractiveGridBackground theme="dark" />
-        <div ref={searchBoxRef} className="bg-white rounded-xl border border-gray-300 p-6 pt-5 space-y-5 shadow-lg mx-auto max-w-[1400px] relative z-10 w-full hover:shadow-xl transition-shadow duration-300">
+        <div ref={searchBoxRef} className="bg-white rounded-xl border border-gray-300 p-4 sm:p-6 pt-4 sm:pt-5 space-y-4 sm:space-y-5 shadow-lg mx-auto max-w-[1400px] relative z-10 w-full hover:shadow-xl transition-shadow duration-300">
           
           {/* Trip Type Tabs */}
-          <div className="flex items-center gap-5 text-[13px] font-bold text-gray-500 mb-2 border-b border-gray-100 pb-3">
+          <div className="flex flex-wrap items-center gap-3 sm:gap-5 text-[13px] font-bold text-gray-500 mb-2 border-b border-gray-100 pb-3">
             {['OneWay', 'Round Trip', 'Multi City'].map(t => (
               <label 
                 key={t} 

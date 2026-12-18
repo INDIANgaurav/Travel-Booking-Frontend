@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { LayoutDashboard, Plane, CreditCard, User, MoreHorizontal, FileText, Check, Briefcase, Users, ShieldCheck, X } from 'lucide-react';
+import { LayoutDashboard, Plane, CreditCard, User, MoreHorizontal, FileText, Check, Briefcase, Users, ShieldCheck, X, Tag } from 'lucide-react';
 
 export default function B2BMobileBottomNav({ onProfileClick, onCertificateClick }: { onProfileClick?: () => void, onCertificateClick?: () => void }) {
   const navigate = useNavigate();
@@ -17,11 +17,12 @@ export default function B2BMobileBottomNav({ onProfileClick, onCertificateClick 
 
   const moreItems = [
     { label: 'Dashboard', path: '/b2b/dashboard', icon: <LayoutDashboard size={16} /> },
+    { label: 'Markup Settings', path: '/b2b/markup', icon: <Tag size={16} /> },
     { label: 'Account Statement', path: '/b2b/account-statement', icon: <FileText size={16} /> },
     { label: 'Booking Status', path: '/b2b/booking-status', icon: <Check size={16} /> },
     { label: 'Manage Booking', path: '/b2b/manage-booking', icon: <Briefcase size={16} /> },
     { label: 'Group Bookings RFQ', path: '/b2b/group-bookings', icon: <Users size={16} /> },
-    { label: 'Agent Certificate', path: '#', icon: <ShieldCheck size={16} />, action: () => { if(onCertificateClick) onCertificateClick(); } }
+    ...(onCertificateClick ? [{ label: 'Agent Certificate', path: '#', icon: <ShieldCheck size={16} />, action: () => { onCertificateClick(); } }] : [])
   ];
 
   return (

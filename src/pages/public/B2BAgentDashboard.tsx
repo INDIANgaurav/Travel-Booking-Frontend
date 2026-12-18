@@ -92,13 +92,13 @@ const B2BAgentDashboard: React.FC = () => {
   const isHome = location.pathname === '/b2b/dashboard' || location.pathname === '/b2b/dashboard/';
 
   return (
-    <main className="flex-1 w-full md:px-8 lg:px-12 xl:px-16 py-6 md:py-10">
+    <main className="flex-1 w-full md:px-8 lg:px-12 xl:px-16 py-6 md:py-10 pb-24 lg:pb-10">
       
       {isHome ? (
         <>
           {/* Welcome Section */}
           <div className="mb-8 px-4 md:px-0">
-            <h1 className="text-[32px] font-black text-[#0c1a40] mb-1">Welcome back, {agentName}</h1>
+            <h1 className="text-2xl sm:text-[32px] font-black text-[#0c1a40] mb-1">Welcome back, {agentName}</h1>
             <p className="text-[13px] text-gray-500 font-semibold">Quick access to your B2B tools - {agentCode}.</p>
           </div>
 

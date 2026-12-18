@@ -83,7 +83,7 @@ const RetailAgentLoginPage: React.FC = () => {
         </nav>
 
         {/* Right Contacts & Actions */}
-        <div className="flex items-center gap-2 md:gap-4 w-full md:w-auto justify-end">
+        <div className="flex items-center gap-2 md:gap-4 w-auto justify-end">
           <div className="hidden lg:flex items-center gap-2">
             <div className="w-8 h-8 bg-amber-400 text-gray-900 rounded-full flex items-center justify-center font-bold">
               <Phone size={16} />

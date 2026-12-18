@@ -363,6 +363,12 @@ const B2BAgentCheckout: React.FC = () => {
       });
       
       if (paymentMethod === 'Agency Account') {
+        if (!data.booking) {
+          toast.error(data.message || 'Wallet booking could not be completed. Please retry.');
+          isSubmittingRef.current = false;
+          setIsBooking(false);
+          return;
+        }
         toast.success('Booking Created successfully!');
         sessionStorage.removeItem(storageKey);
         sessionStorage.removeItem(b2bStorageKey);
@@ -1140,7 +1146,7 @@ const B2BAgentCheckout: React.FC = () => {
                   </label>
                 </div>
 
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <label className="block text-[10px] font-bold text-[#0c1a40] mb-1">Mobile Number <span className="text-red-500">*</span></label>
                     <div className="flex">

@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import toast from 'react-hot-toast';
-import { Plane, Building2, Shield, ShieldCheck, CreditCard, Compass, ChevronDown, Check, ArrowLeft, LogOut, Search, Clock, MoreHorizontal, ChevronLeft, ChevronRight, X, User, Users, Smile, Baby, ArrowRightLeft, Tag } from 'lucide-react';
+import { Plane, Building2, Shield, ShieldCheck, CreditCard, Compass, ChevronDown, Check, ArrowLeft, LogOut, Search, Clock, MoreHorizontal, ChevronLeft, ChevronRight, X, User, Users, Smile, Baby, ArrowRightLeft, Tag, Filter } from 'lucide-react';
 import { useDispatch, useSelector } from 'react-redux';
 import {  logout, logoutUserThunk } from '../../store/authSlice';
 import CustomCalendar from '../../components/common/CustomCalendar';
@@ -94,6 +94,7 @@ export default function AgentFlightSearchResults(props: any) {
   const [selectedFareType, setSelectedFareType] = useState<string>('INSTANT FARE');
 
   const [showProfileMenu, setShowProfileMenu] = useState(false);
+  const [showMobileFilters, setShowMobileFilters] = useState(false);
   const profileRef = useRef<HTMLDivElement>(null);
   const [showMoreMenu, setShowMoreMenu] = useState(false);
   const moreRef = useRef<HTMLDivElement>(null);
@@ -630,10 +631,10 @@ export default function AgentFlightSearchResults(props: any) {
                     <span className="text-[10px] text-gray-500 font-bold">Partially Refundable</span>
                   </div>
 
-                  <div className="flex items-center justify-between mt-6 bg-gray-50 p-4 rounded-lg border border-gray-100">
-                    <div className="flex items-center gap-4 flex-1">
-                      <div className="bg-white p-2 rounded shadow-sm border border-gray-100">
-                        <img src={flight.airlineLogo} alt={flight.airline} className="w-10 h-10 object-contain" />
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mt-4 sm:mt-6 bg-gray-50 p-3 sm:p-4 rounded-lg border border-gray-100">
+                    <div className="flex items-center gap-3 sm:gap-4 sm:flex-1">
+                      <div className="bg-white p-2 rounded shadow-sm border border-gray-100 shrink-0">
+                        <img src={flight.airlineLogo} alt={flight.airline} className="w-9 h-9 sm:w-10 sm:h-10 object-contain" />
                       </div>
                       <div>
                         <p className="font-black text-sm text-[#0c1a40]">{flight.airline}</p>
@@ -641,9 +642,9 @@ export default function AgentFlightSearchResults(props: any) {
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-8 flex-[2] justify-center text-[#0c1a40]">
-                      <div className="text-right">
-                        <p className="font-black text-xl">{formatTime(flight.departureTime)}</p>
+                    <div className="flex items-center gap-3 sm:gap-8 sm:flex-[2] justify-between sm:justify-center text-[#0c1a40]">
+                      <div className="text-left sm:text-right">
+                        <p className="font-black text-lg sm:text-xl">{formatTime(flight.departureTime)}</p>
                         <p className="text-xs font-bold mt-0.5">{flight.departureAirportCode}</p>
                         <p className="text-[10px] text-gray-500">{new Date(flight.departureTime).toLocaleDateString('en-US', { weekday: 'short', day: '2-digit', month: 'short' })}</p>
                         {flight.departureTerminal ? (
@@ -651,7 +652,7 @@ export default function AgentFlightSearchResults(props: any) {
                         ) : null}
                       </div>
 
-                      <div className="flex flex-col items-center min-w-[120px]">
+                      <div className="flex flex-col items-center min-w-[70px] sm:min-w-[120px] flex-1 max-w-[140px]">
                         <p className="text-[10px] text-gray-400 font-bold mb-1">{formatDuration(flight.durationMinutes)}</p>
                         <div className="w-full flex items-center gap-2">
                           <div className="w-2 h-2 rounded-full border-2 border-blue-200 bg-white" />
@@ -1348,10 +1349,31 @@ export default function AgentFlightSearchResults(props: any) {
         </div>
       </div>
 
-      <div className="max-w-[1240px] mx-auto mt-6 flex gap-6 px-4">
+      <div className="max-w-[1240px] mx-auto mt-4 sm:mt-6 flex flex-col lg:flex-row gap-4 lg:gap-6 px-3 sm:px-4 pb-24 lg:pb-10">
         
+        {/* Mobile Filter Toggle Button */}
+        <div className="flex lg:hidden items-center justify-between bg-white rounded-xl border border-gray-200 px-4 py-2.5 shadow-sm">
+          <button
+            type="button"
+            onClick={() => setShowMobileFilters((v) => !v)}
+            className="flex items-center gap-2 text-xs font-black text-[#0c1a40] uppercase tracking-wider cursor-pointer"
+          >
+            <Filter size={15} className="text-blue-600" />
+            {showMobileFilters ? 'Hide Filters' : 'Filter Results'}
+          </button>
+          {hasActiveFilters && (
+            <button
+              type="button"
+              onClick={handleResetFilters}
+              className="text-xs font-bold text-blue-600 hover:underline cursor-pointer"
+            >
+              Clear All
+            </button>
+          )}
+        </div>
+
         {/* Left Sidebar Filters */}
-        <div className="w-[260px] shrink-0 space-y-4">
+        <div className={`${showMobileFilters ? 'block w-full' : 'hidden'} lg:block lg:w-[260px] shrink-0 space-y-4`}>
           
           {/* Header with Clear Filter option */}
           <div className="flex items-center justify-between px-1">
@@ -1608,7 +1630,7 @@ export default function AgentFlightSearchResults(props: any) {
                   <>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                       {/* Cancellation Table */}
-                      <div>
+                      <div className="overflow-x-auto">
                         <h3 className="text-xs font-black text-white bg-[#0c1a40] py-2 px-4 rounded-t-lg">CANCELLATION CHARGES PER PAX</h3>
                         <table className="w-full text-left border-collapse border border-gray-200">
                           <thead>
@@ -1644,7 +1666,7 @@ export default function AgentFlightSearchResults(props: any) {
                       </div>
 
                       {/* Reschedule Table */}
-                      <div>
+                      <div className="overflow-x-auto">
                         <h3 className="text-xs font-black text-white bg-[#0c1a40] py-2 px-4 rounded-t-lg">RESCHEDULE CHARGES PER PAX</h3>
                         <table className="w-full text-left border-collapse border border-gray-200">
                           <thead>
@@ -1956,12 +1978,12 @@ export default function AgentFlightSearchResults(props: any) {
       {/* Sticky Footer for Selection */}
       {tripType === 'Round Trip' && selectedOutbound && selectedReturn && createPortal(
         <div className="fixed bottom-[70px] lg:bottom-0 left-0 w-full z-[30] pointer-events-none pb-0">
-          <div className="max-w-[1240px] mx-auto flex gap-6 px-4">
-            <div className="w-[260px] shrink-0 hidden md:block"></div>
-            <div className="flex-1 bg-[#0b1031] text-white p-3 shadow-[0_-10px_30px_rgba(0,0,0,0.4)] rounded-t-lg flex items-center justify-between pointer-events-auto border-t border-blue-900">
+          <div className="max-w-[1240px] mx-auto flex gap-6 px-2 sm:px-4">
+            <div className="w-[260px] shrink-0 hidden lg:block"></div>
+            <div className="flex-1 bg-[#0b1031] text-white p-3 shadow-[0_-10px_30px_rgba(0,0,0,0.4)] rounded-t-lg flex flex-col sm:flex-row sm:items-center justify-between gap-2 pointer-events-auto border-t border-blue-900">
               
-              <div className="flex gap-4 flex-1 pl-2">
-                <div className="flex-1 flex items-center gap-4 pr-6 border-r border-gray-700">
+              <div className="flex gap-2 sm:gap-4 flex-1 sm:pl-2">
+                <div className="flex-1 flex items-center gap-2 sm:gap-4 pr-2 sm:pr-6 border-r border-gray-700">
                   <img src={selectedOutbound.airlineLogo} alt="" className="w-8 h-8 object-contain bg-white rounded-md p-1 shrink-0" />
                   <div className="flex flex-col justify-center flex-1">
                     <p className="text-[10px] text-gray-400 uppercase font-bold tracking-wider mb-0.5">Departure • {selectedOutbound.airline}</p>
