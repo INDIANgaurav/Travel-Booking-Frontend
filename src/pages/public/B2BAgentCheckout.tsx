@@ -176,6 +176,7 @@ const B2BAgentCheckout: React.FC = () => {
   const [appliedPromo, setAppliedPromo] = useState<any>(null);
   const [promoError, setPromoError] = useState('');
   const [bookingError, setBookingError] = useState<string | null>(null);
+  const [agreedToTerms, setAgreedToTerms] = useState(false);
   const [isApplyingPromo, setIsApplyingPromo] = useState(false);
   const [availablePromos, setAvailablePromos] = useState<any[]>([]);
 
@@ -1620,12 +1621,17 @@ const B2BAgentCheckout: React.FC = () => {
                 </div>
 
                 {/* Terms and Conditions */}
-                <div className="flex items-start gap-3 py-4 pl-2">
-                  <input type="checkbox" className="mt-0.5 w-4 h-4 cursor-pointer" />
+                <label className="flex items-start gap-3 py-4 pl-2 cursor-pointer select-none">
+                  <input 
+                    type="checkbox" 
+                    checked={agreedToTerms}
+                    onChange={(e) => setAgreedToTerms(e.target.checked)}
+                    className="mt-0.5 w-4 h-4 cursor-pointer accent-[#0b1031]" 
+                  />
                   <p className="text-xs font-bold text-[#0c1a40]">
-                    I Confirm that I have read, Understood and agree with the <span className="text-black font-black underline cursor-pointer">Airline Fare Rules</span>, <span className="text-black font-black underline cursor-pointer">Privacy Policy</span> and <span className="text-black font-black underline cursor-pointer">Terms of Use.</span>
+                    I Confirm that I have read, Understood and agree with the <span className="text-black font-black underline cursor-pointer" onClick={(e) => { e.preventDefault(); setShowFareRulesModal(true); }}>Airline Fare Rules</span>, <span className="text-black font-black underline cursor-pointer">Privacy Policy</span> and <span className="text-black font-black underline cursor-pointer">Terms of Use.</span>
                   </p>
-                </div>
+                </label>
               </div>
 
               {/* Right Sidebar - Fare Summary */}
@@ -1674,8 +1680,9 @@ const B2BAgentCheckout: React.FC = () => {
                 ) : (
                   <button 
                     onClick={handleConfirmBooking}
-                    disabled={isBooking}
-                    className="bg-[#0b1031] hover:bg-blue-900 text-white font-bold text-xs sm:text-sm px-6 sm:px-8 py-2.5 sm:py-3 rounded-full shadow transition disabled:opacity-50 whitespace-nowrap"
+                    disabled={isBooking || !agreedToTerms}
+                    title={!agreedToTerms ? 'Please tick the confirmation checkbox first' : ''}
+                    className="bg-[#0b1031] hover:bg-blue-900 text-white font-bold text-xs sm:text-sm px-6 sm:px-8 py-2.5 sm:py-3 rounded-full shadow transition disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap"
                   >
                     {isBooking ? 'Processing...' : 'Book Ticket'}
                   </button>
