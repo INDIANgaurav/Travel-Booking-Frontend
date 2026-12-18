@@ -596,10 +596,7 @@ export default function FlightSearchResults() {
           </div>
         </div>
       ) : (
-        <div className="max-w-7xl mx-auto px-3 sm:px-4 xl:px-6 pt-2 pb-24 md:py-6 w-full">
-          <h2 className="hidden lg:block text-2xl font-black text-gray-900 mb-4">
-            Flights from {getCityName(from)} to {getCityName(to)}{tripType === 'Round Trip' ? ', and back' : ''}
-          </h2>
+        <div className="max-w-7xl mx-auto px-3 sm:px-4 xl:px-6 pt-3 pb-24 md:pt-4 w-full">
           <div className="grid grid-cols-1 lg:grid-cols-[280px_1fr] gap-0 lg:gap-6 items-start">
             {/* Left Filters Sidebar (Fills Desktop Space with Real OTA Controls) */}
             <aside className="hidden lg:flex flex-col gap-4 sticky top-24 z-10">
