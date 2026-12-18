@@ -191,22 +191,22 @@ export default function ETicketModal({ booking, onClose, autoDownload, onAutoDow
   }).filter((s: any) => s.origin && s.destination && s.departureTime && !isNaN(new Date(s.departureTime).getTime()));
 
   return (
-    <div className="fixed inset-0 bg-black/70 flex justify-center items-center py-6 px-4 z-50 overflow-hidden">
-      <div className="bg-white rounded-lg w-full max-w-[900px] flex flex-col max-h-[92vh] shadow-2xl overflow-hidden">
+    <div className="fixed inset-0 bg-black/70 flex justify-center items-center p-2 sm:py-6 sm:px-4 z-[130] overflow-hidden">
+      <div className="bg-white rounded-xl w-full max-w-[900px] flex flex-col max-h-[92vh] shadow-2xl overflow-hidden">
         {/* Modal Header */}
-        <div className="bg-[#0b1031] text-white flex justify-between items-center px-6 py-4 rounded-t-lg shrink-0">
-          <h2 className="text-lg font-bold">Print Ticket</h2>
+        <div className="bg-[#0b1031] text-white flex justify-between items-center px-4 sm:px-6 py-3 sm:py-4 rounded-t-xl shrink-0">
+          <h2 className="text-base sm:text-lg font-bold">Print Ticket</h2>
           <button onClick={onClose} className="bg-white/10 hover:bg-white/20 p-1.5 rounded-full transition">
             <X size={20} />
           </button>
         </div>
 
         {/* Scrollable Content */}
-        <div className="flex-1 overflow-y-auto p-4 md:p-6 bg-gray-100 flex justify-center w-full">
+        <div className="flex-1 overflow-y-auto p-2.5 sm:p-4 md:p-6 bg-gray-100 flex justify-center items-start w-full">
           
           {/* Printable Area */}
-          <div ref={componentRef} className="bg-white w-full max-w-[840px] shadow-2xl border-2 border-slate-300 rounded-xl p-6 md:p-8 text-black font-sans box-border my-auto relative overflow-hidden">
-            <div className="h-2 bg-gradient-to-r from-blue-700 via-indigo-600 to-orange-500 -mx-6 -mt-6 md:-mx-8 md:-mt-8 mb-6"></div>
+          <div ref={componentRef} className="bg-white w-full max-w-[840px] shadow-2xl border-2 border-slate-300 rounded-xl p-3 sm:p-6 md:p-8 text-black font-sans box-border relative overflow-hidden">
+            <div className="h-2 bg-gradient-to-r from-blue-700 via-indigo-600 to-orange-500 -mx-3 -mt-3 sm:-mx-6 sm:-mt-6 md:-mx-8 md:-mt-8 mb-4 sm:mb-6"></div>
             
             {/* Ticket/Invoice Header with Logo */}
             <div className="flex flex-col items-center justify-center text-center mb-6">
@@ -278,8 +278,8 @@ export default function ETicketModal({ booking, onClose, autoDownload, onAutoDow
                     <p className="font-bold text-[13px] uppercase">{originCode}-{destCode} ({dateStr.toUpperCase()})</p>
                     <p className="text-[12px] text-gray-700">{flightNo}</p>
                   </div>
-                  <div className="w-full overflow-hidden">
-                    <table className="w-full table-fixed text-left text-[9px] md:text-[11px]">
+                  <div className="w-full overflow-x-auto">
+                    <table className="w-full min-w-[500px] text-left text-[10px] md:text-[11px]">
                       <thead className="bg-white border-b border-gray-200">
                         <tr>
                           <th className="px-3 py-2 font-normal text-gray-600 w-1/3">Passenger Name(s)</th>
@@ -371,8 +371,8 @@ export default function ETicketModal({ booking, onClose, autoDownload, onAutoDow
                   <span className="uppercase">Flight Details</span>
                   <span className="text-[9px] text-gray-700 font-semibold">ALL TIMINGS IN 24HRS & LOCAL AIRPORT TIME</span>
                 </div>
-                <div className="w-full overflow-hidden">
-                  <table className="w-full table-fixed text-left text-[9px] md:text-[11px] border-b border-gray-200">
+                <div className="w-full overflow-x-auto">
+                  <table className="w-full min-w-[540px] text-left text-[10px] md:text-[11px] border-b border-gray-200">
                     <thead className="border-b border-gray-200 bg-white text-[8px] md:text-[11px]">
                       <tr>
                         <th className="p-1 md:p-3 font-normal text-gray-500 w-[20%]">Flight</th>
@@ -495,8 +495,8 @@ export default function ETicketModal({ booking, onClose, autoDownload, onAutoDow
                 <span className="uppercase">Passenger Details</span>
                 <span className="text-[9px] text-gray-700 font-semibold">( Phone: 9555934205 | Email: trippechaloindia@gmail.com )</span>
               </div>
-              <div className="w-full overflow-hidden mt-1">
-                <table className="w-full table-fixed text-left text-[9px] md:text-[11px]">
+              <div className="w-full overflow-x-auto mt-1">
+                <table className="w-full min-w-[500px] text-left text-[10px] md:text-[11px]">
                   <thead className="border-b border-gray-200 bg-white text-[8px] md:text-[11px]">
                     <tr>
                       <th className="py-1 px-1 md:py-2 md:px-3 font-normal text-gray-500 w-[20%] border-r border-gray-200">PNR</th>

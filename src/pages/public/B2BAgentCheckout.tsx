@@ -177,6 +177,7 @@ const B2BAgentCheckout: React.FC = () => {
   const [promoError, setPromoError] = useState('');
   const [bookingError, setBookingError] = useState<string | null>(null);
   const [agreedToTerms, setAgreedToTerms] = useState(false);
+  const [showWalletConfirm, setShowWalletConfirm] = useState(false);
   const [isApplyingPromo, setIsApplyingPromo] = useState(false);
   const [availablePromos, setAvailablePromos] = useState<any[]>([]);
 
@@ -1679,7 +1680,13 @@ const B2BAgentCheckout: React.FC = () => {
                   </button>
                 ) : (
                   <button 
-                    onClick={handleConfirmBooking}
+                    onClick={() => {
+                      if (paymentMethod === 'Agency Account') {
+                        setShowWalletConfirm(true);
+                      } else {
+                        handleConfirmBooking();
+                      }
+                    }}
                     disabled={isBooking || !agreedToTerms}
                     title={!agreedToTerms ? 'Please tick the confirmation checkbox first' : ''}
                     className="bg-[#0b1031] hover:bg-blue-900 text-white font-bold text-xs sm:text-sm px-6 sm:px-8 py-2.5 sm:py-3 rounded-full shadow transition disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap"
@@ -1693,6 +1700,60 @@ const B2BAgentCheckout: React.FC = () => {
         </div>
       )}
       
+      {/* Wallet Payment Confirmation Modal */}
+      {showWalletConfirm && (
+        <div className="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-[140] flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-2xl relative animate-in zoom-in-95 duration-200">
+            <button onClick={() => setShowWalletConfirm(false)} className="absolute top-4 right-4 text-gray-400 hover:text-gray-600 p-1">
+              <X size={18} />
+            </button>
+            <div className="text-center mb-5">
+              <div className="w-14 h-14 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center mx-auto mb-3 text-2xl">
+                💳
+              </div>
+              <h2 className="text-xl font-black text-[#0c1a40]">Confirm Wallet Payment</h2>
+              <p className="text-gray-500 mt-1 text-xs">Please confirm deduction from your Agency Wallet to issue this ticket.</p>
+            </div>
+            <div className="bg-gray-50 rounded-xl p-4 mb-5 border border-gray-100 space-y-2 text-xs">
+              <div className="flex justify-between items-center py-1.5 border-b border-gray-200">
+                <span className="text-gray-600 font-medium">Booking Amount</span>
+                <span className="font-black text-[#0c1a40]">₹ {totalFare.toLocaleString('en-IN')}.00</span>
+              </div>
+              <div className="flex justify-between items-center py-1.5 border-b border-gray-200">
+                <span className="text-gray-600 font-medium">Available Wallet Balance</span>
+                <span className="font-bold text-emerald-600">₹ {Number(agentBalance || 0).toLocaleString('en-IN')}</span>
+              </div>
+              <div className="flex justify-between items-center py-1.5">
+                <span className="text-gray-600 font-medium">Balance After Payment</span>
+                <span className="font-bold text-[#0c1a40]">₹ {Math.max(0, Number(agentBalance || 0) - totalFare).toLocaleString('en-IN')}</span>
+              </div>
+            </div>
+            <div className="flex gap-3">
+              <button
+                onClick={() => setShowWalletConfirm(false)}
+                disabled={isBooking}
+                className="flex-1 py-2.5 bg-white border border-gray-300 text-gray-700 font-bold text-xs rounded-xl hover:bg-gray-50 transition-colors"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={() => {
+                  setShowWalletConfirm(false);
+                  handleConfirmBooking();
+                }}
+                disabled={isBooking || Number(agentBalance || 0) < totalFare}
+                className="flex-1 py-2.5 bg-[#0b1031] hover:bg-blue-900 text-white font-bold text-xs rounded-xl transition-colors shadow-md disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                {isBooking ? 'Processing...' : 'Confirm & Pay'}
+              </button>
+            </div>
+            {Number(agentBalance || 0) < totalFare && (
+              <p className="text-red-500 text-[11px] text-center mt-3 font-bold">Insufficient wallet balance for this booking.</p>
+            )}
+          </div>
+        </div>
+      )}
+
       {/* Fare Rules Modal */}
       {showFareRulesModal && flight && (
         <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[115] flex items-center justify-center p-4 overflow-y-auto animate-in fade-in duration-200">
