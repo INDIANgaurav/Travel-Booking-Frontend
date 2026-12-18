@@ -66,7 +66,7 @@ const CitySelect = ({ value, onChange, placeholder }: { value: string, onChange:
         className="w-full h-[38px] px-3 bg-transparent outline-none text-[#0c1a40] placeholder:text-gray-400"
       />
       {isOpen && (
-        <div className="absolute top-[calc(100%+5px)] left-0 z-[60] bg-white border border-gray-200 rounded shadow-xl w-[280px] max-h-[250px] overflow-y-auto animate-in fade-in duration-200">
+        <div className="absolute top-[calc(100%+5px)] left-0 z-[60] bg-white border border-gray-200 rounded shadow-xl w-[min(280px,calc(100vw-3rem))] max-h-[250px] overflow-y-auto animate-in fade-in duration-200">
           <div className="text-[10px] text-gray-500 font-bold px-3 py-2 uppercase tracking-wider bg-gray-50/80 sticky top-0 border-b border-gray-100">{searchQuery ? 'Search Results' : 'Popular Cities'}</div>
           <div className="py-1">
             {filteredCities.length === 0 ? (
@@ -428,7 +428,7 @@ const B2BOfflineBooking: React.FC = () => {
                       </span>
                     </div>
                     
-                    <div className="grid grid-cols-2 gap-4 mt-1">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 mt-1">
                       <div>
                         <p className="text-[10px] text-gray-500 font-bold uppercase tracking-wider mb-0.5">Date</p>
                         <p className="text-xs font-bold text-gray-800">{new Date(item.createdAt).toLocaleDateString()}</p>

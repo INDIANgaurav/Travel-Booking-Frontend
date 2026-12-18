@@ -153,7 +153,7 @@ const B2BAccountStatement: React.FC = () => {
             )}
 
             {statementType === 'Month Wise Statement' && (
-              <div className="grid grid-cols-2 gap-4 w-full md:w-auto">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full md:w-auto">
                 <div className="flex flex-col gap-2">
                   <span className="text-[11px] font-black tracking-wide text-[#0c1a40]">Month</span>
                   <div className="w-full md:w-[180px] h-[42px]">

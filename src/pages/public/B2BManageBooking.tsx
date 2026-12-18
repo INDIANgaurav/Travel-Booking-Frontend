@@ -525,7 +525,7 @@ const B2BManageBooking: React.FC = () => {
               ) : (
                 <>
                   <div className="flex justify-center mb-10">
-                    <div className="bg-white rounded-[24px] shadow-[0_8px_30px_rgb(0,0,0,0.08)] border border-gray-100 p-8 w-[320px] flex flex-col items-center text-center">
+                    <div className="bg-white rounded-[24px] shadow-[0_8px_30px_rgb(0,0,0,0.08)] border border-gray-100 p-6 sm:p-8 w-full max-w-[320px] flex flex-col items-center text-center">
                        <div className="w-24 h-24 rounded-full border border-gray-100 shadow-sm flex items-center justify-center mb-5 bg-white p-2">
                           <img src={`https://pics.avs.io/200/200/${selectedBooking.details?.airlineCode || 'AI'}.png`} alt="Airline" className="w-full h-full object-contain" />
                        </div>

@@ -204,7 +204,7 @@ const B2BBankDetails: React.FC = () => {
                       </span>
                     </div>
                     
-                    <div className="grid grid-cols-2 gap-4 pt-3 border-t border-gray-100">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 pt-3 border-t border-gray-100">
                       <div>
                         <p className="text-[10px] text-gray-500 font-bold uppercase tracking-wider mb-0.5">Account Holder</p>
                         <p className="font-bold text-sm text-[#0c1a40] truncate">{bankDetails.accountName}</p>
