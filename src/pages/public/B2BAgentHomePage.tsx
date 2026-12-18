@@ -53,6 +53,8 @@ const CitySelect = ({ value, onChange, placeholder }: { value: string, onChange:
   const selectedCity = cities.find(c => c.code === value);
   const displayValue = selectedCity ? `${selectedCity.name.charAt(0) + selectedCity.name.slice(1).toLowerCase()} (${selectedCity.code})` : value;
 
+  const POPULAR_ORDER = ['BOM', 'DEL', 'BLR', 'HYD', 'GOI', 'CCU', 'MAA', 'DXB', 'PNQ', 'AMD', 'JAI'];
+
   const filteredCities = searchQuery
     ? cities.filter(c => 
         c.name.toLowerCase().includes(searchQuery.toLowerCase()) || 
@@ -60,7 +62,14 @@ const CitySelect = ({ value, onChange, placeholder }: { value: string, onChange:
         (c.airport && c.airport.toLowerCase().includes(searchQuery.toLowerCase())) ||
         (c.country && c.country.toLowerCase().includes(searchQuery.toLowerCase()))
       )
-    : cities;
+    : [...cities].sort((a, b) => {
+        const idxA = POPULAR_ORDER.indexOf(a.code);
+        const idxB = POPULAR_ORDER.indexOf(b.code);
+        if (idxA !== -1 && idxB !== -1) return idxA - idxB;
+        if (idxA !== -1) return -1;
+        if (idxB !== -1) return 1;
+        return 0;
+      });
 
   return (
     <div className="relative w-full h-full flex items-center" ref={dropdownRef}>
@@ -76,7 +85,7 @@ const CitySelect = ({ value, onChange, placeholder }: { value: string, onChange:
         className="w-full text-sm font-bold text-[#0c1a40] bg-transparent outline-none placeholder:text-gray-400 placeholder:font-normal h-full"
       />
       {isOpen && (
-        <div className="absolute top-[calc(100%+10px)] left-0 z-[60] bg-white border border-gray-200 rounded-xl shadow-2xl w-[min(320px,calc(100vw-3rem))] max-h-[300px] overflow-y-auto animate-in fade-in zoom-in duration-200 text-left">
+        <div className="absolute top-[calc(100%+10px)] -left-9 sm:left-0 z-[60] bg-white border border-gray-200 rounded-xl shadow-2xl w-[calc(100vw-3rem)] max-w-[330px] sm:w-[320px] max-h-[300px] overflow-y-auto animate-in fade-in zoom-in duration-200 text-left">
           <div className="text-[10px] text-gray-500 font-bold px-3 py-2 uppercase tracking-wider bg-gray-50/80 sticky top-0 border-b border-gray-100 backdrop-blur-sm">{searchQuery ? 'Search Results' : 'Popular Cities'}</div>
           <div className="py-1">
             {filteredCities.length === 0 ? (
