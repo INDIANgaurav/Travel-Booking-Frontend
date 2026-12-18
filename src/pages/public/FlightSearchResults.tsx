@@ -103,6 +103,17 @@ export default function FlightSearchResults() {
     handleSearch,
     getDisplayPrice,
     user,
+  } = flightSearchState;
+
+  const isAdmin = Boolean(
+    user &&
+      (user.roles?.includes('SUPER_ADMIN') ||
+        user.roles?.includes('SUB_ADMIN') ||
+        user.role === 'SUPER_ADMIN' ||
+        user.role === 'SUB_ADMIN')
+  );
+
+  const {
 
     // Multi-City State
     multiCityLegs,
@@ -586,6 +597,9 @@ export default function FlightSearchResults() {
         </div>
       ) : (
         <div className="max-w-7xl mx-auto px-3 sm:px-4 xl:px-6 pt-2 pb-24 md:py-6 w-full">
+          <h2 className="hidden lg:block text-2xl font-black text-gray-900 mb-4">
+            Flights from {getCityName(from)} to {getCityName(to)}{tripType === 'Round Trip' ? ', and back' : ''}
+          </h2>
           <div className="grid grid-cols-1 lg:grid-cols-[280px_1fr] gap-0 lg:gap-6 items-start">
             {/* Left Filters Sidebar (Fills Desktop Space with Real OTA Controls) */}
             <aside className="hidden lg:flex flex-col gap-4 sticky top-24 z-10">
@@ -631,7 +645,8 @@ export default function FlightSearchResults() {
                   </label>
                 </div>
 
-                {/* Fare Type Filter */}
+                {/* Fare Type Filter (Admin Only) */}
+                {isAdmin && (
                 <div className="mb-5">
                   <p className="text-[11px] font-black text-slate-500 uppercase tracking-wider mb-2.5 flex items-center gap-1.5">
                     <Tag size={12} className="text-amber-500" />
@@ -662,6 +677,7 @@ export default function FlightSearchResults() {
                     </button>
                   </div>
                 </div>
+                )}
 
                 {/* Departure Time Slots */}
                 <div className="mb-5">
@@ -791,6 +807,7 @@ export default function FlightSearchResults() {
                 >
                   Non-Stop
                 </button>
+                {isAdmin && (
                 <button
                   type="button"
                   onClick={() => setFareTypeFilter(fareTypeFilter === 'SERIES' ? 'ALL' : 'SERIES')}
@@ -800,6 +817,7 @@ export default function FlightSearchResults() {
                 >
                   Series Fare
                 </button>
+                )}
                 {activeSidebarFilterCount > 0 && (
                   <button
                     type="button"
@@ -811,7 +829,7 @@ export default function FlightSearchResults() {
                 )}
               </div>
 
-            <h2 className="hidden md:block text-2xl font-black text-gray-900 mb-4">
+            <h2 className="hidden md:block lg:hidden text-2xl font-black text-gray-900 mb-4">
               Flights from {getCityName(from)} to {getCityName(to)}{tripType === 'Round Trip' ? ', and back' : ''}
             </h2>
             {(nonStopFilter || morningFilter) && (
@@ -1055,6 +1073,7 @@ export default function FlightSearchResults() {
                         }}
                         isRoundTrip={tripType === 'Round Trip'}
                         displayPrice={getDisplayPrice(flight.price)}
+                        showSeriesBadge={isAdmin}
                       />
                     ))
                   ) : (
@@ -1091,6 +1110,7 @@ export default function FlightSearchResults() {
                                 onSelect={() => setSelectedOutbound(flight)}
                                 isRoundTrip={false}
                                 displayPrice={getDisplayPrice(flight.price)}
+                                showSeriesBadge={isAdmin}
                               />
                             ))}
                           </div>
@@ -1126,6 +1146,7 @@ export default function FlightSearchResults() {
                           onSelect={() => setSelectedReturn(flight)}
                           isRoundTrip={true}
                           displayPrice={getDisplayPrice(flight.price)}
+                          showSeriesBadge={isAdmin}
                         />
                       ))
                     ) : (
@@ -1388,6 +1409,7 @@ export default function FlightSearchResults() {
                 </label>
               </div>
 
+              {isAdmin && (
               <div>
                 <p className="text-[11px] font-black text-slate-500 uppercase tracking-wider mb-2">Fare Type</p>
                 <div className="grid grid-cols-2 gap-2">
@@ -1395,6 +1417,7 @@ export default function FlightSearchResults() {
                   <button type="button" onClick={() => setFareTypeFilter('SERIES')} className={`py-2.5 rounded-xl text-xs font-bold border ${fareTypeFilter === 'SERIES' ? 'bg-amber-500 text-white border-amber-500' : 'bg-amber-50 text-amber-800 border-amber-200'}`}>Series Fare</button>
                 </div>
               </div>
+              )}
 
               <div>
                 <p className="text-[11px] font-black text-slate-500 uppercase tracking-wider mb-2">Departure Time</p>
@@ -1597,7 +1620,7 @@ const formatDate = (d: any) => {
 };
 
 // Subcomponent for Flight Card
-function FlightCard({ flight, isSelected, onSelect, isRoundTrip, displayPrice }: { flight: Flight, isSelected?: boolean, onSelect?: () => void, isRoundTrip?: boolean, displayPrice?: number }) {
+function FlightCard({ flight, isSelected, onSelect, isRoundTrip, displayPrice, showSeriesBadge = false }: { flight: Flight, isSelected?: boolean, onSelect?: () => void, isRoundTrip?: boolean, displayPrice?: number, showSeriesBadge?: boolean }) {
   const navigate = useNavigate();
   
   const parseDate = (val: any) => {
@@ -1688,7 +1711,7 @@ function FlightCard({ flight, isSelected, onSelect, isRoundTrip, displayPrice }:
         </div>
 
         <div className="flex items-center gap-2">
-          {flight.isSeriesFare && (
+          {showSeriesBadge && flight.isSeriesFare && (
             <span 
               className="inline-flex items-center gap-1 bg-amber-50 text-amber-800 text-[10px] font-black px-2.5 py-0.5 rounded-full border border-amber-200/90 uppercase tracking-wider shadow-2xs"
               title="Fixed Departure (FD) Series Fare - Direct Guaranteed Inventory"
