@@ -15,12 +15,15 @@ interface ETicketModalProps {
 export default function ETicketModal({ booking, onClose, autoDownload, onAutoDownloadComplete }: ETicketModalProps) {
   const componentRef = useRef<HTMLDivElement>(null);
   const [viewType, setViewType] = useState<'ticket' | 'invoice'>('ticket');
+  const [isPdfExport, setIsPdfExport] = useState(false);
   
   const handleDownloadPDF = async (type: 'ticket' | 'invoice' = viewType) => {
     const element = componentRef.current;
     if (!element) return;
     
     const toastId = toast.loading(`Generating A4 ${type === 'ticket' ? 'Ticket' : 'Invoice'} PDF...`);
+    setIsPdfExport(true);
+    await new Promise(res => setTimeout(res, 120));
     
     try {
       const dataUrl = await htmlToImage.toPng(element, {
@@ -64,6 +67,8 @@ export default function ETicketModal({ booking, onClose, autoDownload, onAutoDow
     } catch (err) {
       console.error(err);
       toast.error('Failed to generate PDF', { id: toastId });
+    } finally {
+      setIsPdfExport(false);
     }
   };
 
@@ -114,8 +119,8 @@ export default function ETicketModal({ booking, onClose, autoDownload, onAutoDow
   const agentRef = nexusData?.agent_reference || booking.bookingId || 'N/A';
   
   const getAirportCode = (city: string) => city ? city.substring(0, 3).toUpperCase() : 'XXX';
-  const originCode = leg?.origin || getAirportCode(booking.details?.from);
-  const destCode = leg?.destination || getAirportCode(booking.details?.to);
+  const originCode = leg?.origin || booking.details?.fromCode || booking.details?.origin || getAirportCode(booking.details?.from);
+  const destCode = leg?.destination || booking.details?.toCode || booking.details?.destination || getAirportCode(booking.details?.to);
   const gapiSector = booking.details?.gapi_booking_details?.FlightBookingSecotorDetails?.[0] || booking.details?.gapi_booking_details;
 
   const rawDepTime = 
@@ -337,28 +342,28 @@ export default function ETicketModal({ booking, onClose, autoDownload, onAutoDow
               </div>
             ) : (
               <>
-                <div className="flex flex-wrap justify-between items-start mb-6 text-[10px] md:text-[11px] leading-relaxed gap-y-6 text-left">
+                <div className={`flex flex-wrap justify-between items-start mb-6 leading-relaxed gap-y-6 text-left ${isPdfExport ? 'text-[11px]' : 'text-[10px] md:text-[11px]'}`}>
               {/* Left: Agency Details */}
-              <div className="w-1/2 md:w-1/3 order-1">
-                <p className="font-bold text-[11px] md:text-[13px] uppercase mb-1">TRIPPECHALO INDIA PRIVATE LIMITED</p>
+              <div className={isPdfExport ? 'w-1/3 order-1' : 'w-1/2 md:w-1/3 order-1'}>
+                <p className={`font-bold uppercase mb-1 ${isPdfExport ? 'text-[13px]' : 'text-[11px] md:text-[13px]'}`}>TRIPPECHALO INDIA PRIVATE LIMITED</p>
                 <p>First Floor, D 42, Greater Noida Expressway</p>
                 <p>Sector 108, Noida, Uttar Pradesh - 201304</p>
                 <p className="font-bold mt-1">GSTIN: 09AAMCT8505A1ZB</p>
                 <p className="mt-1">trippechaloindia@gmail.com</p>
-                <p className="font-bold text-[11px] md:text-[12px]">9555934205</p>
+                <p className={`font-bold ${isPdfExport ? 'text-[12px]' : 'text-[11px] md:text-[12px]'}`}>9555934205</p>
               </div>
 
               {/* Right: Meta & Barcode */}
-              <div className="w-1/2 md:w-1/3 text-right order-2 md:order-3 pl-2">
-                <p>Agency Booking ID: <br className="md:hidden" /><span className="font-bold">{agentRef}</span></p>
-                <p>Issued On: <br className="md:hidden" /><span className="font-bold">{issueDate.toLocaleDateString('en-GB')} {issueDate.toLocaleTimeString('en-GB')}</span></p>
+              <div className={`text-right pl-2 ${isPdfExport ? 'w-1/3 order-3' : 'w-1/2 md:w-1/3 order-2 md:order-3'}`}>
+                <p>Agency Booking ID: {!isPdfExport && <br className="md:hidden" />}<span className="font-bold">{agentRef}</span></p>
+                <p>Issued On: {!isPdfExport && <br className="md:hidden" />}<span className="font-bold">{issueDate.toLocaleDateString('en-GB')} {issueDate.toLocaleTimeString('en-GB')}</span></p>
               </div>
 
               {/* Center: Airline & PNR */}
-              <div className="w-full md:w-1/3 flex flex-col items-center justify-center pt-2 order-3 md:order-2 mt-2 md:mt-0 border-t md:border-t-0 border-gray-200 md:border-none pt-4 md:pt-2">
+              <div className={`flex flex-col items-center justify-center pt-2 ${isPdfExport ? 'w-1/3 order-2 mt-0 border-none' : 'w-full md:w-1/3 order-3 md:order-2 mt-2 md:mt-0 border-t md:border-t-0 border-gray-200 md:border-none pt-4 md:pt-2'}`}>
                 <p className="font-semibold text-gray-800">{airline}</p>
                 <div className="text-blue-500 my-1"><Plane size={32} /></div>
-                <h1 className="text-2xl md:text-3xl font-black tracking-wider text-black mt-2 break-all">{displayPnr}</h1>
+                <h1 className={`font-black tracking-wider text-black mt-2 break-all ${isPdfExport ? 'text-3xl' : 'text-2xl md:text-3xl'}`}>{displayPnr}</h1>
                 <p className="text-[12px] text-gray-500 mt-1">Booking Reference</p>
               </div>
             </div>
@@ -371,8 +376,8 @@ export default function ETicketModal({ booking, onClose, autoDownload, onAutoDow
                   <span className="uppercase">Flight Details</span>
                   <span className="text-[9px] text-gray-700 font-semibold">ALL TIMINGS IN 24HRS & LOCAL AIRPORT TIME</span>
                 </div>
-                <div className="w-full overflow-x-auto">
-                  <table className="w-full min-w-[540px] text-left text-[10px] md:text-[11px] border-b border-gray-200">
+                <div className={isPdfExport ? 'w-full overflow-visible' : 'w-full overflow-x-auto'}>
+                  <table className={`w-full text-left border-b border-gray-200 ${isPdfExport ? 'text-[11px] table-fixed' : 'min-w-[540px] text-[10px] md:text-[11px]'}`}>
                     <thead className="border-b border-gray-200 bg-white text-[8px] md:text-[11px]">
                       <tr>
                         <th className="p-1 md:p-3 font-normal text-gray-500 w-[20%]">Flight</th>
@@ -465,13 +470,13 @@ export default function ETicketModal({ booking, onClose, autoDownload, onAutoDow
                           </div>
                         </td>
                         <td className="p-1 md:p-3 align-top">
-                          <p className="font-bold uppercase text-[9px] md:text-[12px] whitespace-nowrap">{booking.details?.from} <span className="font-normal text-gray-500 hidden md:inline">({originCode})</span></p>
+                          <p className="font-bold uppercase text-[9px] md:text-[12px] whitespace-nowrap">{booking.details?.from || originCode} <span className="font-normal text-gray-500 hidden md:inline">({originCode})</span></p>
                           <p className="font-bold whitespace-nowrap">{depTime}</p>
                           <p className="font-normal text-gray-600 whitespace-nowrap text-[8px] md:text-[11px]">{dateStr}</p>
                           <p className="text-gray-600 text-[8px] md:text-[11px] whitespace-nowrap">{leg?.origin_terminal ? `Terminal ${leg.origin_terminal}` : ''}</p>
                         </td>
                         <td className="p-1 md:p-3 align-top">
-                          <p className="font-bold uppercase text-[9px] md:text-[12px] whitespace-nowrap">{booking.details?.to} <span className="font-normal text-gray-500 hidden md:inline">({destCode})</span></p>
+                          <p className="font-bold uppercase text-[9px] md:text-[12px] whitespace-nowrap">{booking.details?.to || destCode} <span className="font-normal text-gray-500 hidden md:inline">({destCode})</span></p>
                           <p className="font-bold whitespace-nowrap">{arrTime}</p>
                           <p className="font-normal text-gray-600 whitespace-nowrap text-[8px] md:text-[11px]">{arrDateStr}</p>
                         </td>
@@ -495,8 +500,8 @@ export default function ETicketModal({ booking, onClose, autoDownload, onAutoDow
                 <span className="uppercase">Passenger Details</span>
                 <span className="text-[9px] text-gray-700 font-semibold">( Phone: 9555934205 | Email: trippechaloindia@gmail.com )</span>
               </div>
-              <div className="w-full overflow-x-auto mt-1">
-                <table className="w-full min-w-[500px] text-left text-[10px] md:text-[11px]">
+              <div className={isPdfExport ? 'w-full overflow-visible mt-1' : 'w-full overflow-x-auto mt-1'}>
+                <table className={`w-full text-left ${isPdfExport ? 'text-[11px] table-fixed' : 'min-w-[500px] text-[10px] md:text-[11px]'}`}>
                   <thead className="border-b border-gray-200 bg-white text-[8px] md:text-[11px]">
                     <tr>
                       <th className="py-1 px-1 md:py-2 md:px-3 font-normal text-gray-500 w-[20%] border-r border-gray-200">PNR</th>
