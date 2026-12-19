@@ -236,7 +236,7 @@ const SupplierPromoCodes = () => {
 
       {/* Modal */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm">
+        <div className="fixed inset-0 z-[130] flex items-center justify-center bg-black/50 backdrop-blur-sm p-3 sm:p-4">
           <div className="bg-white rounded-xl shadow-2xl w-full max-w-2xl flex flex-col max-h-[90vh]">
             <div className="px-6 py-4 border-b border-gray-100 flex justify-between items-center bg-gray-50 rounded-t-xl">
               <h2 className="text-lg font-bold text-gray-800">{editingId ? 'Edit Promo Code' : 'Create New Promo Code'}</h2>
@@ -318,7 +318,7 @@ const SupplierPromoCodes = () => {
 
       {/* Flight Details Modal */}
       {viewFlightPromo && viewFlightPromo.flightDetails && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4 animate-in fade-in duration-200">
+        <div className="fixed inset-0 z-[130] flex items-center justify-center bg-black/50 backdrop-blur-sm p-4 animate-in fade-in duration-200">
           <div className="bg-white rounded-2xl shadow-xl w-full max-w-lg overflow-hidden scale-in duration-200">
             <div className="bg-purple-600 p-4 text-white flex justify-between items-center">
               <h3 className="font-bold flex items-center gap-2">

@@ -849,7 +849,7 @@ const SeriesFareManager: React.FC = () => {
 
       {/* Create Series Fare Fullscreen Form Overlay */}
       {showAddModal && (
-        <div className="fixed inset-0 bg-[#0b1031]/60 backdrop-blur-sm z-[100] overflow-y-auto font-sans p-2 sm:p-4 md:p-6 flex items-start justify-center">
+        <div className="fixed inset-0 bg-[#0b1031]/60 backdrop-blur-sm z-[130] overflow-y-auto font-sans p-2 sm:p-4 md:p-6 flex items-start justify-center">
           <div className="w-full max-w-6xl bg-white rounded-xl shadow-2xl border border-[#0b1031]/20 overflow-visible mb-12">
             {/* Header Bar */}
             <div className="bg-[#0b1031] text-white px-6 py-4 flex justify-between items-center">
@@ -1239,7 +1239,7 @@ const SeriesFareManager: React.FC = () => {
 
       {/* Bulk Upload Modal */}
       {showBulkUploadModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 overflow-y-auto">
+        <div className="fixed inset-0 z-[130] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 overflow-y-auto">
           <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md my-8 overflow-hidden animate-[scaleIn_0.2s_ease-out]">
             <div className="bg-[#0b1031] px-6 py-4 flex justify-between items-center text-white">
               <h2 className="text-sm font-black tracking-widest uppercase flex items-center gap-2">
@@ -1314,7 +1314,7 @@ const SeriesFareManager: React.FC = () => {
       )}
       {/* Consume Seats (Self-Book) Modal */}
       {showConsumeModal && consumeFare && (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 overflow-y-auto">
+        <div className="fixed inset-0 z-[130] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 overflow-y-auto">
           <div className="bg-white rounded-2xl shadow-2xl w-full max-w-sm my-8 overflow-hidden animate-[scaleIn_0.2s_ease-out]">
             <div className="bg-[#0b1031] px-6 py-4 flex justify-between items-center text-white">
               <h2 className="text-sm font-black tracking-widest uppercase flex items-center gap-2">
