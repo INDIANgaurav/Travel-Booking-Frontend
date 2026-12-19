@@ -136,19 +136,20 @@ const SeriesFareManager: React.FC = () => {
   // Modal State
   const [showConsumeModal, setShowConsumeModal] = useState(false);
   const [consumeFare, setConsumeFare] = useState<ISeriesFare | null>(null);
-  const [consumeSeats, setConsumeSeats] = useState(1);
+  const [consumeSeats, setConsumeSeats] = useState<number | ''>(1);
   const [seatAction, setSeatAction] = useState<'BLOCK' | 'RELEASE'>('BLOCK');
   const [isUpdatingSeats, setIsUpdatingSeats] = useState(false);
 
   const handleConsumeSubmit = async () => {
-    if (!consumeFare || consumeSeats < 1 || isUpdatingSeats) return;
+    const countNum = Number(consumeSeats);
+    if (!consumeFare || !countNum || countNum < 1 || isUpdatingSeats) return;
 
     const loadingToast = toast.loading(seatAction === 'BLOCK' ? 'Blocking seats...' : 'Releasing seats...');
     setIsUpdatingSeats(true);
     try {
       const { data } = await api.post(`/api/series-fare/${consumeFare._id}/seat-block`, {
         action: seatAction,
-        count: consumeSeats,
+        count: countNum,
       });
 
       if (data?.fare) {
@@ -160,7 +161,7 @@ const SeriesFareManager: React.FC = () => {
       }
 
       toast.success(
-        data?.message || (seatAction === 'BLOCK' ? `Blocked ${consumeSeats} seat(s)!` : `Released ${consumeSeats} seat(s)!`),
+        data?.message || (seatAction === 'BLOCK' ? `Blocked ${countNum} seat(s)!` : `Released ${countNum} seat(s)!`),
         { id: loadingToast }
       );
       setShowConsumeModal(false);
@@ -1378,15 +1379,46 @@ const SeriesFareManager: React.FC = () => {
                   <label className="block text-[11px] font-bold text-gray-700 mb-2">
                     {seatAction === 'BLOCK' ? 'Number of Seats to Block *' : 'Number of Seats to Release *'}
                   </label>
-                  <input 
-                    type="number" 
-                    min={1}
-                    max={Math.max(1, maxSeats)}
-                    value={consumeSeats}
-                    disabled={maxSeats < 1}
-                    onChange={e => setConsumeSeats(Math.max(1, Math.min(maxSeats || 1, Number(e.target.value))))}
-                    className="w-full text-center text-lg px-4 py-3 border-2 border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 font-bold outline-none transition-all disabled:bg-gray-100"
-                  />
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      disabled={maxSeats < 1 || Number(consumeSeats || 1) <= 1}
+                      onClick={() => setConsumeSeats(Math.max(1, Number(consumeSeats || 1) - 1))}
+                      className="w-12 h-12 rounded-xl border-2 border-gray-300 bg-gray-50 hover:bg-gray-100 font-black text-lg text-[#0b1031] disabled:opacity-40 cursor-pointer"
+                    >
+                      -
+                    </button>
+                    <input 
+                      type="number" 
+                      min={1}
+                      max={Math.max(1, maxSeats)}
+                      value={consumeSeats}
+                      disabled={maxSeats < 1}
+                      onChange={e => {
+                        const raw = e.target.value;
+                        if (raw === '') {
+                          setConsumeSeats('');
+                          return;
+                        }
+                        const num = parseInt(raw, 10);
+                        if (!isNaN(num)) {
+                          setConsumeSeats(Math.min(maxSeats || 1, Math.max(1, num)));
+                        }
+                      }}
+                      onBlur={() => {
+                        if (consumeSeats === '' || Number(consumeSeats) < 1) setConsumeSeats(1);
+                      }}
+                      className="w-full text-center text-lg px-4 py-2.5 border-2 border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 font-bold outline-none transition-all disabled:bg-gray-100"
+                    />
+                    <button
+                      type="button"
+                      disabled={maxSeats < 1 || Number(consumeSeats || 0) >= maxSeats}
+                      onClick={() => setConsumeSeats(Math.min(maxSeats, Number(consumeSeats || 0) + 1))}
+                      className="w-12 h-12 rounded-xl border-2 border-gray-300 bg-gray-50 hover:bg-gray-100 font-black text-lg text-[#0b1031] disabled:opacity-40 cursor-pointer"
+                    >
+                      +
+                    </button>
+                  </div>
                   <p className="text-[10px] text-gray-500 text-center mt-2">
                     {seatAction === 'BLOCK'
                       ? 'Seats will be removed from live search for offline sale. Zero wallet deduction.'
@@ -1408,7 +1440,7 @@ const SeriesFareManager: React.FC = () => {
                   <button
                     type="button"
                     onClick={handleConsumeSubmit}
-                    disabled={isUpdatingSeats || maxSeats < 1 || consumeSeats < 1 || consumeSeats > maxSeats}
+                    disabled={isUpdatingSeats || maxSeats < 1 || !consumeSeats || Number(consumeSeats) < 1 || Number(consumeSeats) > maxSeats}
                     className={`${
                       seatAction === 'BLOCK' ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-blue-600 hover:bg-blue-700'
                     } text-white font-bold text-xs px-6 py-2.5 rounded-lg transition-all shadow-md flex-1 flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed`}
