@@ -5,6 +5,7 @@ import { Search, CheckCircle, Trash2, Plus, X, Edit, FileText, Power, Download, 
 import { useNavigate } from 'react-router-dom';
 import Loader from '../../../components/common/Loader';
 import RefreshButton from '../../../components/ui/RefreshButton';
+import Dropdown from '../../../components/ui/Dropdown';
 import { useConfirm } from '../../../context/ConfirmContext';
 
 export default function AdminPendingUsers() {
@@ -253,16 +254,19 @@ export default function AdminPendingUsers() {
                                 Upgrade: {agent.pendingRoleRequest === 'SUPPLIER_AGENT' ? '+Supplier' : '+B2B Agent'}
                               </span>
                             ) : (
-                              <select
-                                value={roleChoiceMap[agent._id] || (agent.roles?.includes('SUPPLIER_AGENT') ? 'SUPPLIER_AGENT' : 'B2B_AGENT')}
-                                onChange={(e) => setRoleChoiceMap((prev) => ({ ...prev, [agent._id]: e.target.value as any }))}
-                                className="px-2 py-1 rounded-lg text-xs font-semibold border border-slate-200 bg-white text-slate-700 outline-none"
-                                title="Assign Portal Access"
-                              >
-                                <option value="B2B_AGENT">B2B Agent</option>
-                                <option value="SUPPLIER_AGENT">Supplier</option>
-                                <option value="BOTH">Both (Agent + Supplier)</option>
-                              </select>
+                              <div className="w-40 text-left">
+                                <Dropdown
+                                  value={roleChoiceMap[agent._id] || (agent.roles?.includes('SUPPLIER_AGENT') ? 'SUPPLIER_AGENT' : 'B2B_AGENT')}
+                                  onChange={(val) => setRoleChoiceMap((prev) => ({ ...prev, [agent._id]: val as any }))}
+                                  options={[
+                                    { value: 'B2B_AGENT', label: 'B2B Agent' },
+                                    { value: 'SUPPLIER_AGENT', label: 'Supplier' },
+                                    { value: 'BOTH', label: 'Both (Agent + Supplier)' }
+                                  ]}
+                                  direction="auto"
+                                  className="text-xs"
+                                />
+                              </div>
                             )}
                             <button 
                               onClick={() => handleApprove(agent._id, 'APPROVED')}
