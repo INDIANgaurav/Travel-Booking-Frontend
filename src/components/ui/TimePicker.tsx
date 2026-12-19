@@ -19,9 +19,10 @@ export default function TimePicker({ value, onChange, placeholder = 'Select Time
   const [isOpen, setIsOpen] = useState(false);
   const [pickedHour, setPickedHour] = useState<string | null>(null);
   const [pickedMinute, setPickedMinute] = useState<string | null>(null);
-  const [coords, setCoords] = useState<{ top: number; left: number; isMobile: boolean }>({
+  const [coords, setCoords] = useState<{ top: number; left: number; width: number; isMobile: boolean }>({
     top: 0,
     left: 0,
+    width: 170,
     isMobile: false,
   });
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -33,11 +34,14 @@ export default function TimePicker({ value, onChange, placeholder = 'Select Time
     if (!buttonRef.current) return;
     const rect = buttonRef.current.getBoundingClientRect();
     const isMobile = window.innerWidth < 640;
-    const popHeight = 295;
-    const openUpwards = rect.bottom + popHeight > window.innerHeight && rect.top > popHeight;
+    const popWidth = Math.max(rect.width, 150);
+    const popHeight = 236;
+    const spaceBelow = window.innerHeight - rect.bottom;
+    const openUpwards = spaceBelow < 170 && rect.top > popHeight + 8;
     setCoords({
       top: openUpwards ? rect.top - popHeight - 4 : rect.bottom + 4,
-      left: Math.min(rect.left, window.innerWidth - 236),
+      left: Math.min(rect.left, window.innerWidth - popWidth - 12),
+      width: popWidth,
       isMobile,
     });
   };
@@ -155,14 +159,14 @@ export default function TimePicker({ value, onChange, placeholder = 'Select Time
         ) : (
           <div
             ref={popoverRef}
-            style={{ position: 'fixed', top: coords.top, left: coords.left }}
-            className="z-[200] bg-white border border-gray-200 rounded-xl shadow-2xl w-[224px] overflow-hidden"
+            style={{ position: 'fixed', top: coords.top, left: coords.left, width: coords.width }}
+            className="z-[200] bg-white border border-gray-200 rounded-xl shadow-2xl overflow-hidden"
           >
-            <div className="grid grid-cols-2 bg-slate-50 border-b border-gray-200 text-[10px] font-black text-slate-600 uppercase tracking-wider text-center py-2">
+            <div className="grid grid-cols-2 bg-slate-50 border-b border-gray-200 text-[10px] font-black text-slate-600 uppercase tracking-wider text-center py-1.5">
               <div>Hrs</div>
               <div className="border-l border-gray-200">Min</div>
             </div>
-            <div className="grid grid-cols-2 h-[220px]">
+            <div className="grid grid-cols-2 h-[168px]">
               <div className="overflow-y-auto p-1 space-y-0.5 custom-scrollbar">
                 {HOURS.map((h) => {
                   const active = (pickedHour ?? currentHour) === h;
