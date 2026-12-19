@@ -322,7 +322,8 @@ const B2BAgentCheckout: React.FC = () => {
     setCurrentStep(3);
   };
 
-  const handleConfirmBooking = async () => {
+  const handleConfirmBooking = async (overrideMethod?: string) => {
+    const effectiveMethod = overrideMethod || paymentMethod;
     // 1. Synchronous Frontend Click Lock
     if (isSubmittingRef.current || isBooking) return;
     isSubmittingRef.current = true;
@@ -340,7 +341,7 @@ const B2BAgentCheckout: React.FC = () => {
     try {
       setIsBooking(true);
 
-      if (paymentMethod !== 'Agency Account') {
+      if (effectiveMethod !== 'Agency Account') {
         const scriptLoaded = await loadRazorpayScript();
         if (!scriptLoaded) {
           toast.error('Razorpay SDK failed to load. Are you online?');
@@ -356,7 +357,7 @@ const B2BAgentCheckout: React.FC = () => {
         promoCode: appliedPromo?.code,
         date: flight.departureTime,
         bookingMode: 'B2B',
-        paymentMethod: paymentMethod === 'Agency Account' ? 'WALLET' : 'RAZORPAY',
+        paymentMethod: effectiveMethod === 'Agency Account' ? 'WALLET' : 'RAZORPAY',
         details: {
           flight_keys: [flight._id],
           passengers: passengers.map(p => ({
@@ -379,8 +380,8 @@ const B2BAgentCheckout: React.FC = () => {
           commission: flight.agentMarkup || 0,
           airline: flight.airline,
           flightNo: flight.flightNumber,
-          from: flight.origin,
-          to: flight.destination,
+          from: flight.origin || flight.departureAirportCode || flight.departureCity || flight.segments?.[0]?.origin || '',
+          to: flight.destination || flight.arrivalAirportCode || flight.arrivalCity || flight.segments?.[flight.segments?.length - 1]?.destination || '',
           arrivalTime: flight.arrivalTime,
           duration: flight.duration,
           stops: flight.stops,
@@ -388,7 +389,7 @@ const B2BAgentCheckout: React.FC = () => {
         }
       });
       
-      if (paymentMethod === 'Agency Account') {
+      if (effectiveMethod === 'Agency Account') {
         if (!data.booking) {
           toast.error(data.message || 'Wallet booking could not be completed. Please retry.');
           isSubmittingRef.current = false;
@@ -1757,7 +1758,28 @@ const B2BAgentCheckout: React.FC = () => {
               </button>
             </div>
             {Number(agentBalance || 0) < totalFare && (
-              <p className="text-red-500 text-[11px] text-center mt-3 font-bold">Insufficient wallet balance for this booking.</p>
+              <div className="mt-4 pt-4 border-t border-gray-100">
+                <p className="text-red-500 text-[11px] text-center font-bold mb-3">
+                  Insufficient wallet balance for this booking. Choose another method to continue:
+                </p>
+                <div className="grid grid-cols-2 gap-2">
+                  {['UPI', 'Credit Card', 'Debit Card', 'Net Banking'].map((altMethod) => (
+                    <button
+                      key={altMethod}
+                      type="button"
+                      disabled={isBooking}
+                      onClick={() => {
+                        setPaymentMethod(altMethod);
+                        setShowWalletConfirm(false);
+                        handleConfirmBooking(altMethod);
+                      }}
+                      className="py-2 px-3 bg-blue-50 hover:bg-blue-100 text-[#0c1a40] border border-blue-200 font-bold text-[11px] rounded-xl transition-colors cursor-pointer disabled:opacity-50"
+                    >
+                      Pay via {altMethod}
+                    </button>
+                  ))}
+                </div>
+              </div>
             )}
           </div>
         </div>

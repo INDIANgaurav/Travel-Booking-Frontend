@@ -125,8 +125,11 @@ export default function FlightTicket() {
   
   // Create a 3-letter code from city name (mock logic)
   const getAirportCode = (city: string) => city ? city.substring(0, 3).toUpperCase() : 'XXX';
-  const originCode = booking.type === 'FLIGHT' ? (leg?.origin || getAirportCode(booking.details?.from)) : '';
-  const destCode = booking.type === 'FLIGHT' ? (leg?.destination || getAirportCode(booking.details?.to)) : '';
+  const flatSegs = Array.isArray(booking.details?.segments) ? booking.details.segments.flat(2).filter(Boolean) : [];
+  const firstSeg = flatSegs[0];
+  const lastSeg = flatSegs[flatSegs.length - 1];
+  const originCode = booking.type === 'FLIGHT' ? (leg?.origin || booking.details?.fromCode || booking.details?.origin || booking.details?.departureAirportCode || firstSeg?.origin || getAirportCode(booking.details?.from || booking.details?.departureCity)) : '';
+  const destCode = booking.type === 'FLIGHT' ? (leg?.destination || booking.details?.toCode || booking.details?.destination || booking.details?.arrivalAirportCode || lastSeg?.destination || getAirportCode(booking.details?.to || booking.details?.arrivalCity)) : '';
   const issueDate = new Date(booking.createdAt);
   const dateStr = issueDate.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
   

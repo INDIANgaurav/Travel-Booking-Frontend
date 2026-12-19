@@ -119,8 +119,11 @@ export default function ETicketModal({ booking, onClose, autoDownload, onAutoDow
   const agentRef = nexusData?.agent_reference || booking.bookingId || 'N/A';
   
   const getAirportCode = (city: string) => city ? city.substring(0, 3).toUpperCase() : 'XXX';
-  const originCode = leg?.origin || booking.details?.fromCode || booking.details?.origin || getAirportCode(booking.details?.from);
-  const destCode = leg?.destination || booking.details?.toCode || booking.details?.destination || getAirportCode(booking.details?.to);
+  const flatSegs = Array.isArray(booking.details?.segments) ? booking.details.segments.flat(2).filter(Boolean) : [];
+  const firstSeg = flatSegs[0];
+  const lastSeg = flatSegs[flatSegs.length - 1];
+  const originCode = leg?.origin || booking.details?.fromCode || booking.details?.origin || booking.details?.departureAirportCode || firstSeg?.origin || getAirportCode(booking.details?.from || booking.details?.departureCity);
+  const destCode = leg?.destination || booking.details?.toCode || booking.details?.destination || booking.details?.arrivalAirportCode || lastSeg?.destination || getAirportCode(booking.details?.to || booking.details?.arrivalCity);
   const gapiSector = booking.details?.gapi_booking_details?.FlightBookingSecotorDetails?.[0] || booking.details?.gapi_booking_details;
 
   const rawDepTime = 

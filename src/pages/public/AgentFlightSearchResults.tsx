@@ -32,6 +32,7 @@ interface Flight {
   isSeriesFare?: boolean;
   agentCommission?: number;
   seatsAvailable?: number;
+  availableSeats?: number;
   adultPrice?: number;
   childPrice?: number;
   infantPrice?: number;
@@ -553,9 +554,9 @@ export default function AgentFlightSearchResults(props: any) {
         {/* Tags Bar */}
         <div className="bg-gray-50/80 px-3 sm:px-5 py-2 border-t border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[10px] font-bold">
           <div className="flex items-center gap-2 flex-wrap">
-            {flight.seatsAvailable !== undefined ? (
-              <span className={`px-2 py-0.5 rounded ${flight.seatsAvailable < 10 ? 'bg-red-600 text-white font-black shadow-sm animate-pulse' : 'bg-emerald-100 text-emerald-800'}`}>
-                {flight.seatsAvailable} Seat(s) Left
+            {(flight.seatsAvailable ?? flight.availableSeats) !== undefined ? (
+              <span className={`px-2 py-0.5 rounded ${(flight.seatsAvailable ?? flight.availableSeats)! < 10 ? 'bg-red-600 text-white font-black shadow-sm animate-pulse' : 'bg-emerald-100 text-emerald-800'}`}>
+                {flight.seatsAvailable ?? flight.availableSeats} Seat(s) Left
               </span>
             ) : (
               <span className="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded">Available</span>
