@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import toast from 'react-hot-toast';
-import { Plane, Building2, Shield, ShieldCheck, CreditCard, Compass, ChevronDown, Check, ArrowLeft, LogOut, Search, Clock, MoreHorizontal, ChevronLeft, ChevronRight, X, User, Users, Smile, Baby, ArrowRightLeft, Tag, Filter } from 'lucide-react';
+import { Plane, Building2, Shield, ShieldCheck, CreditCard, Compass, ChevronDown, Check, ArrowLeft, LogOut, Search, Clock, MoreHorizontal, ChevronLeft, ChevronRight, X, User, Users, Smile, Baby, ArrowRightLeft, Tag, Filter, Briefcase } from 'lucide-react';
 import { useDispatch, useSelector } from 'react-redux';
 import {  logout, logoutUserThunk } from '../../store/authSlice';
 import CustomCalendar from '../../components/common/CustomCalendar';
@@ -1206,6 +1206,15 @@ export default function AgentFlightSearchResults(props: any) {
                   <Tag size={14} />
                   <span>Markup Settings</span>
                 </button>
+                {(loggedInUser?.roles?.includes('SUPPLIER_AGENT') || loggedInUser?.roles?.includes('SUPPLIER_STAFF')) && (
+                  <button 
+                    onClick={() => { setShowProfileMenu(false); navigate('/supplier-portal/dashboard'); }}
+                    className="w-full text-left px-4 py-2 text-xs font-bold text-indigo-600 hover:bg-indigo-50 flex items-center gap-2 transition border-t border-gray-100"
+                  >
+                    <Briefcase size={14} />
+                    <span>Supplier Portal</span>
+                  </button>
+                )}
                 <button 
                   onClick={handleLogout}
                   className="w-full text-left px-4 py-2 text-xs font-bold text-red-600 hover:bg-red-50 flex items-center gap-2 transition"

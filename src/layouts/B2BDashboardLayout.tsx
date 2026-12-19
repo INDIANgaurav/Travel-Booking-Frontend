@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useNavigate, Outlet, useLocation } from 'react-router-dom';
 import { useSelector, useDispatch } from 'react-redux';
-import { Plane, Building2, ShieldCheck, CreditCard, Compass, MoreHorizontal, LogOut, Phone, Check, Users } from 'lucide-react';
+import { Plane, Building2, ShieldCheck, CreditCard, Compass, MoreHorizontal, LogOut, Phone, Check, Users, Briefcase } from 'lucide-react';
 import html2canvas from 'html2canvas';
 import { jsPDF } from 'jspdf';
 import type { RootState } from '../store/store';
@@ -202,6 +202,15 @@ const B2BDashboardLayout: React.FC = () => {
                   <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" className="text-blue-400"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
                   <span>My Profile</span>
                 </button>
+                {(loggedInUser?.roles?.includes('SUPPLIER_AGENT') || loggedInUser?.roles?.includes('SUPPLIER_STAFF')) && (
+                  <button 
+                    onClick={() => { setShowProfileMenu(false); navigate('/supplier-portal/dashboard'); }}
+                    className="w-full text-left px-5 py-3 text-xs font-bold text-indigo-300 hover:bg-white/5 hover:text-white flex items-center gap-3 transition-colors border-t border-white/5"
+                  >
+                    <Briefcase size={14} className="text-indigo-400" />
+                    <span>Supplier Portal</span>
+                  </button>
+                )}
                 <button 
                   onClick={handleLogout}
                   className="w-full text-left px-5 py-3 text-xs font-bold text-red-400 hover:bg-red-500/10 flex items-center gap-3 transition-colors"

@@ -1,11 +1,15 @@
 import React, { useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
+import { useSelector } from 'react-redux';
+import { selectCurrentUser } from '../../store/authSlice';
 import { LayoutDashboard, Plane, CreditCard, User, MoreHorizontal, FileText, Check, Briefcase, Users, ShieldCheck, X, Tag } from 'lucide-react';
 
 export default function B2BMobileBottomNav({ onProfileClick, onCertificateClick }: { onProfileClick?: () => void, onCertificateClick?: () => void }) {
   const navigate = useNavigate();
   const location = useLocation();
   const [showMore, setShowMore] = useState(false);
+  const currentUser = useSelector(selectCurrentUser);
+  const isSupplier = currentUser?.roles?.includes('SUPPLIER_AGENT') || currentUser?.roles?.includes('SUPPLIER_STAFF');
 
   const navItems = [
     { label: 'Dashboard', icon: LayoutDashboard, path: '/b2b/dashboard', action: () => { setShowMore(false); navigate('/b2b/dashboard'); } },
@@ -22,6 +26,7 @@ export default function B2BMobileBottomNav({ onProfileClick, onCertificateClick 
     { label: 'Booking Status', path: '/b2b/booking-status', icon: <Check size={16} /> },
     { label: 'Manage Booking', path: '/b2b/manage-booking', icon: <Briefcase size={16} /> },
     { label: 'Group Bookings RFQ', path: '/b2b/group-bookings', icon: <Users size={16} /> },
+    ...(isSupplier ? [{ label: 'Supplier Portal', path: '/supplier-portal/dashboard', icon: <Briefcase size={16} /> }] : []),
     ...(onCertificateClick ? [{ label: 'Agent Certificate', path: '#', icon: <ShieldCheck size={16} />, action: () => { onCertificateClick(); } }] : [])
   ];
 

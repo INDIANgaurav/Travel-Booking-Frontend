@@ -520,6 +520,15 @@ interface RecentSearch {
                   <Tag size={14} className="text-emerald-400" />
                   <span>Markup Settings</span>
                 </button>
+                {(user?.roles?.includes('SUPPLIER_AGENT') || user?.roles?.includes('SUPPLIER_STAFF')) && (
+                  <button 
+                    onClick={() => { setShowProfileMenu(false); navigate('/supplier-portal/dashboard'); }}
+                    className="w-full text-left px-5 py-3 text-xs font-bold text-indigo-300 hover:bg-white/5 hover:text-white flex items-center gap-3 transition-colors border-t border-white/5"
+                  >
+                    <Briefcase size={14} className="text-indigo-400" />
+                    <span>Supplier Portal</span>
+                  </button>
+                )}
                 <button 
                   onClick={handleLogout}
                   className="w-full text-left px-5 py-3 text-xs font-bold text-red-400 hover:bg-red-500/10 flex items-center gap-3 transition-colors"

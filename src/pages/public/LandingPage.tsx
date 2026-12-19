@@ -130,10 +130,14 @@ export default function LandingPage() {
   const isAuthenticated = useSelector(selectIsAuthenticated);
   const user = useSelector(selectCurrentUser);
 
-  // Redirect B2B agents away from consumer landing page
+  // Redirect B2B agents / Suppliers away from consumer landing page
   useEffect(() => {
-    if (isAuthenticated && user && (user.roles?.includes('SUPPLIER_AGENT'))) {
-      navigate('/b2b/home', { replace: true });
+    if (isAuthenticated && user) {
+      if (user.roles?.includes('B2B_AGENT')) {
+        navigate('/b2b/home', { replace: true });
+      } else if (user.roles?.includes('SUPPLIER_AGENT') || user.roles?.includes('SUPPLIER_STAFF')) {
+        navigate('/supplier-portal/dashboard', { replace: true });
+      }
     }
   }, [isAuthenticated, user, navigate]);
 
