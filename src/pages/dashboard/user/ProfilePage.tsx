@@ -405,6 +405,32 @@ export default function ProfilePage() {
               <>
                 <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6 lg:mb-8 pb-4 lg:pb-6 border-b border-gray-200/60">
                   <h2 className="text-xl lg:text-2xl font-black text-gray-900 tracking-tight">My Profile</h2>
+                  {(currentUser?.roles?.includes('B2B_AGENT') || currentUser?.roles?.includes('SUPPLIER_AGENT')) &&
+                    currentUser?.agentStatus === 'APPROVED' &&
+                    !(currentUser?.roles?.includes('B2B_AGENT') && currentUser?.roles?.includes('SUPPLIER_AGENT')) && (
+                      (profile as any)?.pendingRoleRequest || (currentUser as any)?.pendingRoleRequest ? (
+                        <span className="text-xs font-bold px-3 py-1.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200">
+                          ⏳ {((profile as any)?.pendingRoleRequest || (currentUser as any)?.pendingRoleRequest) === 'SUPPLIER_AGENT' ? 'Supplier' : 'B2B Agent'} Access Pending Approval
+                        </span>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            const requestedRole = currentUser?.roles?.includes('B2B_AGENT') ? 'SUPPLIER_AGENT' : 'B2B_AGENT';
+                            try {
+                              await api.post('/api/users/request-role-upgrade', { requestedRole });
+                              toast.success('Request sent to Admin for approval!');
+                              setProfile((prev: any) => prev ? { ...prev, pendingRoleRequest: requestedRole } : prev);
+                            } catch (err: any) {
+                              toast.error(err.response?.data?.message || 'Failed to send request');
+                            }
+                          }}
+                          className="text-xs font-bold px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition cursor-pointer"
+                        >
+                          {currentUser?.roles?.includes('B2B_AGENT') ? '+ Request Supplier Access' : '+ Request B2B Agent Access'}
+                        </button>
+                      )
+                  )}
                 </div>
 
             {/* General Information */}

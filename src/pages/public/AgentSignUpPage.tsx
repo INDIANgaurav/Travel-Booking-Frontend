@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, Link, useLocation } from 'react-router-dom';
 import { Phone, ArrowRight, Upload, CheckCircle2, ShieldAlert } from 'lucide-react';
 import api from '../../services/api';
 import Dropdown from '../../components/ui/Dropdown';
@@ -25,6 +25,8 @@ const idProofOptions = [
 
 const AgentSignUpPage: React.FC = () => {
   const navigate = useNavigate();
+  const location = useLocation();
+  const isSupplierSignup = new URLSearchParams(location.search).get('portal') === 'supplier';
 
   const [formData, setFormData] = useState({
     companyName: '',
@@ -82,7 +84,10 @@ const AgentSignUpPage: React.FC = () => {
 
     setLoading(true);
     try {
-      const response = await api.post('/api/auth/register-agent', formData);
+      const response = await api.post('/api/auth/register-agent', {
+        ...formData,
+        portal: isSupplierSignup ? 'supplier' : 'b2b'
+      });
       if (response.status === 201) {
         setSuccessModal(true);
       }
@@ -139,8 +144,14 @@ const AgentSignUpPage: React.FC = () => {
       <main className="flex-1 max-w-6xl w-full mx-auto p-4 md:p-8">
         <div className="bg-white rounded-2xl shadow-xl border border-gray-100 p-6 md:p-10">
           <div className="text-center mb-8">
-            <h1 className="text-2xl md:text-3xl font-black text-[#0c1a40] tracking-tight uppercase">Agent Sign Up</h1>
-            <p className="text-xs text-gray-500 mt-1">Register your travel agency to get access to B2B published & series fares</p>
+            <h1 className="text-2xl md:text-3xl font-black text-[#0c1a40] tracking-tight uppercase">
+              {isSupplierSignup ? 'Supplier Sign Up' : 'Agent Sign Up'}
+            </h1>
+            <p className="text-xs text-gray-500 mt-1">
+              {isSupplierSignup
+                ? 'Register as a Supplier to upload & manage fixed-departure / series fare inventory'
+                : 'Register your travel agency to get access to B2B published & series fares'}
+            </p>
           </div>
 
           {error && (

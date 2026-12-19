@@ -44,10 +44,11 @@ export default function AdminPendingUsers() {
   };
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
+  const [roleChoiceMap, setRoleChoiceMap] = useState<Record<string, 'B2B_AGENT' | 'SUPPLIER_AGENT' | 'BOTH'>>({});
 
   const fetchAgents = async () => {
     try {
-      const { data } = await api.get(`/api/admin/users?role=B2B_AGENT,SUPPLIER_AGENT&agentStatus=PENDING,PENDING_APPROVAL,INCOMPLETE&page=${page}&limit=10`);
+      const { data } = await api.get(`/api/admin/users?role=B2B_AGENT,SUPPLIER_AGENT&agentStatus=PENDING,PENDING_APPROVAL,INCOMPLETE&includeRoleRequests=true&page=${page}&limit=10`);
       setAgents(data.data || (Array.isArray(data) ? data : []));
       setTotalPages(data.totalPages || 1);
     } catch (error) {
@@ -62,11 +63,24 @@ export default function AdminPendingUsers() {
     fetchAgents();
   }, [page]);
 
+  const getSelectedRolesArray = (agent: any): ('B2B_AGENT' | 'SUPPLIER_AGENT')[] => {
+    const choice = roleChoiceMap[agent._id];
+    if (choice === 'BOTH') return ['B2B_AGENT', 'SUPPLIER_AGENT'];
+    if (choice === 'B2B_AGENT') return ['B2B_AGENT'];
+    if (choice === 'SUPPLIER_AGENT') return ['SUPPLIER_AGENT'];
+    if (agent.pendingRoleRequest) {
+      return Array.from(new Set([...(agent.roles || []).filter((r: string) => r === 'B2B_AGENT' || r === 'SUPPLIER_AGENT'), agent.pendingRoleRequest])) as ('B2B_AGENT' | 'SUPPLIER_AGENT')[];
+    }
+    return agent.roles?.includes('SUPPLIER_AGENT') ? ['SUPPLIER_AGENT'] : ['B2B_AGENT'];
+  };
+
   const handleApprove = async (id: string, status: 'APPROVED' | 'REJECTED') => {
+    const targetAgent = agents.find((a: any) => a._id === id);
+    const rolesPayload = status === 'APPROVED' && targetAgent ? getSelectedRolesArray(targetAgent) : undefined;
     try {
-      await api.put(`/api/admin/agents/${id}/approve`, { status });
-      toast.success(`Agent ${status.toLowerCase()} successfully`);
-      setAgents(agents.map((a: any) => a._id === id ? { ...a, agentStatus: status, isApproved: status === 'APPROVED' } : a));
+      await api.put(`/api/admin/agents/${id}/approve`, { status, roles: rolesPayload });
+      toast.success(`Request ${status.toLowerCase()} successfully`);
+      fetchAgents();
     } catch (error) {
       console.error(`Error updating agent status:`, error);
       toast.error(`Failed to update agent status`);
@@ -232,19 +246,35 @@ export default function AdminPendingUsers() {
                             <FileText size={13} /> Docs
                           </button>
                         )}
-                        {(agent.agentStatus !== 'APPROVED') && (
+                        {(agent.agentStatus !== 'APPROVED' || !!agent.pendingRoleRequest) && (
                           <>
+                            {agent.pendingRoleRequest ? (
+                              <span className="inline-flex items-center px-2 py-1 rounded-lg text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">
+                                Upgrade: {agent.pendingRoleRequest === 'SUPPLIER_AGENT' ? '+Supplier' : '+B2B Agent'}
+                              </span>
+                            ) : (
+                              <select
+                                value={roleChoiceMap[agent._id] || (agent.roles?.includes('SUPPLIER_AGENT') ? 'SUPPLIER_AGENT' : 'B2B_AGENT')}
+                                onChange={(e) => setRoleChoiceMap((prev) => ({ ...prev, [agent._id]: e.target.value as any }))}
+                                className="px-2 py-1 rounded-lg text-xs font-semibold border border-slate-200 bg-white text-slate-700 outline-none"
+                                title="Assign Portal Access"
+                              >
+                                <option value="B2B_AGENT">B2B Agent</option>
+                                <option value="SUPPLIER_AGENT">Supplier</option>
+                                <option value="BOTH">Both (Agent + Supplier)</option>
+                              </select>
+                            )}
                             <button 
                               onClick={() => handleApprove(agent._id, 'APPROVED')}
                               className="inline-flex items-center gap-1 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-colors border border-emerald-200"
-                              title="Approve Agent"
+                              title="Approve"
                             >
                               <CheckCircle size={13} /> Approve
                             </button>
                             <button 
                               onClick={() => handleApprove(agent._id, 'REJECTED')}
                               className="inline-flex items-center gap-1 bg-red-50 text-red-700 hover:bg-red-100 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-colors border border-red-200"
-                              title="Reject Agent"
+                              title="Reject"
                             >
                               <X size={13} /> Reject
                             </button>
