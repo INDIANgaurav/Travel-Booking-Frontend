@@ -212,24 +212,30 @@ export default function DualMonthCalendar({ checkIn, checkOut, onDateChange, onC
   };
 
   return (
-    <div className="bg-white lg:rounded-lg shadow-[0_8px_30px_rgb(0,0,0,0.12)] border border-gray-100 p-4 md:p-6 lg:absolute lg:top-full lg:mt-2 lg:left-0 lg:z-50 w-full sm:w-[350px] md:w-[700px] flex flex-col md:flex-row gap-4 md:gap-8 max-h-[90vh] overflow-y-auto overflow-x-hidden scrollbar-hide">
+    <div className="relative bg-white rounded-2xl lg:rounded-lg shadow-[0_8px_30px_rgb(0,0,0,0.18)] border border-gray-100 p-4 md:p-6 lg:absolute lg:top-full lg:mt-2 lg:left-0 lg:z-50 w-[calc(100vw-2rem)] max-w-[350px] md:max-w-none md:w-[700px] flex flex-col md:flex-row gap-4 md:gap-8 max-h-[82vh] overflow-y-auto overflow-x-hidden scrollbar-hide">
       
       <button 
+        type="button"
         onClick={handlePrevMonth} 
         disabled={isBefore(currentMonth, startOfMonth(today))}
-        className={`absolute left-4 top-6 p-1 rounded-full ${isBefore(currentMonth, startOfMonth(today)) ? 'text-gray-300' : 'text-blue-600 hover:bg-blue-50'}`}
+        className={`absolute left-3 md:left-4 top-3.5 md:top-6 z-20 p-1.5 rounded-full border border-gray-100 bg-white shadow-xs ${isBefore(currentMonth, startOfMonth(today)) ? 'text-gray-300 cursor-not-allowed' : 'text-blue-600 hover:bg-blue-50 cursor-pointer'}`}
+        aria-label="Previous Month"
       >
-        <ChevronLeft size={24} />
+        <ChevronLeft size={20} />
       </button>
 
       {renderMonth(currentMonth)}
-      {renderMonth(addMonths(currentMonth, 1))}
+      <div className="hidden md:flex flex-1 justify-center">
+        {renderMonth(addMonths(currentMonth, 1))}
+      </div>
 
       <button 
+        type="button"
         onClick={handleNextMonth} 
-        className="absolute right-4 top-6 p-1 rounded-full text-blue-600 hover:bg-blue-50"
+        className="absolute right-3 md:right-4 top-3.5 md:top-6 z-20 p-1.5 rounded-full border border-gray-100 bg-white shadow-xs text-blue-600 hover:bg-blue-50 cursor-pointer"
+        aria-label="Next Month"
       >
-        <ChevronRight size={24} />
+        <ChevronRight size={20} />
       </button>
     </div>
   );

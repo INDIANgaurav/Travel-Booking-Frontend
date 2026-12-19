@@ -610,7 +610,7 @@ interface RecentSearch {
               {/* Calendar Popover (Depart) */}
               {activeDatePicker === 'depart' && (
                 <div 
-                  className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 lg:absolute lg:inset-auto lg:top-[100%] lg:left-0 lg:bg-transparent"
+                  className="fixed inset-0 z-[130] flex items-center justify-center bg-black/50 backdrop-blur-[1px] lg:backdrop-blur-none lg:absolute lg:inset-auto lg:top-[100%] lg:left-0 lg:bg-transparent lg:z-50"
                   onClick={(e) => {
                     if (e.target === e.currentTarget) setActiveDatePicker(null);
                   }}
@@ -651,7 +651,7 @@ interface RecentSearch {
               {/* Calendar Popover (Return) */}
               {activeDatePicker === 'return' && (
                 <div 
-                  className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 lg:absolute lg:inset-auto lg:top-[100%] lg:left-0 lg:bg-transparent"
+                  className="fixed inset-0 z-[130] flex items-center justify-center bg-black/50 backdrop-blur-[1px] lg:backdrop-blur-none lg:absolute lg:inset-auto lg:top-[100%] lg:left-0 lg:bg-transparent lg:z-50"
                   onClick={(e) => {
                     if (e.target === e.currentTarget) setActiveDatePicker(null);
                   }}
