@@ -22,7 +22,7 @@ export default function FlightBookingPage() {
   const b2cDraftKey = `b2c_checkout_draft_${selectedOutbound?._id || 'new'}`;
   const savedB2cDraft = (() => {
     try {
-      const raw = sessionStorage.getItem(b2cDraftKey);
+      const raw = localStorage.getItem(b2cDraftKey);
       return raw ? JSON.parse(raw) : null;
     } catch { return null; }
   })();
@@ -117,7 +117,7 @@ export default function FlightBookingPage() {
 
   useEffect(() => {
     try {
-      sessionStorage.setItem(b2cDraftKey, JSON.stringify({ passengers, contactEmail, contactPhone, bookingStep }));
+      localStorage.setItem(b2cDraftKey, JSON.stringify({ passengers, contactEmail, contactPhone, bookingStep }));
     } catch {}
   }, [b2cDraftKey, passengers, contactEmail, contactPhone, bookingStep]);
 

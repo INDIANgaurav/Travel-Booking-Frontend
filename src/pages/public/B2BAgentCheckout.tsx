@@ -64,7 +64,7 @@ const B2BAgentCheckout: React.FC = () => {
   const draftKey = `b2b_checkout_draft_${flight?._id || 'new'}`;
   const savedDraft = (() => {
     try {
-      const raw = sessionStorage.getItem(draftKey);
+      const raw = localStorage.getItem(draftKey);
       return raw ? JSON.parse(raw) : null;
     } catch { return null; }
   })();
@@ -252,7 +252,7 @@ const B2BAgentCheckout: React.FC = () => {
 
   useEffect(() => {
     try {
-      sessionStorage.setItem(draftKey, JSON.stringify({ passengers, mobile, email, fillMyContact, currentStep }));
+      localStorage.setItem(draftKey, JSON.stringify({ passengers, mobile, email, fillMyContact, currentStep }));
     } catch {}
   }, [draftKey, passengers, mobile, email, fillMyContact, currentStep]);
 

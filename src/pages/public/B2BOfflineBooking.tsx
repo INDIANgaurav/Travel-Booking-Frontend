@@ -4,6 +4,7 @@ import DOBCalendar from '../../components/ui/DOBCalendar';
 import api from '../../services/api';
 import toast from 'react-hot-toast';
 import { Plane } from 'lucide-react';
+import { useFormDraft } from '../../hooks/useFormDraft';
 
 const FALLBACK_CITIES = [
   { code: 'DEL', name: 'DELHI', airport: 'Indira Gandhi International Airport', country: 'India' },
@@ -100,7 +101,7 @@ const classes = [{ value: 'Economy', label: 'Economy' }, { value: 'Business', la
 const B2BOfflineBooking: React.FC = () => {
   const [activeTab, setActiveTab] = useState('GROUP BOOKING');
   
-  const [formData, setFormData] = useState({
+  const [formData, setFormData, clearOfflineDraft] = useFormDraft('draft_b2b_offline_booking', {
     name: '',
     mobile: '',
     email: '',
@@ -188,6 +189,7 @@ const B2BOfflineBooking: React.FC = () => {
 
         await api.post('/api/group-bookings/request', payload);
         toast.success('Group Booking Request Submitted Successfully!');
+        clearOfflineDraft();
         fetchHistory(); // Refresh history table
       } else {
         toast.success(`${activeTab} request submitted successfully! (Simulated)`);
@@ -197,6 +199,7 @@ const B2BOfflineBooking: React.FC = () => {
           status: 'PENDING'
         });
         toast.success('Offline booking request submitted successfully!');
+        clearOfflineDraft();
       }
       
       // Reset form

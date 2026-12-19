@@ -3,6 +3,7 @@ import { useNavigate, Link, useLocation } from 'react-router-dom';
 import { Phone, ArrowRight, Upload, CheckCircle2, ShieldAlert } from 'lucide-react';
 import api from '../../services/api';
 import Dropdown from '../../components/ui/Dropdown';
+import { useFormDraft } from '../../hooks/useFormDraft';
 import toast from 'react-hot-toast';
 
 const INDIAN_STATES = [
@@ -28,25 +29,32 @@ const AgentSignUpPage: React.FC = () => {
   const location = useLocation();
   const isSupplierSignup = new URLSearchParams(location.search).get('portal') === 'supplier';
 
-  const [formData, setFormData] = useState({
-    companyName: '',
-    firstName: '',
-    lastName: '',
-    phone: '',
-    email: '',
-    password: '',
-    officeAddress: '',
-    state: '',
-    city: '',
-    pincode: '',
-    panNumber: '',
-    panCardImage: '',
-    idProofType: 'Aadhaar Card',
-    idProofImage: '',
-    gstn: '',
-    gstImage: '',
-    remarks: '',
-  });
+  const [formData, setFormData, clearSignupDraft] = useFormDraft(
+    `draft_partner_signup_${isSupplierSignup ? 'supplier' : 'b2b'}`,
+    {
+      companyName: '',
+      firstName: '',
+      lastName: '',
+      phone: '',
+      email: '',
+      password: '',
+      officeAddress: '',
+      state: '',
+      city: '',
+      pincode: '',
+      panNumber: '',
+      panCardImage: '',
+      idProofType: 'Aadhaar Card',
+      idProofImage: '',
+      gstn: '',
+      gstImage: '',
+      remarks: '',
+    },
+    (val) => {
+      const { password, panCardImage, idProofImage, gstImage, ...safe } = val;
+      return safe;
+    }
+  );
 
   const [fileNameMap, setFileNameMap] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(false);
@@ -89,6 +97,7 @@ const AgentSignUpPage: React.FC = () => {
         portal: isSupplierSignup ? 'supplier' : 'b2b'
       });
       if (response.status === 201) {
+        clearSignupDraft();
         setSuccessModal(true);
       }
     } catch (err: any) {

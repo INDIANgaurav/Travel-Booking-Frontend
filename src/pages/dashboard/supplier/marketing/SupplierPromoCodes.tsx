@@ -5,6 +5,7 @@ import { Plus, Tag, Calendar, Users, Trash2, Edit, RefreshCw, Eye, Plane } from 
 import api from '../../../../services/api';
 import DOBCalendar from '../../../../components/ui/DOBCalendar';
 import Dropdown from '../../../../components/ui/Dropdown';
+import { useFormDraft } from '../../../../hooks/useFormDraft';
 
 const SupplierPromoCodes = () => {
   const [promos, setPromos] = useState<any[]>([]);
@@ -15,7 +16,7 @@ const SupplierPromoCodes = () => {
   const [viewFlightPromo, setViewFlightPromo] = useState<any | null>(null);
   const [slowMovingFlights, setSlowMovingFlights] = useState<any[]>([]);
   
-  const [formData, setFormData] = useState({
+  const [formData, setFormData, clearPromoDraft] = useFormDraft('draft_supplier_promo_code', {
     code: '',
     description: '',
     discountType: 'FLAT',
@@ -73,6 +74,7 @@ const SupplierPromoCodes = () => {
       } else {
         await api.post('/api/promos', payload);
         toast.success('Promo Code Created Successfully');
+        clearPromoDraft();
       }
       setIsModalOpen(false);
       setEditingId(null);

@@ -6,6 +6,7 @@ import api from '../../services/api';
 import Dropdown from '../../components/ui/Dropdown';
 import TimePicker from '../../components/ui/TimePicker';
 import DOBCalendar from '../../components/ui/DOBCalendar';
+import { useFormDraft } from '../../hooks/useFormDraft';
 import DateRangePicker from '../../components/ui/DateRangePicker';
 import CityPicker from '../../components/common/CityPicker';
 import ConfirmModal from '../../components/ui/ConfirmModal';
@@ -176,7 +177,7 @@ const SeriesFareManager: React.FC = () => {
   const [bulkFile, setBulkFile] = useState<File | null>(null);
   const [bulkUploading, setBulkUploading] = useState(false);
   const [travelClassAdd, setTravelClassAdd] = useState('ECONOMY');
-  const [newFare, setNewFare] = useState({
+  const [newFare, setNewFare, clearNewFareDraft] = useFormDraft('draft_supplier_series_fare', {
     airline: '',
     airlinePnr: '',
     bookingType: 'ONE_WAY' as 'ONE_WAY' | 'ROUND_TRIP',
@@ -271,6 +272,7 @@ const SeriesFareManager: React.FC = () => {
       if (response.data) {
         setFares(prev => [response.data, ...(Array.isArray(prev) ? prev : [])]);
         toast.success('Series Fare created successfully!');
+        clearNewFareDraft();
         setShowAddModal(false);
       }
     } catch (err: any) {
