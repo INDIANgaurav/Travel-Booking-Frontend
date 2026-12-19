@@ -535,8 +535,8 @@ const SeriesFareManager: React.FC = () => {
         </div>
 
         {/* Search Bar */}
-        <div className="pt-2 border-t border-gray-100 flex items-center justify-between">
-          <div className="relative max-w-xs w-full">
+        <div className="pt-2 border-t border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div className="relative sm:max-w-xs w-full">
             <Search size={14} className="absolute left-3 top-2.5 text-gray-400" />
             <input 
               type="text" 
@@ -546,7 +546,7 @@ const SeriesFareManager: React.FC = () => {
               className="w-full pl-8 pr-3 py-1.5 text-xs rounded-lg border border-gray-300 outline-none focus:ring-2 focus:ring-blue-500"
             />
           </div>
-          <div className="flex items-center gap-3 text-xs text-gray-500 font-semibold">
+          <div className="flex items-center justify-between sm:justify-end gap-3 text-xs text-gray-500 font-semibold whitespace-nowrap">
             <span>{filteredFares.length} Records Found</span>
             <button 
               onClick={fetchFares}
@@ -563,12 +563,12 @@ const SeriesFareManager: React.FC = () => {
       <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs border-collapse">
-            <thead className="bg-[#f8fafc] text-[#0b1031] font-black border-b border-gray-200">
+            <thead className="bg-[#f8fafc] text-[#0b1031] font-black border-b border-gray-200 whitespace-nowrap">
               <tr>
                 <th className="p-3 w-10 text-center">
                   <input type="checkbox" className="rounded border-gray-300" />
                 </th>
-                <th className="p-3 w-20">ACTIONS</th>
+                <th className="p-3">ACTIONS</th>
                 <th className="p-3">FARE ID</th>
                 <th className="p-3">AIRLINE</th>
                 <th className="p-3">AIRLINE PNR</th>
