@@ -35,10 +35,13 @@ const HOLIDAYS: Record<string, { name: string; color: string }> = {
 };
 
 export default function DualMonthCalendar({ checkIn, checkOut, onDateChange, onClose, origin, destination, isOneWay }: DualMonthCalendarProps) {
-  const [currentMonth, setCurrentMonth] = useState(startOfMonth(new Date()));
+  const today = startOfDay(new Date());
+  const [currentMonth, setCurrentMonth] = useState(() => {
+    const validSelected = checkIn && !isNaN(checkIn.getTime()) && !isBefore(startOfMonth(checkIn), startOfMonth(today));
+    return startOfMonth(validSelected ? checkIn : today);
+  });
   const [prices, setPrices] = useState<Record<string, any>>({});
   const [loadingPrices, setLoadingPrices] = useState(false);
-  const today = startOfDay(new Date());
 
   useEffect(() => {
     if (origin && destination) {

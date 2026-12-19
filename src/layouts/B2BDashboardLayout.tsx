@@ -216,7 +216,7 @@ const B2BDashboardLayout: React.FC = () => {
       </header>
 
       {/* Main Content Area */}
-      <div className="flex-1 pb-20 lg:pb-0">
+      <div className="flex-1 pb-28 lg:pb-0">
         <Outlet />
       </div>
       

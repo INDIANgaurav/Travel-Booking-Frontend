@@ -534,7 +534,7 @@ interface RecentSearch {
       </header>
 
       {/* Main Search Engine Box (Matching Reference Screenshot 2) */}
-      <main className="w-full px-3 sm:px-6 md:px-8 lg:px-12 xl:px-16 pt-4 sm:pt-8 md:pt-10 pb-24 lg:pb-16 relative overflow-hidden flex-1 flex flex-col justify-start">
+      <main className="w-full px-3 sm:px-6 md:px-8 lg:px-12 xl:px-16 pt-4 sm:pt-8 md:pt-10 pb-28 lg:pb-16 relative overflow-hidden flex-1 flex flex-col justify-start">
         <InteractiveGridBackground theme="dark" />
         <div ref={searchBoxRef} className="bg-white rounded-xl border border-gray-300 p-4 sm:p-6 pt-4 sm:pt-5 space-y-4 sm:space-y-5 shadow-lg mx-auto max-w-[1400px] relative z-10 w-full hover:shadow-xl transition-shadow duration-300">
           
