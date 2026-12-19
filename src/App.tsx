@@ -185,6 +185,18 @@ function App() {
     return '/';
   };
 
+  const HomeRoute = () => {
+    if (isAuthenticated && user) {
+      if (user.roles?.includes('B2B_AGENT') || user.roles?.includes('SELLER')) {
+        return <Navigate to="/b2b/home" replace />;
+      }
+      if (user.roles?.includes('SUPPLIER_AGENT') || user.roles?.includes('SUPPLIER_STAFF')) {
+        return <Navigate to="/supplier-portal/dashboard" replace />;
+      }
+    }
+    return <LandingPage />;
+  };
+
   // A simple wrapper to protect routes
   const ProtectedRoute = ({ children, allowedRoles }: { children?: React.ReactNode, allowedRoles?: string[] }) => {
     if (!isAuthenticated) {
@@ -250,7 +262,7 @@ function App() {
         <Route path="/partner/connect" element={<PartnerConnect />} />
 
         {/* Public Routes */}
-        <Route path="/" element={<LandingPage />} />
+        <Route path="/" element={<HomeRoute />} />
         <Route path="/login" element={<Navigate to="/?login=true" replace />} />
         <Route path="/admin/login" element={<AdminLoginPage />} />
         <Route path="/flights" element={<FlightSearchResults />} />

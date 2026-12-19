@@ -30,6 +30,7 @@ interface ISeriesFare {
   agentCommission: number;
   totalSeats: number;
   availableSeats: number;
+  blockedSeats?: number;
   realtimeBook: boolean;
   status: 'Active' | 'Inactive' | 'SoldOut' | 'Expired';
 }
@@ -136,39 +137,38 @@ const SeriesFareManager: React.FC = () => {
   const [showConsumeModal, setShowConsumeModal] = useState(false);
   const [consumeFare, setConsumeFare] = useState<ISeriesFare | null>(null);
   const [consumeSeats, setConsumeSeats] = useState(1);
+  const [seatAction, setSeatAction] = useState<'BLOCK' | 'RELEASE'>('BLOCK');
+  const [isUpdatingSeats, setIsUpdatingSeats] = useState(false);
 
   const handleConsumeSubmit = async () => {
-    if (!consumeFare || consumeSeats < 1) return;
-    
-    const loadingToast = toast.loading('Blocking seats...');
+    if (!consumeFare || consumeSeats < 1 || isUpdatingSeats) return;
+
+    const loadingToast = toast.loading(seatAction === 'BLOCK' ? 'Blocking seats...' : 'Releasing seats...');
+    setIsUpdatingSeats(true);
     try {
-      // Step 1: Hold the seats
-      await api.post(`/api/series-fare/${consumeFare._id}/hold`, { paxCount: consumeSeats });
+      const { data } = await api.post(`/api/series-fare/${consumeFare._id}/seat-block`, {
+        action: seatAction,
+        count: consumeSeats,
+      });
 
-      // Step 2: Create the booking
-      const details = {
-        supplierId: user?._id,
-        isSeriesFare: true,
-        flight_keys: [consumeFare._id],
-        baseFare: consumeFare.adtFare * consumeSeats, // base cost
-        seats: Array.from({ length: consumeSeats }).map(() => "Random"), // generic seats to satisfy seatCount
-      };
-      
-      const payload = {
-        totalAmount: details.baseFare,
-        details,
-        date: new Date().toISOString(),
-        paymentMethod: 'WALLET'
-      };
+      if (data?.fare) {
+        setFares((prev) =>
+          (Array.isArray(prev) ? prev : []).map((f) => (f._id === data.fare._id ? { ...f, ...data.fare } : f))
+        );
+      } else {
+        await fetchFares();
+      }
 
-      await api.post('/api/bookings/flight', payload);
-      toast.success(`Successfully blocked ${consumeSeats} seats!`, { id: loadingToast });
+      toast.success(
+        data?.message || (seatAction === 'BLOCK' ? `Blocked ${consumeSeats} seat(s)!` : `Released ${consumeSeats} seat(s)!`),
+        { id: loadingToast }
+      );
       setShowConsumeModal(false);
       setConsumeFare(null);
-      // Fetch latest data if needed (assuming there's a fetchFares function, else we just reload)
-      window.location.reload();
     } catch (error: any) {
-      toast.error(error.response?.data?.message || 'Failed to block seats', { id: loadingToast });
+      toast.error(error.response?.data?.message || 'Failed to update seats', { id: loadingToast });
+    } finally {
+      setIsUpdatingSeats(false);
     }
   };
 
@@ -698,18 +698,27 @@ const SeriesFareManager: React.FC = () => {
                                 <div><span className="block text-[9px] opacity-75">Flight Details</span>{fare.flightNo}</div>
                                 <div><span className="block text-[9px] opacity-75">Journey Details</span>{formattedDate} {fare.departureTime}-{fare.arrivalTime}</div>
                                 <div><span className="block text-[9px] opacity-75">Total Seats</span>{fare.totalSeats}</div>
-                                <div><span className="block text-[9px] opacity-75">Available Seats</span>{fare.availableSeats}</div>
+                                <div>
+                                  <span className="block text-[9px] opacity-75">Available Seats</span>
+                                  {fare.availableSeats}
+                                  {(fare.blockedSeats || 0) > 0 && (
+                                    <span className="ml-1.5 text-[10px] font-bold text-amber-700 bg-amber-100 px-1.5 py-0.5 rounded">
+                                      {fare.blockedSeats} Blocked
+                                    </span>
+                                  )}
+                                </div>
                               </div>
                               <div className="flex gap-2">
                                 <button 
                                   onClick={() => {
                                     setConsumeFare(fare);
+                                    setSeatAction(fare.availableSeats > 0 ? 'BLOCK' : 'RELEASE');
                                     setConsumeSeats(1);
                                     setShowConsumeModal(true);
                                   }}
-                                  className="h-8 px-4 rounded-full bg-emerald-600 text-white text-xs font-bold flex items-center justify-center hover:bg-emerald-700 shadow transition-all"
+                                  className="h-8 px-4 rounded-full bg-emerald-600 text-white text-xs font-bold flex items-center justify-center hover:bg-emerald-700 shadow transition-all whitespace-nowrap"
                                 >
-                                  Consume Seats
+                                  Block / Release
                                 </button>
                                 <button 
                                   onClick={() => handleToggleExpand(fare)}
@@ -1307,62 +1316,111 @@ const SeriesFareManager: React.FC = () => {
           </div>
         </div>
       )}
-      {/* Consume Seats (Self-Book) Modal */}
-      {showConsumeModal && consumeFare && (
-        <div className="fixed inset-0 z-[130] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 overflow-y-auto">
-          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-sm my-8 overflow-hidden animate-[scaleIn_0.2s_ease-out]">
-            <div className="bg-[#0b1031] px-6 py-4 flex justify-between items-center text-white">
-              <h2 className="text-sm font-black tracking-widest uppercase flex items-center gap-2">
-                Consume Seats
-              </h2>
-              <button onClick={() => setShowConsumeModal(false)} className="text-gray-400 hover:text-white transition-colors">
-                <X size={20} />
-              </button>
-            </div>
-            
-            <div className="p-6 space-y-6">
-              <div className="bg-blue-50 border border-blue-100 rounded-xl p-4 text-center">
-                <h3 className="font-bold text-[#0b1031] text-sm mb-1">{consumeFare.origin} to {consumeFare.destination}</h3>
-                <p className="text-xs text-gray-600 font-mono mb-2">{consumeFare.flightNo} • {new Date(consumeFare.travelDate).toLocaleDateString()}</p>
-                <div className="inline-block bg-white border border-blue-200 text-blue-800 text-xs font-bold px-3 py-1 rounded shadow-sm">
-                  Available: {consumeFare.availableSeats}
+      {/* Block / Release Seats Modal */}
+      {showConsumeModal && consumeFare && (() => {
+        const blockedCount = consumeFare.blockedSeats || 0;
+        const maxSeats = seatAction === 'BLOCK' ? consumeFare.availableSeats : blockedCount;
+        return (
+          <div className="fixed inset-0 z-[130] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 overflow-y-auto">
+            <div className="bg-white rounded-2xl shadow-2xl w-full max-w-sm my-8 overflow-hidden animate-[scaleIn_0.2s_ease-out]">
+              <div className="bg-[#0b1031] px-6 py-4 flex justify-between items-center text-white">
+                <h2 className="text-sm font-black tracking-widest uppercase flex items-center gap-2">
+                  Block / Release Seats
+                </h2>
+                <button onClick={() => setShowConsumeModal(false)} className="text-gray-400 hover:text-white transition-colors">
+                  <X size={20} />
+                </button>
+              </div>
+              
+              <div className="p-6 space-y-5">
+                <div className="bg-blue-50 border border-blue-100 rounded-xl p-4 text-center">
+                  <h3 className="font-bold text-[#0b1031] text-sm mb-1">{consumeFare.origin} to {consumeFare.destination}</h3>
+                  <p className="text-xs text-gray-600 font-mono mb-2">{consumeFare.flightNo} • {new Date(consumeFare.travelDate).toLocaleDateString()}</p>
+                  <div className="flex items-center justify-center gap-2 flex-wrap">
+                    <span className="inline-block bg-white border border-blue-200 text-blue-800 text-xs font-bold px-3 py-1 rounded shadow-sm">
+                      Available: {consumeFare.availableSeats}
+                    </span>
+                    <span className="inline-block bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold px-3 py-1 rounded shadow-sm">
+                      Blocked: {blockedCount}
+                    </span>
+                  </div>
                 </div>
-              </div>
 
-              <div>
-                <label className="block text-[11px] font-bold text-gray-700 mb-2">Number of Seats to Block *</label>
-                <input 
-                  type="number" 
-                  min={1}
-                  max={consumeFare.availableSeats}
-                  value={consumeSeats}
-                  onChange={e => setConsumeSeats(Number(e.target.value))}
-                  className="w-full text-center text-lg px-4 py-3 border-2 border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 font-bold outline-none transition-all"
-                />
-                <p className="text-[10px] text-gray-500 text-center mt-2">
-                  No commission or markup will be charged. Base fare will be deducted from your wallet.
-                </p>
-              </div>
+                {/* Action Toggle */}
+                <div className="grid grid-cols-2 bg-gray-100 p-1 rounded-xl gap-1">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSeatAction('BLOCK');
+                      setConsumeSeats(1);
+                    }}
+                    className={`py-2 rounded-lg text-xs font-bold transition-all ${
+                      seatAction === 'BLOCK' ? 'bg-white text-[#0b1031] shadow-sm' : 'text-gray-500 hover:text-gray-700'
+                    }`}
+                  >
+                    Block Seats
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSeatAction('RELEASE');
+                      setConsumeSeats(1);
+                    }}
+                    className={`py-2 rounded-lg text-xs font-bold transition-all ${
+                      seatAction === 'RELEASE' ? 'bg-white text-[#0b1031] shadow-sm' : 'text-gray-500 hover:text-gray-700'
+                    }`}
+                  >
+                    Release Seats
+                  </button>
+                </div>
 
-              <div className="flex justify-end pt-4 border-t border-gray-100 gap-3">
-                <button
-                  type="button"
-                  onClick={() => setShowConsumeModal(false)}
-                  className="bg-white border border-gray-300 hover:bg-gray-50 text-gray-700 font-bold text-xs px-6 py-2.5 rounded-lg transition-all flex-1"
-                >
-                  Cancel
-                </button>
-                <button
-                  onClick={handleConsumeSubmit}
-                  className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs px-6 py-2.5 rounded-lg transition-all shadow-md flex-1 flex items-center justify-center gap-2"
-                >
-                  Block Now
-                </button>
+                <div>
+                  <label className="block text-[11px] font-bold text-gray-700 mb-2">
+                    {seatAction === 'BLOCK' ? 'Number of Seats to Block *' : 'Number of Seats to Release *'}
+                  </label>
+                  <input 
+                    type="number" 
+                    min={1}
+                    max={Math.max(1, maxSeats)}
+                    value={consumeSeats}
+                    disabled={maxSeats < 1}
+                    onChange={e => setConsumeSeats(Math.max(1, Math.min(maxSeats || 1, Number(e.target.value))))}
+                    className="w-full text-center text-lg px-4 py-3 border-2 border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 font-bold outline-none transition-all disabled:bg-gray-100"
+                  />
+                  <p className="text-[10px] text-gray-500 text-center mt-2">
+                    {seatAction === 'BLOCK'
+                      ? 'Seats will be removed from live search for offline sale. Zero wallet deduction.'
+                      : blockedCount > 0
+                        ? `Up to ${blockedCount} blocked seat(s) can be restored to live inventory.`
+                        : 'No blocked seats to release on this fare.'}
+                  </p>
+                </div>
+
+                <div className="flex justify-end pt-4 border-t border-gray-100 gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setShowConsumeModal(false)}
+                    disabled={isUpdatingSeats}
+                    className="bg-white border border-gray-300 hover:bg-gray-50 text-gray-700 font-bold text-xs px-6 py-2.5 rounded-lg transition-all flex-1"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleConsumeSubmit}
+                    disabled={isUpdatingSeats || maxSeats < 1 || consumeSeats < 1 || consumeSeats > maxSeats}
+                    className={`${
+                      seatAction === 'BLOCK' ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-blue-600 hover:bg-blue-700'
+                    } text-white font-bold text-xs px-6 py-2.5 rounded-lg transition-all shadow-md flex-1 flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed`}
+                  >
+                    {isUpdatingSeats ? 'Updating...' : seatAction === 'BLOCK' ? 'Block Now' : 'Release Now'}
+                  </button>
+                </div>
               </div>
             </div>
           </div>
-        </div>
-      )}
+        );
+      })()}
 
       <ConfirmModal
         isOpen={Boolean(deleteSfId)}
