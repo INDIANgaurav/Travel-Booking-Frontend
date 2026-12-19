@@ -188,6 +188,9 @@ const RetailAgentLoginPage: React.FC = () => {
           <div className="text-xs text-white/90 font-medium mb-6">
             Forgot your password? <button type="button" onClick={() => navigate('/forgot-password?portal=b2b', { state: { email: phoneOrEmail.includes('@') ? phoneOrEmail.trim() : '' } })} className="font-bold underline text-amber-300 hover:text-amber-200">Reset Here</button>
           </div>
+          <div className="text-center text-xs text-white/85 mt-2">
+            Don&apos;t have an account? <button type="button" onClick={() => navigate('/b2b/signup')} className="font-bold underline text-white hover:text-blue-200">Register / Sign Up →</button>
+          </div>
 
           {error && (
             <div className="bg-red-500/90 text-white text-xs px-4 py-1.5 rounded-full mb-3 font-semibold shadow">

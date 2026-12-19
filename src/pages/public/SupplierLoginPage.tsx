@@ -125,9 +125,12 @@ const SupplierLoginPage: React.FC = () => {
           </button>
         </form>
 
-        <div className="mt-4 text-left">
-          <Link to="/forgot-password?portal=supplier" state={{ email: email.trim() }} className="text-[11px] font-bold text-[#1e295b] hover:underline">
+        <div className="mt-4 flex items-center justify-between gap-2 text-[11px]">
+          <Link to="/forgot-password?portal=supplier" state={{ email: email.trim() }} className="font-bold text-[#1e295b] hover:underline">
             Forgot Password?
+          </Link>
+          <Link to="/b2b/signup?portal=supplier" className="font-bold text-blue-600 hover:underline">
+            New Supplier? Register →
           </Link>
         </div>
       </div>
