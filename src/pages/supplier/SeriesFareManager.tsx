@@ -4,6 +4,7 @@ import { useSelector } from 'react-redux';
 import type { RootState } from '../../store/store';
 import api from '../../services/api';
 import Dropdown from '../../components/ui/Dropdown';
+import TimePicker from '../../components/ui/TimePicker';
 import DOBCalendar from '../../components/ui/DOBCalendar';
 import DateRangePicker from '../../components/ui/DateRangePicker';
 import CityPicker from '../../components/common/CityPicker';
@@ -1097,27 +1098,19 @@ const SeriesFareManager: React.FC = () => {
                       <div className="grid grid-cols-1 sm:grid-cols-5 gap-4 items-end">
                         <div>
                           <label className="block text-[10px] font-bold text-gray-600 mb-1">Depart Time*</label>
-                          <div className="h-[34px] [&>div]:h-full [&>div>div:first-child]:h-full [&>div>div:first-child]:rounded [&>div>div:first-child]:border-gray-300 [&>div>div:first-child]:bg-white [&>div>div:first-child]:px-3">
-                            <Dropdown
-                              value={newFare.departureTime}
-                              onChange={(val) => setNewFare({ ...newFare, departureTime: val })}
-                              options={timeOptions}
-                              placeholder="Select Time"
-                              searchable={true}
-                            />
-                          </div>
+                          <TimePicker
+                            value={newFare.departureTime}
+                            onChange={(val) => setNewFare({ ...newFare, departureTime: val })}
+                            placeholder="Select Time"
+                          />
                         </div>
                         <div>
                           <label className="block text-[10px] font-bold text-gray-600 mb-1">Arrival Time*</label>
-                          <div className="h-[34px] [&>div]:h-full [&>div>div:first-child]:h-full [&>div>div:first-child]:rounded [&>div>div:first-child]:border-gray-300 [&>div>div:first-child]:bg-white [&>div>div:first-child]:px-3">
-                            <Dropdown
-                              value={newFare.arrivalTime}
-                              onChange={(val) => setNewFare({ ...newFare, arrivalTime: val })}
-                              options={timeOptions}
-                              placeholder="Select Time"
-                              searchable={true}
-                            />
-                          </div>
+                          <TimePicker
+                            value={newFare.arrivalTime}
+                            onChange={(val) => setNewFare({ ...newFare, arrivalTime: val })}
+                            placeholder="Select Time"
+                          />
                         </div>
                         <div>
                           <label className="block text-[10px] font-bold text-gray-600 mb-1">Duration*</label>
