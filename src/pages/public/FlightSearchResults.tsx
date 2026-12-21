@@ -597,7 +597,7 @@ export default function FlightSearchResults() {
           </div>
         </div>
       ) : (
-        <div className="max-w-7xl mx-auto px-3 sm:px-4 xl:px-6 pt-3 pb-24 md:pt-4 w-full">
+        <div className="max-w-7xl mx-auto px-3 sm:px-4 xl:px-6 pt-3 pb-32 md:pt-4 w-full">
           <div className="grid grid-cols-1 lg:grid-cols-[280px_1fr] gap-0 lg:gap-6 items-start">
             {/* Left Filters Sidebar (Fills Desktop Space with Real OTA Controls) */}
             <aside className="hidden lg:flex flex-col gap-4 sticky top-24 z-10">
@@ -943,7 +943,7 @@ export default function FlightSearchResults() {
                 </div>
 
                 {/* Sorting Tabs */}
-                <div className="flex gap-2 mb-0 md:mb-4 relative z-10">
+                <div className="flex gap-2 mb-1.5 relative z-10">
                   <div onClick={() => setSortBy('CHEAPEST')} className={`flex-1 bg-white border-x border-t ${sortBy === 'CHEAPEST' ? 'border-b-4 border-blue-500 shadow-md' : 'border-b border-gray-200 shadow-sm opacity-80'} rounded p-2 cursor-pointer flex items-center gap-3 transition`}>
                     <div className={`${sortBy === 'CHEAPEST' ? 'bg-blue-500 text-white' : 'bg-gray-200 text-gray-500'} w-8 h-8 rounded-full flex items-center justify-center font-black`}><span className={sortBy === 'CHEAPEST' ? '' : ''}>₹</span></div>
                     <div>
@@ -960,7 +960,7 @@ export default function FlightSearchResults() {
                   </div>
                   </div>
                 {/* Text showing sorted by */}
-                <p className="hidden md:block text-[11px] text-gray-500 font-bold mb-2">Flights sorted by {sortBy === 'CHEAPEST' ? 'Lowest fares' : (sortBy === 'NON STOP FIRST' ? 'Fewest stops' : 'Best matches')} on this route</p>
+                <p className="hidden md:block text-[11px] text-gray-500 font-bold mb-1.5">Flights sorted by {sortBy === 'CHEAPEST' ? 'Lowest fares' : (sortBy === 'NON STOP FIRST' ? 'Fewest stops' : 'Best matches')} on this route</p>
               </>
             )}
 
@@ -1024,11 +1024,11 @@ export default function FlightSearchResults() {
               </div>
             )}
 
-            <div className={`grid gap-4 ${tripType === 'Round Trip' ? 'grid-cols-1 md:grid-cols-2' : 'grid-cols-1'}`}>
+            <div className={`grid gap-3 ${tripType === 'Round Trip' ? 'grid-cols-1 md:grid-cols-2' : 'grid-cols-1'}`}>
               
               {/* Outbound Flights Column */}
               <div className="bg-transparent overflow-hidden relative z-10">
-                <div className="p-4 bg-white rounded-2xl border border-slate-200/80 shadow-2xs mb-3 flex items-center justify-between">
+                <div className="px-4 py-2.5 bg-white rounded-2xl border border-slate-200/80 shadow-2xs mb-2 flex items-center justify-between">
                   <h3 className="font-black text-slate-900 text-base">
                     {tripType === 'Multi City' && multiCityLegs[activeLegIndex]
                       ? `Flight #${activeLegIndex + 1}: ${getCityName(multiCityLegs[activeLegIndex].from)} → ${getCityName(multiCityLegs[activeLegIndex].to)}`
