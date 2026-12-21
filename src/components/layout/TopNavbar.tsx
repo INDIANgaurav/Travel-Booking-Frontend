@@ -326,16 +326,16 @@ export default function TopNavbar({ forceWhite = false, portalMode = false, onPr
                 <ArrowLeft size={20} />
               </button>
             )}
-            <div className="flex items-center gap-2 cursor-pointer" onClick={() => navigate('/')}>
+            <div className="flex items-center gap-1.5 sm:gap-2 cursor-pointer min-w-0" onClick={() => navigate('/')}>
               <>
-                <Plane id="navbar-plane-icon" size={26} className={isNavWhite ? 'text-blue-600' : 'text-blue-400'} />
-                <span className={`text-2xl font-black tracking-tight ${isDarkText ? 'text-gray-900' : 'text-white'}`}>
+                <Plane id="navbar-plane-icon" className={`w-5 h-5 sm:w-[26px] sm:h-[26px] shrink-0 ${isNavWhite ? 'text-blue-600' : 'text-blue-400'}`} />
+                <span className={`text-base sm:text-xl md:text-2xl font-black tracking-tight whitespace-nowrap ${isDarkText ? 'text-gray-900' : 'text-white'}`}>
                   Trippe<span className={isNavWhite ? 'text-blue-600' : 'text-blue-400'}>Chalo</span> <span className={isNavWhite ? 'text-orange-500 font-extrabold' : 'text-orange-400 font-extrabold'}>India</span>
                 </span>
               </>
             </div>
           </div>
-        <div className="flex items-center gap-2 lg:gap-4">
+        <div className="flex items-center gap-1 sm:gap-2 lg:gap-4 shrink-0">
             {user?.role === 'B2B_AGENT' ? (
               <>
                 <Link to="/agent/requests" className={`hidden md:flex items-center gap-1.5 cursor-pointer hover:opacity-80 transition px-2 py-1 rounded-md ${isDarkText ? 'text-gray-700 hover:bg-gray-100' : 'text-white hover:bg-white/10'}`}>
@@ -412,9 +412,9 @@ export default function TopNavbar({ forceWhite = false, portalMode = false, onPr
                 <button 
                   onClick={() => navigate('/admin/notifications')}
                   aria-label="Admin notifications"
-                  className={`relative p-2 rounded-full transition-colors ${isDarkText ? 'hover:bg-gray-100 text-gray-700' : 'hover:bg-white/10 text-white'}`}
+                  className={`relative p-1.5 sm:p-2 rounded-full transition-colors ${isDarkText ? 'hover:bg-gray-100 text-gray-700' : 'hover:bg-white/10 text-white'}`}
                 >
-                  <Bell size={20} className={unreadCount > 0 ? 'animate-pulse text-amber-400' : ''} />
+                  <Bell className={`w-4 h-4 sm:w-5 sm:h-5 ${unreadCount > 0 ? 'animate-pulse text-amber-400' : ''}`} />
                   {unreadCount > 0 && (
                     <span className="absolute top-0 right-0 transform translate-x-1/4 -translate-y-1/4 flex items-center justify-center">
                       <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
@@ -444,9 +444,9 @@ export default function TopNavbar({ forceWhite = false, portalMode = false, onPr
                         sessionStorage.setItem('seenAnnouncements', JSON.stringify(newSeen));
                       }
                     }}
-                    className={`relative p-2 rounded-full transition-colors ${isDarkText ? 'hover:bg-gray-100 text-gray-700' : 'hover:bg-white/10 text-white'}`}
+                    className={`relative p-1.5 sm:p-2 rounded-full transition-colors ${isDarkText ? 'hover:bg-gray-100 text-gray-700' : 'hover:bg-white/10 text-white'}`}
                   >
-                  <Megaphone size={20} />
+                  <Megaphone className="w-4 h-4 sm:w-5 sm:h-5" />
                   {unseenCount > 0 && (
                     <span className="absolute top-0 right-0 transform translate-x-1/4 -translate-y-1/4 bg-blue-600 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full border-2 border-white min-w-[20px] text-center">
                       {unseenCount}
@@ -456,7 +456,7 @@ export default function TopNavbar({ forceWhite = false, portalMode = false, onPr
 
                 {/* Announcements Dropdown */}
                 {showAnnouncementsDropdown && (
-                  <div className="absolute right-0 top-full mt-2 w-80 bg-white rounded-xl shadow-xl border border-gray-100 overflow-hidden z-50">
+                  <div className="absolute right-0 top-full mt-2 w-80 max-w-[calc(100vw-24px)] bg-white rounded-xl shadow-xl border border-gray-100 overflow-hidden z-50">
                     <div className="bg-slate-50 border-b border-gray-100 px-4 py-3 flex justify-between items-center">
                       <h3 className="font-bold text-slate-800 flex items-center gap-2">
                         <Megaphone size={16} className="text-blue-600" />
@@ -494,14 +494,14 @@ export default function TopNavbar({ forceWhite = false, portalMode = false, onPr
             </div>
 
             {/* Login / User Button */}
-            <div className="ml-2 md:ml-4 flex items-center gap-4 relative">
+            <div className="ml-0.5 sm:ml-2 md:ml-4 flex items-center gap-2 sm:gap-4 relative shrink-0">
               {isAuthenticated ? (
                 <div className="group relative py-2" ref={dropdownRef}>
                   <button 
                     onClick={(e) => { e.stopPropagation(); setIsDropdownOpen(!isDropdownOpen); }}
-                    className={`flex items-center gap-2 p-1.5 md:px-4 md:py-2 rounded-full md:rounded-lg font-bold text-xs transition ${isDarkText ? 'bg-blue-50 hover:bg-blue-100 text-blue-700' : 'bg-white/20 hover:bg-white/30 text-white'}`}
+                    className={`flex items-center gap-2 p-1 md:px-4 md:py-2 rounded-full md:rounded-lg font-bold text-xs transition ${isDarkText ? 'bg-blue-50 hover:bg-blue-100 text-blue-700' : 'bg-white/20 hover:bg-white/30 text-white'}`}
                   >
-                    <div className="w-8 h-8 md:w-6 md:h-6 rounded-full bg-blue-600 text-white flex items-center justify-center overflow-hidden flex-shrink-0 shadow-sm">
+                    <div className="w-7 h-7 sm:w-8 sm:h-8 md:w-6 md:h-6 rounded-full bg-blue-600 text-white flex items-center justify-center overflow-hidden flex-shrink-0 shadow-sm">
                       {user?.avatar ? (
                         <img 
                           src={user.avatar} 

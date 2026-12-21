@@ -521,9 +521,8 @@ export default function AgentFlightSearchResults(props: any) {
                {showIncentive && (
                  <div className="flex items-center gap-1.5 flex-wrap justify-end">
                    <span className="text-[10px] font-black text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded shadow-2xs inline-flex items-center gap-1">
-                     Incentive: ₹ {flight.agentCommission ? flight.agentCommission : Math.round(flight.price * 0.03) || 150}
+                     Incentive: ₹ {Number(flight.agentCommission || 0).toLocaleString('en-IN')}
                    </span>
-                   
                  </div>
                )}
                {Number(flight.isSeriesFare) > 0 && Number(flight.agentCommission) > 0 && (
