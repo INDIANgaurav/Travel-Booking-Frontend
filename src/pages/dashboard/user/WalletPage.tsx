@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useSelector, useDispatch } from 'react-redux';
 import { selectCurrentUser, setCredentials } from '../../../store/authSlice';
 import TopNavbar from '../../../components/layout/TopNavbar';
@@ -46,6 +47,7 @@ declare global {
 export default function WalletPage() {
   const currentUser = useSelector(selectCurrentUser);
   const dispatch = useDispatch();
+  const navigate = useNavigate();
 
   const now = new Date();
   const currentMonthNum = String(now.getMonth() + 1);
@@ -684,10 +686,27 @@ export default function WalletPage() {
               </div>
             </div>
             
-            <div className="p-4 bg-gray-50 border-t border-gray-100 flex justify-end">
+            <div className="p-4 bg-gray-50 border-t border-gray-100 flex justify-end gap-2.5">
+              {(() => {
+                const refMatch = String(selectedTransaction.description || '').match(/\b(TC-[A-Z]{2}-\d{4}-[A-Z0-9]+|BKG-[A-Z]+-[A-Z0-9]+|BK-[A-Z0-9-]+)\b/i);
+                const bookingRef = selectedTransaction.referenceNo || (refMatch ? refMatch[1] : null);
+                if (!bookingRef) return null;
+                return (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedTransaction(null);
+                      navigate(`/dashboard/bookings?ref=${encodeURIComponent(bookingRef)}`);
+                    }}
+                    className="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm rounded-xl transition shadow-sm cursor-pointer"
+                  >
+                    View Booking Details →
+                  </button>
+                );
+              })()}
               <button 
                 onClick={() => setSelectedTransaction(null)}
-                className="px-6 py-2.5 bg-[#0b1031] hover:bg-blue-900 text-white font-bold text-sm rounded-xl transition shadow-sm"
+                className="px-6 py-2.5 bg-[#0b1031] hover:bg-blue-900 text-white font-bold text-sm rounded-xl transition shadow-sm cursor-pointer"
               >
                 Close
               </button>

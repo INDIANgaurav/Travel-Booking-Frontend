@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useSelector, useDispatch } from 'react-redux';
 import { selectCurrentUser, setCredentials } from '../../store/authSlice';
 import api from '../../services/api';
@@ -13,6 +14,7 @@ declare global {
 }
 
 export default function B2BWalletPage() {
+  const navigate = useNavigate();
   const currentUser = useSelector(selectCurrentUser);
   const dispatch = useDispatch();
 
@@ -680,10 +682,27 @@ export default function B2BWalletPage() {
               </div>
             </div>
             
-            <div className="p-4 bg-gray-50 border-t border-gray-100 flex justify-end">
+            <div className="p-4 bg-gray-50 border-t border-gray-100 flex justify-end gap-2.5">
+              {(() => {
+                const refMatch = String(selectedTransaction.description || '').match(/\b(TC-[A-Z]{2}-\d{4}-[A-Z0-9]+|BKG-[A-Z]+-[A-Z0-9]+|BK-[A-Z0-9-]+)\b/i);
+                const bookingRef = selectedTransaction.referenceNo || (refMatch ? refMatch[1] : null);
+                if (!bookingRef) return null;
+                return (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedTransaction(null);
+                      navigate(`/b2b/manage-booking?ref=${encodeURIComponent(bookingRef)}`);
+                    }}
+                    className="px-5 py-2 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-lg transition cursor-pointer text-sm"
+                  >
+                    View Booking Details →
+                  </button>
+                );
+              })()}
               <button 
                 onClick={() => setSelectedTransaction(null)}
-                className="px-6 py-2 bg-[#0c1a40] text-white font-bold rounded-lg hover:bg-blue-900 transition"
+                className="px-6 py-2 bg-[#0c1a40] text-white font-bold rounded-lg hover:bg-blue-900 transition cursor-pointer"
               >
                 Close
               </button>

@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import React, { useState, useEffect } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import api from '../../services/api';
 import Dropdown from '../../components/ui/Dropdown';
 import DOBCalendar from '../../components/ui/DOBCalendar';
@@ -10,6 +10,7 @@ import toast from 'react-hot-toast';
 
 const B2BManageBooking: React.FC = () => {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const [productType, setProductType] = useState('Flight');
   const [searchTab, setSearchTab] = useState('SEARCH BY DATE');
   const [statusType, setStatusType] = useState('LIVE BOOKING');
@@ -107,6 +108,48 @@ const B2BManageBooking: React.FC = () => {
   React.useEffect(() => {
     setPage(1);
   }, [productType, searchTab, statusType, fromDate, toDate, month, year, searchOption, searchValue]);
+
+  // Auto-load and open booking if ?ref=... is passed (e.g. from Wallet Transaction Details)
+  useEffect(() => {
+    const refParam = searchParams.get('ref');
+    if (!refParam) return;
+    const isHotelRef = refParam.toUpperCase().startsWith('TC-HT');
+    const targetProduct = isHotelRef ? 'Hotel' : 'Flight';
+    setProductType(targetProduct);
+    setSearchTab('SEARCH BY OPTIONS');
+    setSearchOption('RefNo');
+    setSearchValue(refParam);
+
+    const fetchRefBooking = async () => {
+      try {
+        setLoading(true);
+        setHasSearched(true);
+        const qp = new URLSearchParams({
+          product: targetProduct,
+          searchType: 'SEARCH BY OPTIONS',
+          status: 'LIVE BOOKING',
+          searchOption: 'RefNo',
+          searchValue: refParam,
+          page: '1',
+          limit: String(limit)
+        });
+        const res = await api.get(`/api/manage-bookings?${qp.toString()}`);
+        const list = res.data.data || [];
+        setRecords(list);
+        setTotalPages(res.data.totalPages || 1);
+        setTotalRecords(res.data.totalRecords || 0);
+        if (list.length > 0) {
+          setSelectedBooking(list[0]);
+          setModalView('summary');
+        }
+      } catch (err) {
+        console.error('Error auto-loading booking ref:', err);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchRefBooking();
+  }, [searchParams]);
 
   return (
     <div className="flex-1 w-full bg-[#fafbfd] p-4 md:p-6 text-[#0c1a40] min-h-screen">
