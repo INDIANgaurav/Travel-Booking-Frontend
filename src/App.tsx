@@ -131,7 +131,7 @@ const SubAdminDashboard = lazy(() => import('./pages/dashboard/subadmin/SubAdmin
 const Helpdesk = lazy(() => import('./pages/dashboard/common/Helpdesk'))
 const AdminHelpdesk = lazy(() => import('./pages/dashboard/admin/AdminHelpdesk'))
 
-import { Toaster } from 'react-hot-toast'
+import { Toaster, ToastBar, toast } from 'react-hot-toast'
 import AgentOnboardingModal from './components/agent/AgentOnboardingModal'
 import { ConfirmProvider } from './context/ConfirmContext'
 
@@ -253,7 +253,26 @@ function App() {
               },
             },
           }}
-        />
+        >
+          {(t) => (
+            <ToastBar toast={t}>
+              {({ icon, message }) => (
+                <div className="flex items-center gap-2 w-full">
+                  {icon}
+                  <div className="flex-1 text-left">{message}</div>
+                  <button
+                    type="button"
+                    onClick={() => toast.dismiss(t.id)}
+                    aria-label="Close notification"
+                    className="ml-1 p-1 rounded-md text-zinc-400 hover:text-white hover:bg-white/10 transition-colors shrink-0 leading-none text-xs font-bold"
+                  >
+                    ✕
+                  </button>
+                </div>
+              )}
+            </ToastBar>
+          )}
+        </Toaster>
       <AgentOnboardingModal isOpen={showAgentOnboarding} />
       <ErrorBoundary>
       <Suspense fallback={<Loader fullScreen />}>

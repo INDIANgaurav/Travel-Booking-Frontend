@@ -14,6 +14,11 @@
     @apply font-sans;
     overflow-x: hidden;
   }
+
+  /* Prevent blinking text caret on non-editable elements when Caret Browsing (F7) or text-click is active */
+  *:not(input):not(textarea):not(select):not([contenteditable="true"]):not([contenteditable="true"] *) {
+    caret-color: transparent;
+  }
   
   /* Global button and clickable element interactions */
   button, 
