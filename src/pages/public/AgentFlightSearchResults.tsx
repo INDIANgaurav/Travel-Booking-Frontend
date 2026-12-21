@@ -12,6 +12,7 @@ import TripTypePicker from '../../components/common/TripTypePicker';
 import { format } from 'date-fns';
 import B2BMobileBottomNav from '../../components/layout/B2BMobileBottomNav';
 import api from '../../services/api';
+import { getCityName } from '../../utils/airportCities';
 
 interface Flight {
   _id: string;
@@ -490,7 +491,7 @@ export default function AgentFlightSearchResults(props: any) {
              <div className={`flex items-center justify-between w-full ${tripType === 'Round Trip' ? '' : 'md:w-[42%] md:gap-6 text-center'}`}>
                <div className="text-left">
                  <p className="font-black text-lg text-gray-900">{formatTime(flight.departureTime)}</p>
-                 <p className="text-[10px] text-gray-500 font-semibold">{flight.departureCity} ({flight.departureAirportCode})</p>
+                 <p className="text-[10px] text-gray-500 font-semibold">{getCityName(flight.departureAirportCode || flight.departureCity) || flight.departureCity} ({flight.departureAirportCode})</p>
                </div>
                
                <div className="flex-1 flex flex-col items-center">
@@ -510,7 +511,7 @@ export default function AgentFlightSearchResults(props: any) {
                     </span>
                   )}
                 </div>
-                 <p className="text-[10px] text-gray-500 font-semibold">{flight.arrivalCity} ({flight.arrivalAirportCode})</p>
+                 <p className="text-[10px] text-gray-500 font-semibold">{getCityName(flight.arrivalAirportCode || flight.arrivalCity) || flight.arrivalCity} ({flight.arrivalAirportCode})</p>
                </div>
              </div>
            )}
@@ -1236,7 +1237,7 @@ export default function AgentFlightSearchResults(props: any) {
           <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5">
             <div className="flex items-center justify-between gap-2">
               <h2 className="text-sm sm:text-lg font-black text-white">
-                ({from}) {from} <span className="text-gray-400 mx-1 sm:mx-2">➔</span> ({to}) {to}
+                ({from}) {getCityName(from) || from} <span className="text-gray-400 mx-1 sm:mx-2">➔</span> ({to}) {getCityName(to) || to}
               </h2>
               <button 
                 onClick={() => setIsSearchModalOpen(true)} 
