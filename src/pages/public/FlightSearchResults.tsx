@@ -16,6 +16,7 @@ import AgentFlightSearchResults from './AgentFlightSearchResults';
 import InteractiveGridBackground from '../../components/ui/InteractiveGridBackground';
 import { format } from 'date-fns';
 import { formatAirlineName, resolveCrispAirlineLogo } from '../../utils/airlineFormatter';
+import { getCityName } from '../../utils/airportCities';
 
 interface Flight {
   _id: string;
@@ -1751,6 +1752,9 @@ function FlightCard({ flight, isSelected, onSelect, isRoundTrip, displayPrice, s
                         </span>
                       ) : null}
                     </div>
+                    {getCityName(segment.origin) && (
+                      <p className="text-[10px] text-slate-500 font-medium leading-tight">{getCityName(segment.origin)}</p>
+                    )}
                     <p className="text-[10px] text-slate-400 font-medium">{formatDate(segDep)}</p>
                   </div>
                   
@@ -1783,6 +1787,9 @@ function FlightCard({ flight, isSelected, onSelect, isRoundTrip, displayPrice, s
                         </span>
                       ) : null}
                     </div>
+                    {getCityName(segment.destination) && (
+                      <p className="text-[10px] text-slate-500 font-medium leading-tight">{getCityName(segment.destination)}</p>
+                    )}
                     <p className="text-[10px] text-slate-400 font-medium">{formatDate(segArr)}</p>
                   </div>
 
@@ -1828,6 +1835,9 @@ function FlightCard({ flight, isSelected, onSelect, isRoundTrip, displayPrice, s
                 </span>
               ) : null}
             </div>
+            {getCityName(flight.departureAirportCode || flight.departureCity) && (
+              <p className="text-[10px] text-slate-500 font-medium leading-tight">{getCityName(flight.departureAirportCode || flight.departureCity)}</p>
+            )}
             <p className="text-[10px] text-slate-400 font-medium">{formatDate(depTime)}</p>
           </div>
           
@@ -1861,6 +1871,9 @@ function FlightCard({ flight, isSelected, onSelect, isRoundTrip, displayPrice, s
                 </span>
               ) : null}
             </div>
+            {getCityName(flight.arrivalAirportCode || flight.arrivalCity) && (
+              <p className="text-[10px] text-slate-500 font-medium leading-tight">{getCityName(flight.arrivalAirportCode || flight.arrivalCity)}</p>
+            )}
             <p className="text-[10px] text-slate-400 font-medium">{formatDate(arrTime)}</p>
           </div>
 
