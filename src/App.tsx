@@ -376,20 +376,9 @@ function App() {
           <Route path="helpdesk" element={<Helpdesk />} />
         </Route>
 
-        {/* Agent Routes */}
-        <Route path="/agent-portal" element={<ProtectedRoute allowedRoles={['B2B_AGENT']} />}>
-          <Route element={<AgentLayout />}>
-            <Route index element={<Navigate to="/agent-portal/dashboard" replace />} />
-            <Route path="dashboard" element={<AgentDashboard />} />
-            <Route path="profile" element={<ProfilePage />} />
-            <Route path="bookings" element={<BookingsPage />} />
-            <Route path="ticket/:id" element={<FlightTicket />} />
-            <Route path="invoice/:id" element={<FlightInvoice />} />
-            <Route path="helpdesk" element={<Helpdesk />} />
-            {/* Additional agent routes can be added here */}
-            <Route path="*" element={<div className="p-8">Agent Page Coming Soon</div>} />
-          </Route>
-        </Route>
+        {/* Legacy Agent Portal Routes -> Redirect to B2B Portal */}
+        <Route path="/agent-portal" element={<Navigate to="/b2b/home" replace />} />
+        <Route path="/agent-portal/*" element={<Navigate to="/b2b/home" replace />} />
         
         {/* Sub Admin Routes */}
         <Route 
