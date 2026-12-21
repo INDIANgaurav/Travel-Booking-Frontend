@@ -108,6 +108,15 @@ export const AIRPORT_CITIES: Record<string, string> = {
   AKL: 'Auckland',
 };
 
+export const INDIAN_AIRPORTS = new Set([
+  'DEL', 'BOM', 'NMI', 'BLR', 'HYD', 'MAA', 'CCU', 'AMD', 'PNQ', 'GOI', 'GOX',
+  'JAI', 'LKO', 'COK', 'TRV', 'CCJ', 'CNN', 'IXB', 'GAU', 'SXR', 'IXC', 'PAT',
+  'VNS', 'GOP', 'AYJ', 'NAG', 'BBI', 'ATQ', 'IDR', 'RPR', 'IXZ', 'BDQ', 'STV',
+  'BHO', 'IXR', 'IXJ', 'IXL', 'UDR', 'JDH', 'DED', 'VTZ', 'CJB', 'IXM', 'TRZ',
+  'IXE', 'DBR', 'GAY', 'DIB', 'IMF', 'AJL', 'IXA', 'SHL', 'RJA', 'VGA', 'TIR',
+  'IXU', 'KLH', 'SAG', 'GWL', 'JLR', 'BHU', 'RAJ', 'HSR', 'BHJ', 'JGA', 'DIU',
+]);
+
 export const getCityName = (iata?: string): string => {
   if (!iata) return '';
   return AIRPORT_CITIES[iata.trim().toUpperCase()] || '';

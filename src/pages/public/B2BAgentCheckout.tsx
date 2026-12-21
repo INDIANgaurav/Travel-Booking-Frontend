@@ -12,6 +12,7 @@ import html2canvas from 'html2canvas';
 import { jsPDF } from 'jspdf';
 import { LogOut, Users, ChevronDown, Check, Building2, ShieldCheck, MoreHorizontal, FileText, Briefcase, TrendingUp, Search } from 'lucide-react';
 import B2BMobileBottomNav from '../../components/layout/B2BMobileBottomNav';
+import { INDIAN_AIRPORTS, getCityName } from '../../utils/airportCities';
 export interface Passenger {
   type: 'ADULT' | 'CHILD' | 'INFANT';
   title: string;
@@ -165,8 +166,7 @@ const B2BAgentCheckout: React.FC = () => {
   const [showFareRulesModal, setShowFareRulesModal] = useState(false);
   const [showSessionExpiredModal, setShowSessionExpiredModal] = useState(false);
 
-  const indianAirports = new Set(['DEL','BOM','NMI','BLR','MAA','CCU','HYD','AMD','PNQ','GOI','GOX','COK','TRV','CCJ','JAI','ATQ','LKO','BBI','PAT','GAU','IXB','IXZ','IXC','SXR','VNS','BHO','IDR','NAG','RPR','BDQ','STV']);
-  const isInternational = flight && (!indianAirports.has(flight.departureAirportCode) || !indianAirports.has(flight.arrivalAirportCode));
+  const isInternational = flight && (!INDIAN_AIRPORTS.has((flight.departureAirportCode || '').toUpperCase()) || !INDIAN_AIRPORTS.has((flight.arrivalAirportCode || '').toUpperCase()));
 
   const requireDob = true;
   // For International flights, Passport is required.
@@ -937,17 +937,41 @@ const B2BAgentCheckout: React.FC = () => {
             </div>
           ) : (
             <div 
-              className="bg-white border-b-2 border-red-600 px-6 py-4 flex justify-between items-center rounded shadow-sm cursor-pointer hover:bg-gray-50"
+              className="bg-white border-b-2 border-red-600 px-4 sm:px-6 py-3.5 flex flex-wrap justify-between items-center gap-3 rounded shadow-sm cursor-pointer hover:bg-gray-50"
               onClick={() => setCurrentStep(1)}
             >
-              <div className="flex items-center gap-2 font-black text-[#0c1a40] text-sm">
-                <div className="w-6 h-6 rounded-full bg-[#0b1031] flex items-center justify-center text-white">
+              <div className="flex items-center gap-2.5 flex-wrap">
+                <div className="w-6 h-6 rounded-full bg-[#0b1031] flex items-center justify-center text-white shrink-0">
                   <Plane size={14} />
                 </div>
-                Flight Details
+                <span className="font-black text-[#0c1a40] text-sm">Flight Details</span>
+                {flight && (
+                  <div className="flex items-center gap-1.5 flex-wrap text-xs font-bold text-slate-700 bg-blue-50/80 border border-blue-100 px-2.5 py-1 rounded-lg">
+                    <span className="text-[#0c1a40] font-black">
+                      {flight.departureAirportCode || flight.origin}
+                      {getCityName(flight.departureAirportCode || flight.origin) ? ` (${getCityName(flight.departureAirportCode || flight.origin)})` : ''}
+                      {' → '}
+                      {flight.arrivalAirportCode || flight.destination}
+                      {getCityName(flight.arrivalAirportCode || flight.destination) ? ` (${getCityName(flight.arrivalAirportCode || flight.destination)})` : ''}
+                    </span>
+                    {flight.departureTime && (
+                      <>
+                        <span className="text-slate-400">•</span>
+                        <span>{new Date(flight.departureTime).toLocaleDateString('en-GB', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' })}</span>
+                        <span className="text-slate-400">•</span>
+                        <span>
+                          {new Date(flight.departureTime).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}
+                          {flight.arrivalTime ? ` – ${new Date(flight.arrivalTime).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}` : ''}
+                        </span>
+                      </>
+                    )}
+                    <span className="text-slate-400">•</span>
+                    <span className="text-blue-700">{flight.airline} {flight.flightNumber}</span>
+                  </div>
+                )}
               </div>
-              <button className="text-[10px] font-bold flex items-center gap-1 text-[#0c1a40]">
-                Change Flight <span className="text-xs">▼</span>
+              <button type="button" className="text-[10px] font-bold flex items-center gap-1 text-[#0c1a40] shrink-0">
+                View / Change <span className="text-xs">▼</span>
               </button>
             </div>
           )}

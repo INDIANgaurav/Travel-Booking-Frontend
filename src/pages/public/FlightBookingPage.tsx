@@ -8,6 +8,7 @@ import DOBCalendar from '../../components/ui/DOBCalendar';
 import api from '../../services/api';
 import { settingsApi } from '../../api/settingsApi';
 import toast from 'react-hot-toast';
+import { INDIAN_AIRPORTS } from '../../utils/airportCities';
 
 export default function FlightBookingPage() {
   const location = useLocation();
@@ -122,8 +123,7 @@ export default function FlightBookingPage() {
   }, [b2cDraftKey, passengers, contactEmail, contactPhone, bookingStep]);
 
   // List of major Indian airport codes to determine domestic vs international
-  const indianAirports = new Set(['DEL','BOM','NMI','BLR','MAA','CCU','HYD','AMD','PNQ','GOI','GOX','COK','TRV','CCJ','JAI','ATQ','LKO','BBI','PAT','GAU','IXB','IXZ','IXC','SXR','VNS','BHO','IDR','NAG','RPR','BDQ','STV']);
-  const isInternational = selectedOutbound && (!indianAirports.has(selectedOutbound.departureAirportCode) || !indianAirports.has(selectedOutbound.arrivalAirportCode));
+  const isInternational = selectedOutbound && (!INDIAN_AIRPORTS.has((selectedOutbound.departureAirportCode || '').toUpperCase()) || !INDIAN_AIRPORTS.has((selectedOutbound.arrivalAirportCode || '').toUpperCase()));
 
   const requireDob = true; // Required for all domestic & international passengers
   const requirePassport = selectedOutbound?.inputRequirements?.passport?.required || isInternational;

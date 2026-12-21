@@ -15,9 +15,13 @@
     overflow-x: hidden;
   }
 
-  /* Prevent blinking text caret on non-editable elements when Caret Browsing (F7) or text-click is active */
+  /* Prevent blinking text caret on non-editable elements while keeping it visible in inputs */
   *:not(input):not(textarea):not(select):not([contenteditable="true"]):not([contenteditable="true"] *) {
     caret-color: transparent;
+  }
+
+  input, textarea, select, [contenteditable="true"], [contenteditable="true"] * {
+    caret-color: auto !important;
   }
   
   /* Global button and clickable element interactions */
