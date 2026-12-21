@@ -39,14 +39,13 @@ export default function LoginForm({ onSuccess, onToggleMode }: LoginFormProps) {
       
       if (user.roles?.includes('SUPER_ADMIN')) navigate('/admin');
       else if (user.roles?.includes('SUB_ADMIN')) navigate('/sub-admin');
-      else if (user.roles?.includes('B2B_AGENT')) navigate('/agent-portal/dashboard');
-      else if (user.roles?.includes('SUPPLIER_AGENT') || user.roles?.includes('SUPPLIER_STAFF')) navigate('/supplier/dashboard');
+      else if (user.roles?.includes('B2B_AGENT') || user.roles?.includes('SELLER')) navigate('/b2b/home');
+      else if (user.roles?.includes('SUPPLIER_AGENT') || user.roles?.includes('SUPPLIER_STAFF')) navigate('/supplier-portal/dashboard');
       else navigate('/dashboard');
       
       if (onSuccess) {
         onSuccess();
-      } 
-      else navigate('/admin');
+      }
       
     } catch (err: any) {
       if (err.response?.data?.status === 'INACTIVE') {
@@ -76,8 +75,8 @@ export default function LoginForm({ onSuccess, onToggleMode }: LoginFormProps) {
       
       if (user.roles?.includes('SUPER_ADMIN')) navigate('/admin');
       else if (user.roles?.includes('SUB_ADMIN')) navigate('/sub-admin');
-      else if (user.roles?.includes('B2B_AGENT')) navigate('/agent-portal/dashboard');
-      else if (user.roles?.includes('SUPPLIER_AGENT') || user.roles?.includes('SUPPLIER_STAFF')) navigate('/supplier/dashboard');
+      else if (user.roles?.includes('B2B_AGENT') || user.roles?.includes('SELLER')) navigate('/b2b/home');
+      else if (user.roles?.includes('SUPPLIER_AGENT') || user.roles?.includes('SUPPLIER_STAFF')) navigate('/supplier-portal/dashboard');
       else navigate('/dashboard');
       
       if (onSuccess) {
