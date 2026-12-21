@@ -4,6 +4,7 @@ import Barcode from 'react-barcode';
 import * as htmlToImage from 'html-to-image';
 import { jsPDF } from 'jspdf';
 import toast from 'react-hot-toast';
+import { getCityName } from '../../utils/airportCities';
 
 interface ETicketModalProps {
   booking: any;
@@ -473,13 +474,13 @@ export default function ETicketModal({ booking, onClose, autoDownload, onAutoDow
                           </div>
                         </td>
                         <td className="p-1 md:p-3 align-top">
-                          <p className="font-bold uppercase text-[9px] md:text-[12px] whitespace-nowrap">{booking.details?.from || originCode} <span className="font-normal text-gray-500 hidden md:inline">({originCode})</span></p>
+                          <p className="font-bold uppercase text-[9px] md:text-[12px] whitespace-nowrap">{getCityName(originCode) || booking.details?.from || originCode} <span className="font-normal text-gray-500 hidden md:inline">({originCode})</span></p>
                           <p className="font-bold whitespace-nowrap">{depTime}</p>
                           <p className="font-normal text-gray-600 whitespace-nowrap text-[8px] md:text-[11px]">{dateStr}</p>
                           <p className="text-gray-600 text-[8px] md:text-[11px] whitespace-nowrap">{leg?.origin_terminal ? `Terminal ${leg.origin_terminal}` : ''}</p>
                         </td>
                         <td className="p-1 md:p-3 align-top">
-                          <p className="font-bold uppercase text-[9px] md:text-[12px] whitespace-nowrap">{booking.details?.to || destCode} <span className="font-normal text-gray-500 hidden md:inline">({destCode})</span></p>
+                          <p className="font-bold uppercase text-[9px] md:text-[12px] whitespace-nowrap">{getCityName(destCode) || booking.details?.to || destCode} <span className="font-normal text-gray-500 hidden md:inline">({destCode})</span></p>
                           <p className="font-bold whitespace-nowrap">{arrTime}</p>
                           <p className="font-normal text-gray-600 whitespace-nowrap text-[8px] md:text-[11px]">{arrDateStr}</p>
                         </td>
