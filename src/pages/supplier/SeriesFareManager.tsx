@@ -10,6 +10,7 @@ import { useFormDraft } from '../../hooks/useFormDraft';
 import DateRangePicker from '../../components/ui/DateRangePicker';
 import CityPicker from '../../components/common/CityPicker';
 import ConfirmModal from '../../components/ui/ConfirmModal';
+import { getCityName } from '../../utils/airportCities';
 import toast from 'react-hot-toast';
 
 interface ISeriesFare {
@@ -694,8 +695,16 @@ const SeriesFareManager: React.FC = () => {
                               <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3 lg:gap-4 text-xs font-bold w-full items-center">
                                 <div><span className="block text-[9px] opacity-75">FARE ID</span>{fare.sfId}</div>
                                 <div><span className="block text-[9px] opacity-75">Airline</span>{fare.airline}</div>
-                                <div><span className="block text-[9px] opacity-75">Origin</span>{fare.origin}</div>
-                                <div><span className="block text-[9px] opacity-75">Destination</span>{fare.destination}</div>
+                                <div>
+                                  <span className="block text-[9px] opacity-75">Origin</span>
+                                  {fare.origin}
+                                  {getCityName(fare.origin) && <span className="block text-[10px] text-gray-500 font-medium">{getCityName(fare.origin)}</span>}
+                                </div>
+                                <div>
+                                  <span className="block text-[9px] opacity-75">Destination</span>
+                                  {fare.destination}
+                                  {getCityName(fare.destination) && <span className="block text-[10px] text-gray-500 font-medium">{getCityName(fare.destination)}</span>}
+                                </div>
                                 <div><span className="block text-[9px] opacity-75">Flight Details</span>{fare.flightNo}</div>
                                 <div><span className="block text-[9px] opacity-75">Journey Details</span>{formattedDate} {fare.departureTime}-{fare.arrivalTime}</div>
                                 <div><span className="block text-[9px] opacity-75">Total Seats</span>{fare.totalSeats}</div>

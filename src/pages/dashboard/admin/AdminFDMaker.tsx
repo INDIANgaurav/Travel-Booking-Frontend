@@ -11,6 +11,7 @@ import CityPicker from '../../../components/common/CityPicker';
 import toast from 'react-hot-toast';
 import RefreshButton from '../../../components/ui/RefreshButton';
 import ConfirmModal from '../../../components/ui/ConfirmModal';
+import { getCityName } from '../../../utils/airportCities';
 
 interface ISeriesFareSegment {
   origin: string;
@@ -1249,8 +1250,13 @@ const AdminSeriesFareMaker: React.FC = () => {
                       </td>
                       <td className="p-3 font-mono text-blue-600 font-bold">{fare.airlinePnr || 'PENDING'}</td>
                       <td className="p-3 font-bold text-gray-800">
-                        <div className="flex flex-col items-start gap-1">
+                        <div className="flex flex-col items-start gap-0.5">
                           <span className="text-gray-900">{fare.origin} - {fare.destination}</span>
+                          {(getCityName(fare.origin) || getCityName(fare.destination)) && (
+                            <span className="text-[10px] text-gray-500 font-medium">
+                              {getCityName(fare.origin) || fare.origin} - {getCityName(fare.destination) || fare.destination}
+                            </span>
+                          )}
                           {fare.segments && fare.segments.length > 1 ? (
                             <span className="inline-flex items-center px-2 py-0.5 text-[9px] font-extrabold rounded bg-purple-50 text-purple-700 border border-purple-200 shadow-2xs" title={`Connecting flight via ${fare.segments[0].destination}`}>
                               {fare.segments.length - 1}-Stop via {fare.segments[0].destination}
@@ -1301,8 +1307,16 @@ const AdminSeriesFareMaker: React.FC = () => {
                               <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-4 text-xs font-bold flex-1 min-w-0">
                                 <div className="min-w-0"><span className="block text-[9px] uppercase tracking-wider text-blue-800 font-extrabold opacity-75">FARE ID</span><span className="truncate block font-mono text-gray-900">{fare.sfId}</span></div>
                                 <div className="min-w-0"><span className="block text-[9px] uppercase tracking-wider text-blue-800 font-extrabold opacity-75">Airline</span><span className="truncate block text-gray-900">{fare.airline}</span></div>
-                                <div className="min-w-0"><span className="block text-[9px] uppercase tracking-wider text-blue-800 font-extrabold opacity-75">Origin</span><span className="truncate block font-mono font-bold text-blue-700">{fare.origin}</span></div>
-                                <div className="min-w-0"><span className="block text-[9px] uppercase tracking-wider text-blue-800 font-extrabold opacity-75">Destination</span><span className="truncate block font-mono font-bold text-blue-700">{fare.destination}</span></div>
+                                <div className="min-w-0">
+                                  <span className="block text-[9px] uppercase tracking-wider text-blue-800 font-extrabold opacity-75">Origin</span>
+                                  <span className="truncate block font-mono font-bold text-blue-700">{fare.origin}</span>
+                                  {getCityName(fare.origin) && <span className="block text-[10px] text-gray-500 font-medium truncate">{getCityName(fare.origin)}</span>}
+                                </div>
+                                <div className="min-w-0">
+                                  <span className="block text-[9px] uppercase tracking-wider text-blue-800 font-extrabold opacity-75">Destination</span>
+                                  <span className="truncate block font-mono font-bold text-blue-700">{fare.destination}</span>
+                                  {getCityName(fare.destination) && <span className="block text-[10px] text-gray-500 font-medium truncate">{getCityName(fare.destination)}</span>}
+                                </div>
                                 <div className="min-w-0"><span className="block text-[9px] uppercase tracking-wider text-blue-800 font-extrabold opacity-75">Flight Details</span><span className="truncate block text-gray-900">{fare.flightNo}</span></div>
                                 <div className="min-w-0"><span className="block text-[9px] uppercase tracking-wider text-blue-800 font-extrabold opacity-75">Journey Details</span><span className="truncate block text-gray-900">{formattedDate} {fare.departureTime}-{fare.arrivalTime}</span></div>
                                 <div className="min-w-0"><span className="block text-[9px] uppercase tracking-wider text-blue-800 font-extrabold opacity-75">Total Seats</span><span className="truncate block text-gray-900">{fare.totalSeats}</span></div>
