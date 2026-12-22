@@ -8,7 +8,7 @@ import DOBCalendar from '../../components/ui/DOBCalendar';
 import api from '../../services/api';
 import { settingsApi } from '../../api/settingsApi';
 import toast from 'react-hot-toast';
-import { INDIAN_AIRPORTS } from '../../utils/airportCities';
+import { INDIAN_AIRPORTS, getCityName } from '../../utils/airportCities';
 
 export default function FlightBookingPage() {
   const location = useLocation();
@@ -888,8 +888,8 @@ export default function FlightBookingPage() {
                        <div className="w-2.5 h-2.5 rounded-full border-2 border-gray-400 bg-[#f4f4f4]"></div>
                      </div>
                      <div className="flex-1">
-                       <div className="font-bold text-[14px] mb-6 uppercase">{selectedOutbound.departureCity} <span className="text-[11px] font-normal text-gray-500 block mt-0.5">{selectedOutbound.departureAirportCode} Airport, Terminal {selectedOutbound.departureTerminal || (selectedOutbound.departureAirportCode === 'DEL' ? 'T1D' : selectedOutbound.departureAirportCode === 'BOM' ? 'T2' : 'T1')}</span></div>
-                       <div className="font-bold text-[14px] uppercase">{selectedOutbound.arrivalCity} <span className="text-[11px] font-normal text-gray-500 block mt-0.5">{selectedOutbound.arrivalAirportCode} Airport, Terminal {selectedOutbound.arrivalTerminal || (selectedOutbound.arrivalAirportCode === 'DEL' ? 'T1D' : selectedOutbound.arrivalAirportCode === 'BOM' ? 'T2' : 'T1')}</span></div>
+                       <div className="font-bold text-[14px] mb-6 uppercase">{getCityName(selectedOutbound.departureAirportCode) || selectedOutbound.departureCity} <span className="text-[11px] font-normal text-gray-500 block mt-0.5">{selectedOutbound.departureAirportCode} Airport, Terminal {selectedOutbound.departureTerminal || (selectedOutbound.departureAirportCode === 'DEL' ? 'T1D' : selectedOutbound.departureAirportCode === 'BOM' ? 'T2' : 'T1')}</span></div>
+                       <div className="font-bold text-[14px] uppercase">{getCityName(selectedOutbound.arrivalAirportCode) || selectedOutbound.arrivalCity} <span className="text-[11px] font-normal text-gray-500 block mt-0.5">{selectedOutbound.arrivalAirportCode} Airport, Terminal {selectedOutbound.arrivalTerminal || (selectedOutbound.arrivalAirportCode === 'DEL' ? 'T1D' : selectedOutbound.arrivalAirportCode === 'BOM' ? 'T2' : 'T1')}</span></div>
                      </div>
                      
                      <div className="absolute top-4 right-4 flex items-center gap-1 opacity-50">
@@ -1511,9 +1511,9 @@ export default function FlightBookingPage() {
             {/* Flight Sector Sub-header */}
             <div className="bg-blue-50/70 px-6 py-3 border-b border-blue-100 flex flex-wrap items-center justify-between gap-2 text-xs">
               <div className="flex items-center gap-2 text-[#0c1a40] font-bold">
-                <span>{selectedOutbound.departureCity} ({selectedOutbound.departureAirportCode})</span>
+                <span>{getCityName(selectedOutbound.departureAirportCode) || selectedOutbound.departureCity} ({selectedOutbound.departureAirportCode})</span>
                 <span>→</span>
-                <span>{selectedOutbound.arrivalCity} ({selectedOutbound.arrivalAirportCode})</span>
+                <span>{getCityName(selectedOutbound.arrivalAirportCode) || selectedOutbound.arrivalCity} ({selectedOutbound.arrivalAirportCode})</span>
                 <span className="text-gray-500 font-normal">| {new Date(selectedOutbound.departureTime).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}</span>
               </div>
               <div className="text-gray-700 font-semibold flex items-center gap-2">

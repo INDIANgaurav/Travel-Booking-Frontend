@@ -5,13 +5,14 @@ import {
   Clock, ExternalLink, ArrowRight, ShieldCheck, Copy, Check, Sparkles, Navigation
 } from 'lucide-react';
 import api from '../../../services/api';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import { selectCurrentUser } from '../../../store/authSlice';
 import toast from 'react-hot-toast';
 import CancellationModal from '../../../components/bookings/CancellationModal';
 import Loader from '../../../components/common/Loader';
 import ETicketModal from '../../../components/bookings/ETicketModal';
+import { getCityName } from '../../../utils/airportCities';
 
 const CITY_NAMES: Record<string, string> = {
   DEL: 'New Delhi',
@@ -65,6 +66,7 @@ export default function BookingsPage() {
   const [ticketModalBooking, setTicketModalBooking] = useState<any | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
 
   const fetchBookings = async () => {
     try {
@@ -80,6 +82,31 @@ export default function BookingsPage() {
   useEffect(() => {
     fetchBookings();
   }, []);
+
+  // Auto-open matching booking when navigated with ?ref= (e.g. from Wallet Transaction Details)
+  useEffect(() => {
+    const refParam = searchParams.get('ref');
+    if (!refParam || bookings.length === 0) return;
+    const match = bookings.find(
+      (b: any) =>
+        b.bookingId === refParam ||
+        b._id === refParam ||
+        b.details?.pnr === refParam
+    );
+    if (!match) return;
+
+    const status = match.status?.toUpperCase() || 'PENDING';
+    const isHotel = match.type?.toUpperCase() === 'HOTEL';
+    const travelDate = isHotel ? new Date(match.details?.checkOut || match.createdAt) : new Date(match.date || match.createdAt);
+    const isPast = travelDate.getTime() < Date.now();
+    if (status === 'CANCELLED') setActiveTab('CANCELLED');
+    else if (status === 'COMPLETED' || (status === 'CONFIRMED' && isPast)) setActiveTab('COMPLETED');
+    else if (status === 'FAILED' || (status === 'PENDING' && isPast)) setActiveTab('UNSUCCESSFUL');
+    else setActiveTab('UPCOMING');
+
+    setExpandedBookingId(match._id);
+    setTicketModalBooking(match);
+  }, [bookings, searchParams]);
 
   const toggleExpand = (id: string) => {
     setExpandedBookingId(prev => prev === id ? null : id);
@@ -248,8 +275,8 @@ export default function BookingsPage() {
               const pnr = booking.details?.pnr || booking.pnr || booking.airlinePnr;
               const fromCode = (booking.details?.from || 'DEL').toUpperCase();
               const toCode = (booking.details?.to || 'BOM').toUpperCase();
-              const fromCity = CITY_NAMES[fromCode] || booking.details?.fromCity || fromCode;
-              const toCity = CITY_NAMES[toCode] || booking.details?.toCity || toCode;
+              const fromCity = getCityName(fromCode) || booking.details?.fromCity || fromCode;
+              const toCity = getCityName(toCode) || booking.details?.toCity || toCode;
               const travelDate = new Date(booking.date || booking.createdAt);
               const formattedDate = travelDate.toLocaleDateString('en-GB', { 
                 weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' 
