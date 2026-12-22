@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { format, addMonths, subMonths, startOfMonth, endOfMonth, eachDayOfInterval, isSameMonth, isSameDay, isWithinInterval, isBefore, startOfDay, getDay } from 'date-fns';
 import api from '../../services/api';
 
@@ -252,9 +252,19 @@ export default function CustomCalendar({ startDate, endDate, minDate, isOneWay, 
             )}
           </div>
         </div>
-        <button onClick={onClose} className="text-blue-600 font-bold hover:bg-blue-50 px-2 py-0.5 rounded transition text-xs">
-          DONE
-        </button>
+        <div className="flex items-center gap-1.5">
+          <button type="button" onClick={onClose} className="text-blue-600 font-bold hover:bg-blue-50 px-2 py-0.5 rounded transition text-xs cursor-pointer">
+            DONE
+          </button>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close calendar"
+            className="w-7 h-7 flex items-center justify-center rounded-full bg-gray-200/80 hover:bg-gray-300 text-gray-700 transition cursor-pointer"
+          >
+            <X size={15} />
+          </button>
+        </div>
       </div>
       
       <div className="relative flex flex-col sm:flex-row p-1 sm:p-2 pt-0 gap-1 sm:gap-2">
