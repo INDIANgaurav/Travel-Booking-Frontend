@@ -215,13 +215,19 @@ export default function DualMonthCalendar({ checkIn, checkOut, onDateChange, onC
   };
 
   return (
-    <div className="relative bg-white rounded-2xl lg:rounded-lg shadow-[0_8px_30px_rgb(0,0,0,0.18)] border border-gray-100 p-4 md:p-6 lg:absolute lg:top-full lg:mt-2 lg:left-0 lg:z-50 w-[calc(100vw-2rem)] max-w-[350px] md:max-w-none md:w-[700px] flex flex-col gap-3 max-h-[82vh] overflow-y-auto overflow-x-hidden scrollbar-hide">
+    <div
+      onClick={(e) => e.stopPropagation()}
+      className="relative bg-white rounded-2xl lg:rounded-lg shadow-[0_8px_30px_rgb(0,0,0,0.18)] border border-gray-100 p-4 md:p-6 lg:absolute lg:top-full lg:mt-2 lg:left-0 lg:z-50 w-[calc(100vw-2rem)] max-w-[350px] md:max-w-none md:w-[700px] flex flex-col gap-3 max-h-[82vh] overflow-y-auto overflow-x-hidden scrollbar-hide"
+    >
       {onClose && (
         <div className="flex items-center justify-between border-b border-gray-100 pb-2 md:hidden">
           <span className="text-xs font-bold text-gray-700 uppercase tracking-wider">Select Date</span>
           <button
             type="button"
-            onClick={onClose}
+            onClick={(e) => {
+              e.stopPropagation();
+              onClose();
+            }}
             aria-label="Close calendar"
             className="w-7 h-7 flex items-center justify-center rounded-full bg-gray-100 hover:bg-gray-200 text-gray-700 transition cursor-pointer"
           >

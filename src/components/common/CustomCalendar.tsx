@@ -253,12 +253,12 @@ export default function CustomCalendar({ startDate, endDate, minDate, isOneWay, 
           </div>
         </div>
         <div className="flex items-center gap-1.5">
-          <button type="button" onClick={onClose} className="text-blue-600 font-bold hover:bg-blue-50 px-2 py-0.5 rounded transition text-xs cursor-pointer">
+          <button type="button" onClick={(e) => { e.stopPropagation(); onClose?.(); }} className="text-blue-600 font-bold hover:bg-blue-50 px-2 py-0.5 rounded transition text-xs cursor-pointer">
             DONE
           </button>
           <button
             type="button"
-            onClick={onClose}
+            onClick={(e) => { e.stopPropagation(); onClose?.(); }}
             aria-label="Close calendar"
             className="w-7 h-7 flex items-center justify-center rounded-full bg-gray-200/80 hover:bg-gray-300 text-gray-700 transition cursor-pointer"
           >
