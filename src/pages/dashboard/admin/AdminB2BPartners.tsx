@@ -1874,6 +1874,17 @@ Note: Keep these credentials safe. Do not share publicly.
             ],
             url: { raw: "{{baseUrl}}/flights/cancellation-policy", host: ["{{baseUrl}}"], path: ["flights", "cancellation-policy"] }
           }
+        },
+        {
+          name: "8. List All Bookings (GET /flights/bookings)",
+          request: {
+            method: "GET",
+            header: [
+              { key: "Authorization", value: "Bearer {{tokenId}}", type: "text" },
+              { key: "x-api-key", value: "{{apiKey}}", type: "text", disabled: true }
+            ],
+            url: { raw: "{{baseUrl}}/flights/bookings", host: ["{{baseUrl}}"], path: ["flights", "bookings"] }
+          }
         }
       ]
     };
