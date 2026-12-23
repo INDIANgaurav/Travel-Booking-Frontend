@@ -775,13 +775,17 @@ Note: Keep these credentials safe. Do not share publicly.
   </div>
 
   ${!isLive ? `
-  <div class="callout">
-    <div class="callout-title">UAT CERTIFICATION CHECKLIST (MANDATORY BEFORE LIVE ACCESS)</div>
-    <p style="margin:0 0 8px 0;">Before requesting <strong>Live Production API Keys</strong>, your engineering team must complete and share Booking IDs / PNRs for the following Sandbox test cases:</p>
-    <ul style="margin:0; padding-left:18px; line-height:1.7;">
-      <li><strong>Test Case 1 — Domestic Multi-Pax Booking:</strong> Book at least 1 Domestic flight with multiple passengers (e.g. Adults + Child/Infant) without passport fields.</li>
-      <li><strong>Test Case 2 — International Booking:</strong> Book at least 1 International flight with valid <code>dob</code>, <code>passportNo</code>, and <code>passportExpiry</code> for every passenger.</li>
+  <div style="background:#fffbeb; border:1.5px solid #f59e0b; border-left:5px solid #d97706; border-radius:8px; padding:14px 18px; margin:16px 0;">
+    <div style="font-size:13px; font-weight:800; color:#92400e; letter-spacing:0.4px; text-transform:uppercase; margin-bottom:6px;">
+      ★ UAT CERTIFICATION CHECKLIST (MANDATORY BEFORE LIVE ACCESS)
+    </div>
+    <p style="margin:0 0 8px 0; color:#451a03; font-size:12.5px;">Before requesting <strong>Live Production API Keys</strong>, your engineering team must complete and share Booking IDs / PNRs for all <strong>5 Sandbox test cases</strong>:</p>
+    <ul style="margin:0; padding-left:18px; line-height:1.75; color:#1e293b; font-size:12.5px;">
+      <li><strong>Test Case 1 — Domestic Multi-Pax Booking:</strong> Book at least 1 Domestic flight with multiple passengers (e.g. 2 Adults + 1 Child + 1 Infant) without passport fields.</li>
+      <li><strong>Test Case 2 — International Direct Booking:</strong> Book at least 1 International flight with valid <code>dob</code>, <code>passportNo</code>, and <code>passportExpiry</code> for every passenger.</li>
       <li><strong>Test Case 3 — Connecting / Multi-Segment Flight:</strong> Search and book at least 1 connecting flight and verify all leg details in the booking response.</li>
+      <li><strong>Test Case 4 — Multi-Sector &amp; Multi-Date Search:</strong> Fetch active sectors via <code>GET /flights/sectors</code> and verify live availability &amp; pricing across at least 2 different sectors and dates.</li>
+      <li><strong>Test Case 5 — Error &amp; Duplicate Guard Handling:</strong> Verify your integration gracefully handles <code>409</code> (duplicate booking / seats unavailable) and <code>402</code> (insufficient wallet) JSON errors.</li>
     </ul>
   </div>
   ` : ''}
