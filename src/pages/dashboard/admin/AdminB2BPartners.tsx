@@ -110,7 +110,11 @@ export default function AdminB2BPartners() {
   const [bookingsLoading, setBookingsLoading] = useState(false);
   const [bookingSearchQuery, setBookingSearchQuery] = useState('');
   const [bookingFilterTab, setBookingFilterTab] = useState<'ALL' | 'TEST' | 'LIVE'>('ALL');
+  const [bookingDateFilter, setBookingDateFilter] = useState('');
+  const [bookingMonthFilter, setBookingMonthFilter] = useState('');
+  const [bookingYearFilter, setBookingYearFilter] = useState('');
   const [isPromotingPartner, setIsPromotingPartner] = useState(false);
+  const [envSwitchConfirm, setEnvSwitchConfirm] = useState<{ partner: B2BClient; targetEnv: 'Live' | 'Testing' } | null>(null);
   
   // Form state
   const [formData, setFormData] = useState({
@@ -1995,6 +1999,17 @@ Note: Keep these credentials safe. Do not share publicly.
     if (bookingFilterTab === 'TEST' && !isTest) return false;
     if (bookingFilterTab === 'LIVE' && isTest) return false;
 
+    if (bookingDateFilter || bookingMonthFilter || bookingYearFilter) {
+      const dt = b.createdAt ? new Date(b.createdAt) : null;
+      if (!dt || isNaN(dt.getTime())) return false;
+      const y = String(dt.getFullYear());
+      const m = String(dt.getMonth() + 1).padStart(2, '0');
+      const dStr = `${y}-${m}-${String(dt.getDate()).padStart(2, '0')}`;
+      if (bookingDateFilter && dStr !== bookingDateFilter) return false;
+      if (bookingMonthFilter && m !== bookingMonthFilter) return false;
+      if (bookingYearFilter && y !== bookingYearFilter) return false;
+    }
+
     if (!bookingSearchQuery.trim()) return true;
     const query = bookingSearchQuery.toLowerCase().trim();
     const pnr = (b.details?.pnr || '').toLowerCase();
@@ -2973,7 +2988,7 @@ Note: Keep these credentials safe. Do not share publicly.
                   </div>
                 </div>
                 <button
-                  onClick={() => handlePromoteToLive(partnerForBookings)}
+                  onClick={() => setEnvSwitchConfirm({ partner: partnerForBookings, targetEnv: 'Live' })}
                   disabled={isPromotingPartner}
                   className="shrink-0 bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 shadow-xs disabled:opacity-50 cursor-pointer"
                 >
@@ -3001,6 +3016,55 @@ Note: Keep these credentials safe. Do not share publicly.
                     className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 text-xs"
                   >
                     ×
+                  </button>
+                )}
+              </div>
+
+              {/* Date / Month / Year Filter (for Live & All) */}
+              <div className="flex flex-wrap items-center gap-1.5 w-full sm:w-auto">
+                <input
+                  type="date"
+                  value={bookingDateFilter}
+                  onChange={(e) => setBookingDateFilter(e.target.value)}
+                  className="px-2 py-1 text-xs bg-white border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-700"
+                  title="Filter by exact date"
+                />
+                <select
+                  value={bookingMonthFilter}
+                  onChange={(e) => setBookingMonthFilter(e.target.value)}
+                  className="px-2 py-1 text-xs bg-white border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-700"
+                >
+                  <option value="">Month</option>
+                  <option value="01">Jan</option>
+                  <option value="02">Feb</option>
+                  <option value="03">Mar</option>
+                  <option value="04">Apr</option>
+                  <option value="05">May</option>
+                  <option value="06">Jun</option>
+                  <option value="07">Jul</option>
+                  <option value="08">Aug</option>
+                  <option value="09">Sep</option>
+                  <option value="10">Oct</option>
+                  <option value="11">Nov</option>
+                  <option value="12">Dec</option>
+                </select>
+                <select
+                  value={bookingYearFilter}
+                  onChange={(e) => setBookingYearFilter(e.target.value)}
+                  className="px-2 py-1 text-xs bg-white border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-700"
+                >
+                  <option value="">Year</option>
+                  <option value="2025">2025</option>
+                  <option value="2026">2026</option>
+                  <option value="2027">2027</option>
+                </select>
+                {(bookingDateFilter || bookingMonthFilter || bookingYearFilter) && (
+                  <button
+                    type="button"
+                    onClick={() => { setBookingDateFilter(''); setBookingMonthFilter(''); setBookingYearFilter(''); }}
+                    className="px-2 py-1 text-[11px] font-semibold text-red-600 hover:bg-red-50 rounded-lg transition cursor-pointer"
+                  >
+                    Clear
                   </button>
                 )}
               </div>
@@ -3229,7 +3293,7 @@ Note: Keep these credentials safe. Do not share publicly.
                   <button
                     type="button"
                     disabled={isPromotingPartner}
-                    onClick={() => handleUpdatePartnerEnv(partnerForBookings, 'Testing')}
+                    onClick={() => setEnvSwitchConfirm({ partner: partnerForBookings, targetEnv: 'Testing' })}
                     className="px-4 py-2 bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 font-bold rounded-lg text-xs transition cursor-pointer disabled:opacity-60"
                   >
                     {isPromotingPartner ? 'Switching...' : 'Switch Back to Testing'}
@@ -3239,7 +3303,7 @@ Note: Keep these credentials safe. Do not share publicly.
                     <button
                       type="button"
                       disabled={isPromotingPartner}
-                      onClick={() => handleUpdatePartnerEnv(partnerForBookings, 'Live')}
+                      onClick={() => setEnvSwitchConfirm({ partner: partnerForBookings, targetEnv: 'Live' })}
                       className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-lg text-xs transition cursor-pointer disabled:opacity-60"
                     >
                       {isPromotingPartner ? 'Upgrading...' : 'Promote to Live'}
@@ -3257,6 +3321,24 @@ Note: Keep these credentials safe. Do not share publicly.
           </div>
         </div>
       )}
+
+      <ConfirmModal
+        isOpen={Boolean(envSwitchConfirm)}
+        title={envSwitchConfirm?.targetEnv === 'Live' ? 'Promote Partner to Live?' : 'Switch Partner Back to Testing?'}
+        message={
+          envSwitchConfirm?.targetEnv === 'Live'
+            ? `Are you sure you want to promote "${envSwitchConfirm?.partner.companyName}" to Live Production? They will be able to issue real airline tickets.`
+            : `Are you sure you want to switch "${envSwitchConfirm?.partner.companyName}" back to Sandbox Testing mode?`
+        }
+        confirmText={envSwitchConfirm?.targetEnv === 'Live' ? 'Yes, Promote to Live' : 'Yes, Switch to Testing'}
+        onConfirm={async () => {
+          if (!envSwitchConfirm) return;
+          const { partner, targetEnv } = envSwitchConfirm;
+          setEnvSwitchConfirm(null);
+          await handleUpdatePartnerEnv(partner, targetEnv);
+        }}
+        onCancel={() => setEnvSwitchConfirm(null)}
+      />
 
       {/* Full Interactive Document Viewer Modal */}
       {isDocViewerOpen && docViewerPartner && (
