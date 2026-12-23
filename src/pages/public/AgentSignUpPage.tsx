@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate, Link, useLocation } from 'react-router-dom';
-import { Phone, ArrowRight, Upload, CheckCircle2, ShieldAlert } from 'lucide-react';
+import { Phone, ArrowRight, Upload, CheckCircle2, ShieldAlert, Plane } from 'lucide-react';
 import api from '../../services/api';
 import Dropdown from '../../components/ui/Dropdown';
 import { useFormDraft } from '../../hooks/useFormDraft';
@@ -111,21 +111,14 @@ const AgentSignUpPage: React.FC = () => {
     <div className="min-h-screen w-full overflow-x-hidden bg-[#081433] font-sans text-slate-900 flex flex-col">
       {/* Dark Midnight Header Bar matching Login Portals */}
       <header className="bg-[#0b1031]/95 backdrop-blur-md border-b border-white/10 px-3 sm:px-8 lg:px-14 py-3 sm:py-3.5 flex justify-between items-center gap-2 sticky top-0 z-50">
-        <Link to="/" className="flex items-center gap-2 sm:gap-2.5 min-w-0 group">
-          <div className="bg-white p-1 sm:p-1.5 rounded-xl shadow-sm group-hover:scale-105 transition-transform shrink-0">
-            <img
-              src="/tg-favicon.svg"
-              alt="TrippeChalo India"
-              className="w-6 h-6 sm:w-8 sm:h-8 block"
-              crossOrigin="anonymous"
-            />
-          </div>
+        <Link to="/" className="flex items-center gap-1.5 sm:gap-2 min-w-0 group">
+          <Plane className="w-5 h-5 sm:w-[26px] sm:h-[26px] shrink-0 text-blue-400 group-hover:scale-105 transition-transform" />
           <div className="min-w-0">
-            <span className="text-sm sm:text-xl font-black text-white tracking-tight uppercase flex items-center gap-1 sm:gap-1.5 whitespace-nowrap">
-              TRIPPE<span className="text-blue-400">CHALO</span>
-              <span className="text-[9px] sm:text-[10px] bg-orange-500 text-white font-black px-1 sm:px-1.5 py-0.5 rounded tracking-wide">INDIA</span>
+            <span className="text-base sm:text-xl md:text-2xl font-black tracking-tight whitespace-nowrap text-white block leading-none">
+              Trippe<span className="text-blue-400">Chalo</span>{' '}
+              <span className="text-orange-400 font-extrabold">India</span>
             </span>
-            <span className="block text-[7.5px] sm:text-[9px] text-blue-200/80 font-bold tracking-[0.14em] sm:tracking-[0.18em] uppercase -mt-0.5 truncate">
+            <span className="block text-[7.5px] sm:text-[9px] text-blue-200/80 font-bold tracking-[0.14em] sm:tracking-[0.18em] uppercase mt-0.5 truncate">
               {isSupplierSignup ? 'SUPPLIER INVENTORY HUB' : 'B2B AGENT ENGINE'}
             </span>
           </div>
