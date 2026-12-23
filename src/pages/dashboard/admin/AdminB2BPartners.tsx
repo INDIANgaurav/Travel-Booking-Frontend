@@ -536,6 +536,62 @@ Note: Keep these credentials safe. Do not share publicly.
     const oneTimePassword = ephemeralCredentials[partner._id]?.password;
     const docPasswordText = oneTimePassword || '&lt;HASHED_SECRET_USE_ISSUED_OR_RESET&gt;';
     const envBadge = isLive ? 'PRODUCTION (LIVE)' : 'SANDBOX (TESTING & UAT)';
+
+    if (isLive) {
+      return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>TrippeChalo India - Production Go-Live Credentials (${partner.companyName})</title>
+<style>
+  body { font-family: 'Segoe UI', Arial, sans-serif; color: #0f172a; margin: 0; padding: 32px; background: #fff; line-height: 1.6; font-size: 13px; }
+  .header { background: #081433; color: #fff; padding: 24px 28px; border-radius: 10px; margin-bottom: 22px; }
+  .brand { font-size: 11px; font-weight: 700; letter-spacing: 1.5px; color: #93c5fd; text-transform: uppercase; }
+  .title { font-size: 22px; font-weight: 800; margin: 6px 0 4px; }
+  .sub { font-size: 12.5px; color: #cbd5e1; }
+  .badge { display: inline-block; background: #10b981; color: #fff; font-size: 11px; font-weight: 800; padding: 3px 10px; border-radius: 999px; margin-top: 10px; }
+  table { width: 100%; border-collapse: collapse; margin: 16px 0; }
+  th, td { border: 1px solid #cbd5e1; padding: 10px 12px; text-align: left; }
+  th { background: #0f172a; color: #fff; font-size: 12px; text-transform: uppercase; }
+  code { background: #f1f5f9; padding: 2px 6px; border-radius: 4px; font-family: Consolas, monospace; font-size: 12px; color: #0f172a; word-break: break-all; }
+  .box { background: #ecfdf5; border: 1.5px solid #10b981; border-left: 5px solid #059669; border-radius: 8px; padding: 14px 18px; margin: 18px 0; }
+  .box-title { font-weight: 800; color: #065f46; font-size: 13px; text-transform: uppercase; margin-bottom: 6px; }
+  .footer { margin-top: 24px; padding-top: 12px; border-top: 1px solid #e2e8f0; font-size: 12px; color: #64748b; }
+</style>
+</head>
+<body>
+  <div class="header">
+    <div class="brand">TRIPPECHALO INDIA PRIVATE LIMITED • B2B FLIGHT DISTRIBUTION</div>
+    <div class="title">Production Go-Live Credentials</div>
+    <div class="sub">Partner: <strong>${partner.companyName}</strong> (${partner.email}) • 23 Dec 2026</div>
+    <span class="badge">PRODUCTION (LIVE)</span>
+  </div>
+
+  <p>Your Sandbox UAT is complete. All endpoints, request/response schemas, and error codes remain <strong>100% identical</strong> to the Sandbox specification. Simply switch your credentials to the Live values below:</p>
+
+  <table>
+    <tr><th style="width:28%;">Setting</th><th>Production Value</th></tr>
+    <tr><td><strong>Gateway Base URL</strong></td><td><code>${serverUrl}</code> (API base: <code>${serverUrl}/api/v1/b2b</code>)</td></tr>
+    <tr><td><strong>Username / Client ID</strong></td><td><code>${partner.username || partner.companyName.toLowerCase().replace(/[^a-z0-9]/g, '')}</code></td></tr>
+    <tr><td><strong>Password (Secret)</strong></td><td><code>${docPasswordText}</code></td></tr>
+    <tr><td><strong>Live API Key (<code>x-api-key</code>)</strong></td><td><code>${apiKey}</code></td></tr>
+  </table>
+
+  <div class="box">
+    <div class="box-title">Quick Go-Live Checklist</div>
+    <ul style="margin:0; padding-left:18px; line-height:1.75;">
+      <li>Replace your Sandbox key (<code>test_tc_...</code>) with the <strong>Live API Key</strong> above in your environment config.</li>
+      <li>Ensure every <code>POST /flights/book</code> request includes a unique <code>Idempotency-Key</code> header (mandatory in Live).</li>
+      <li>Confirm your <strong>Live API Wallet</strong> is funded and your server's static IP is whitelisted with our support desk.</li>
+    </ul>
+  </div>
+
+  <div class="footer">
+    <strong>Support &amp; Escalation:</strong> TrippeChalo India B2B Technical Integration Cell • Critical P1 SLA: Within 15 Minutes.
+  </div>
+</body>
+</html>`;
+    }
     const envColor = isLive ? '#15803d' : '#b45309';
     const formattedDate = new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
 
