@@ -26,7 +26,7 @@ export default function HotelBookingSuccess() {
   const { booking, hotel, room, paymentId, totalAmount, taxes, nights } = state;
 
   return (
-    <div className="min-h-screen bg-gray-50 font-sans pb-20">
+    <div className="min-h-screen bg-gray-50 font-sans pb-28 lg:pb-12">
       <TopNavbar />
       
       <div className="bg-[#0a1a3a] pt-28 pb-32">

@@ -390,7 +390,7 @@ const SupplierDashboardLayout: React.FC = () => {
       </nav>
 
       {/* Main View Area */}
-      <main className="flex-1 p-4 lg:p-6 pb-20 lg:pb-6 w-full max-w-[1600px] mx-auto z-0 relative">
+      <main className="flex-1 p-4 lg:p-6 pb-28 lg:pb-6 w-full max-w-[1600px] mx-auto z-0 relative">
         <Outlet />
       </main>
 

@@ -7,6 +7,8 @@ import {
 } from 'lucide-react';
 import api from '../../../services/api';
 import toast from 'react-hot-toast';
+import html2canvas from 'html2canvas';
+import { jsPDF } from 'jspdf';
 import ConfirmModal from '../../../components/ui/ConfirmModal';
 import Dropdown from '../../../components/ui/Dropdown';
 
@@ -488,7 +490,7 @@ Company: ${partner.companyName}
 Contact: ${partner.contactName} (${partner.email})
 
 ── STEP 1: GET YOUR TOKEN ──
-URL:  POST /api/v1/b2b/auth/token
+URL:  POST /api/v1/b2b/oauth2/tokens
 
 Send this in body (JSON):
 {
@@ -504,8 +506,8 @@ Add this header in every request:
   Authorization: Bearer <your_tokenId>
 
 Available APIs:
-  GET  /api/v1/b2b/search/sectors     → See available routes
-  POST /api/v1/b2b/search/flights     → Search flights
+  GET  /api/v1/b2b/flights/sectors    → See available routes
+  POST /api/v1/b2b/flights/search     → Search flights
   POST /api/v1/b2b/flights/book       → Book a flight
 
 ── YOUR CREDENTIALS ──
@@ -560,6 +562,10 @@ Note: Keep these credentials safe. Do not share publicly.
       page: WordSection1;
     }
     @media print {
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
       body { margin: 0; padding: 20px; }
       .no-print { display: none !important; }
     }
@@ -821,7 +827,7 @@ Note: Keep these credentials safe. Do not share publicly.
   </table>
 
   <div class="alert-box" style="border-left-color: #2563eb; background-color: #eff6ff; color: #1e3a8a;">
-    <strong>Note:</strong> Optional <code>Idempotency-Key: &lt;UUID&gt;</code> header can be passed in Step 4 to safely retry booking requests without duplicate charges.
+    <strong>Note:</strong> Mandatory <code>Idempotency-Key: &lt;UUID&gt;</code> header (or <code>clientBookingRef</code> in body) must be passed in Step 4 to prevent duplicate charges on retries (missing key returns <code>400 IDEMPOTENCY_KEY_REQUIRED</code>).
   </div>
 
   ${isLive ? `
@@ -969,7 +975,7 @@ Note: Keep these credentials safe. Do not share publicly.
   <table class="data-table">
     <tr>
       <td style="width: 25%; font-weight: bold; background-color: #f1f5f9;">Endpoint URL</td>
-      <td><code>{{URL}}/api/v1/b2b/auth/token</code></td>
+      <td><code>{{URL}}/api/v1/b2b/oauth2/tokens</code></td>
     </tr>
     <tr>
       <td style="font-weight: bold; background-color: #f1f5f9;">HTTP Method</td>
@@ -1053,7 +1059,7 @@ Note: Keep these credentials safe. Do not share publicly.
   <table class="data-table">
     <tr>
       <td style="width: 25%; font-weight: bold; background-color: #f1f5f9;">Endpoint URL</td>
-      <td><code>{{URL}}/api/v1/b2b/search/sectors</code></td>
+      <td><code>{{URL}}/api/v1/b2b/flights/sectors</code></td>
     </tr>
     <tr>
       <td style="font-weight: bold; background-color: #f1f5f9;">HTTP Method</td>
@@ -1101,7 +1107,7 @@ Note: Keep these credentials safe. Do not share publicly.
   <table class="data-table">
     <tr>
       <td style="width: 25%; font-weight: bold; background-color: #f1f5f9;">Endpoint URL</td>
-      <td><code>{{URL}}/api/v1/b2b/search/flights</code></td>
+      <td><code>{{URL}}/api/v1/b2b/flights/search</code></td>
     </tr>
     <tr>
       <td style="font-weight: bold; background-color: #f1f5f9;">HTTP Method</td>
@@ -1445,7 +1451,7 @@ Note: Keep these credentials safe. Do not share publicly.
     "status": "CONFIRMED",
     "idempotencyReplay": false,
     "clientBookingRef": "MMT-BK-2026-9921",
-    "totalAmount": 9900,
+    "totalAmount": 14100,
     "currency": "INR",
     "seatsAllocated": 4,
     "pricingBreakdown": {
@@ -1455,7 +1461,7 @@ Note: Keep these credentials safe. Do not share publicly.
       "unitChildFare": 4200,
       "infantCount": 1,
       "unitInfantFare": 1500,
-      "totalFare": 9900
+      "totalFare": 14100
     },
     "flight": {
       "sfId": "SF-TC-C1A-20261210",
@@ -1508,8 +1514,8 @@ Note: Keep these credentials safe. Do not share publicly.
       </tr>
       <tr>
         <td><code>400 Bad Request</code></td>
-        <td><code>VALIDATION_ERROR</code></td>
-        <td>Missing required fields (e.g. <code>sfId</code>, missing airport codes, invalid date). Verify JSON format.</td>
+        <td><code>VALIDATION_ERROR / IDEMPOTENCY_KEY_REQUIRED</code></td>
+        <td>Missing required fields (e.g. <code>sfId</code>, missing airport codes, invalid date, or missing <code>Idempotency-Key</code> on <code>/flights/book</code>). Verify JSON format and headers.</td>
       </tr>
       <tr>
         <td><code>401 Unauthorized</code></td>
@@ -1596,19 +1602,66 @@ Note: Keep these credentials safe. Do not share publicly.
     toast.success(`${isLive ? 'Live Production' : 'Sandbox Test'} Word Document (.doc) downloaded for ${partner.companyName}!`);
   };
 
-  const printOrDownloadPdf = (partner: B2BClient, env: 'test' | 'live' = 'test') => {
-    const html = generateDocumentHtml(partner, env, false);
-    const printWindow = window.open('', '_blank');
-    if (!printWindow) {
-      toast.error('Please allow popups to open the print/PDF preview');
+  const docIframeRef = React.useRef<HTMLIFrameElement>(null);
+  const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
+
+  const printOrDownloadPdf = async (partner: B2BClient, env: 'test' | 'live' = 'test') => {
+    const iframeBody = docIframeRef.current?.contentDocument?.body;
+    if (!iframeBody) {
+      toast.error('Document is still loading. Please try again in a second.');
       return;
     }
-    printWindow.document.write(html);
-    printWindow.document.close();
-    printWindow.focus();
-    setTimeout(() => {
-      printWindow.print();
-    }, 500);
+
+    const isLive = env === 'live';
+    const toastId = toast.loading('Generating styled PDF...');
+    setIsDownloadingPdf(true);
+
+    try {
+      const canvas = await html2canvas(iframeBody, {
+        scale: 2,
+        useCORS: true,
+        backgroundColor: '#ffffff',
+        windowWidth: iframeBody.scrollWidth || 900,
+      });
+
+      const pdf = new jsPDF('p', 'mm', 'a4');
+      const pageWidth = pdf.internal.pageSize.getWidth();
+      const pageHeight = pdf.internal.pageSize.getHeight();
+      const margin = 8;
+      const contentWidth = pageWidth - margin * 2;
+      const imgHeight = (canvas.height * contentWidth) / canvas.width;
+
+      let heightLeft = imgHeight;
+      let position = margin;
+      const imgData = canvas.toDataURL('image/jpeg', 0.92);
+
+      pdf.addImage(imgData, 'JPEG', margin, position, contentWidth, imgHeight);
+      heightLeft -= pageHeight - margin * 2;
+
+      while (heightLeft > 0) {
+        pdf.addPage();
+        position = margin - (imgHeight - heightLeft);
+        pdf.addImage(imgData, 'JPEG', margin, position, contentWidth, imgHeight);
+        heightLeft -= pageHeight - margin * 2;
+      }
+
+      const safeName = (partner.companyName || partner.username || 'Partner').replace(/[^a-z0-9]+/gi, '_');
+      pdf.save(`${safeName}_TrippeChalo_B2B_API_${isLive ? 'LIVE' : 'SANDBOX'}.pdf`);
+      toast.success('PDF downloaded!', { id: toastId });
+    } catch (err) {
+      console.error('Direct PDF generation failed:', err);
+      toast.error('Direct PDF failed, opening print fallback...', { id: toastId });
+      const html = generateDocumentHtml(partner, env, false);
+      const printWindow = window.open('', '_blank');
+      if (printWindow) {
+        printWindow.document.write(html);
+        printWindow.document.close();
+        printWindow.focus();
+        setTimeout(() => printWindow.print(), 500);
+      }
+    } finally {
+      setIsDownloadingPdf(false);
+    }
   };
 
   const downloadCustomizedPostman = (partner: B2BClient, env: 'test' | 'live' = 'test') => {
@@ -1635,7 +1688,7 @@ Note: Keep these credentials safe. Do not share publicly.
       ],
       item: [
         {
-          name: "1. Authenticate Method (POST /auth/token)",
+          name: "1. Authenticate Method (POST /oauth2/tokens)",
           event: [{
             listen: "test",
             script: {
@@ -1654,22 +1707,22 @@ Note: Keep these credentials safe. Do not share publicly.
             method: "POST",
             header: [{ key: "Content-Type", value: "application/json", type: "text" }],
             body: { mode: "raw", raw: "{\n  \"username\": \"{{username}}\",\n  \"password\": \"{{password}}\"\n}" },
-            url: { raw: "{{baseUrl}}/auth/token", host: ["{{baseUrl}}"], path: ["auth", "token"] }
+            url: { raw: "{{baseUrl}}/oauth2/tokens", host: ["{{baseUrl}}"], path: ["oauth2", "tokens"] }
           }
         },
         {
-          name: "2. Flight Sector Method (GET /search/sectors)",
+          name: "2. Flight Sector Method (GET /flights/sectors)",
           request: {
             method: "GET",
             header: [
               { key: "Authorization", value: "Bearer {{tokenId}}", type: "text", description: "Standard OAuth Bearer session token" },
               { key: "x-api-key", value: "{{apiKey}}", type: "text", disabled: true, description: "Alternative: Direct API Key" }
             ],
-            url: { raw: "{{baseUrl}}/search/sectors", host: ["{{baseUrl}}"], path: ["search", "sectors"] }
+            url: { raw: "{{baseUrl}}/flights/sectors", host: ["{{baseUrl}}"], path: ["flights", "sectors"] }
           }
         },
         {
-          name: "3. Flight Search Method (POST /search/flights)",
+          name: "3. Flight Search Method (POST /flights/search)",
           request: {
             method: "POST",
             header: [
@@ -1681,7 +1734,7 @@ Note: Keep these credentials safe. Do not share publicly.
               mode: "raw",
               raw: "{\n  \"origin\": \"DEL\",\n  \"destination\": \"BOM\",\n  \"travelDate\": \"2026-12-10\",\n  \"adults\": 2,\n  \"children\": 1,\n  \"infants\": 1\n}"
             },
-            url: { raw: "{{baseUrl}}/search/flights", host: ["{{baseUrl}}"], path: ["search", "flights"] }
+            url: { raw: "{{baseUrl}}/flights/search", host: ["{{baseUrl}}"], path: ["flights", "search"] }
           }
         },
         {
@@ -2532,7 +2585,7 @@ Note: Keep these credentials safe. Do not share publicly.
                     <Activity size={16} className="text-emerald-600"/> API Session Authentication
                   </h3>
                   <span className="text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">
-                    POST /auth/token
+                    POST /oauth2/tokens
                   </span>
                 </div>
 
@@ -3098,14 +3151,15 @@ Note: Keep these credentials safe. Do not share publicly.
                   </button>
                 </div>
 
-                {/* Print / Save PDF */}
+                {/* Direct Download PDF */}
                 <button
                   onClick={() => printOrDownloadPdf(docViewerPartner, docViewerEnv)}
-                  className="flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer shadow-xs"
-                  title="Print or Save as PDF"
+                  disabled={isDownloadingPdf}
+                  className="flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer shadow-xs"
+                  title="Download styled PDF directly"
                 >
-                  <Printer size={13} />
-                  <span className="hidden md:inline">Print / PDF</span>
+                  <Download size={13} />
+                  <span className="hidden md:inline">{isDownloadingPdf ? 'Generating...' : 'Download PDF'}</span>
                 </button>
 
                 {/* Download Word */}
@@ -3151,6 +3205,7 @@ Note: Keep these credentials safe. Do not share publicly.
             {/* Document Render Body */}
             <div className="flex-1 bg-white overflow-hidden relative">
               <iframe
+                ref={docIframeRef}
                 title="TrippeChalo India API Specification"
                 srcDoc={generateDocumentHtml(docViewerPartner, docViewerEnv, false, true)}
                 className="w-full h-full border-0"

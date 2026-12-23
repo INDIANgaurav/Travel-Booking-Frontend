@@ -741,7 +741,7 @@ export default function AgentFlightSearchResults(props: any) {
 
   return (
     <>
-    <div className="min-h-screen bg-[#f4f4f4] font-sans pb-20" onClick={closeAllPickers}>
+    <div className="min-h-screen bg-[#f4f4f4] font-sans pb-28 lg:pb-12" onClick={closeAllPickers}>
       
       {/* 4-Step Searching Loader Modal (Matching Screenshot 3) */}
       {loading && (

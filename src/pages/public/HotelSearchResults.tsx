@@ -120,7 +120,7 @@ export default function HotelSearchResults() {
   });
 
   return (
-    <div className="min-h-screen bg-[#f4f4f4] pb-20">
+    <div className="min-h-screen bg-[#f4f4f4] pb-28 lg:pb-12">
       <TopNavbar forceWhite={true} />
 
       {/* MakeMyTrip Style Horizontal Header */}

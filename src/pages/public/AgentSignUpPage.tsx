@@ -108,60 +108,72 @@ const AgentSignUpPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#f8fafc] font-sans text-gray-800 flex flex-col">
-      {/* Header Bar */}
-      <header className="bg-white border-b border-gray-200 px-3 sm:px-6 py-2.5 sm:py-3 flex justify-between items-center gap-2 shadow-sm sticky top-0 z-50">
-        <div className="flex items-center gap-4 sm:gap-10 min-w-0">
-          <Link to="/" className="flex items-center gap-2 min-w-0">
-            <div className="w-8 h-8 sm:w-10 sm:h-10 shrink-0 bg-blue-600 rounded-full flex items-center justify-center text-white font-bold text-sm sm:text-xl shadow-md">
-              TC
-            </div>
-            <div className="min-w-0">
-              <span className="text-sm sm:text-xl font-black text-[#0c1a40] tracking-tight flex items-center gap-1 sm:gap-1.5 whitespace-nowrap">
-                TRIPPE<span className="text-blue-600">CHALO</span>
-                <span className="text-[9px] sm:text-[10px] bg-orange-500 text-white font-black px-1 sm:px-1.5 py-0.5 rounded tracking-wide">INDIA</span>
-              </span>
-              <span className="block text-[8px] sm:text-[9px] text-gray-400 font-semibold tracking-widest uppercase -mt-0.5 sm:-mt-1">B2B Portal</span>
-            </div>
-          </Link>
-          
-          <nav className="hidden md:flex gap-6 text-sm font-semibold text-gray-600">
-            <Link to="/" className="hover:text-blue-600 transition-colors">Home</Link>
-            <a href="#" className="hover:text-blue-600 transition-colors">About Us</a>
-            <a href="#" className="hover:text-blue-600 transition-colors">Contact Us</a>
-          </nav>
-        </div>
-
-        <div className="flex items-center gap-1.5 sm:gap-4 shrink-0">
-          <div className="hidden lg:flex items-center gap-2 bg-amber-50 border border-amber-200 px-3 py-1.5 rounded-full text-xs font-bold text-amber-800">
-            <Phone size={14} className="text-amber-600" />
-            <span>Call Us: +91 9555934205</span>
+    <div className="min-h-screen bg-[#081433] font-sans text-slate-900 flex flex-col">
+      {/* Dark Midnight Header Bar matching Login Portals */}
+      <header className="bg-[#0b1031]/95 backdrop-blur-md border-b border-white/10 px-4 sm:px-8 lg:px-14 py-3.5 flex justify-between items-center gap-2 sticky top-0 z-50">
+        <Link to="/" className="flex items-center gap-2.5 min-w-0 group">
+          <div className="bg-white p-1.5 rounded-xl shadow-sm group-hover:scale-105 transition-transform shrink-0">
+            <img
+              src="/tg-favicon.svg"
+              alt="TrippeChalo India"
+              className="w-7 h-7 sm:w-8 sm:h-8"
+              crossOrigin="anonymous"
+            />
           </div>
+          <div className="min-w-0">
+            <span className="text-base sm:text-xl font-black text-white tracking-tight uppercase flex items-center gap-1.5 whitespace-nowrap">
+              TRIPPE<span className="text-blue-400">CHALO</span>
+              <span className="text-[10px] bg-orange-500 text-white font-black px-1.5 py-0.5 rounded tracking-wide">INDIA</span>
+            </span>
+            <span className="block text-[8px] sm:text-[9px] text-blue-200/80 font-bold tracking-[0.18em] uppercase -mt-0.5">
+              {isSupplierSignup ? 'SUPPLIER INVENTORY HUB' : 'B2B AGENT ENGINE'}
+            </span>
+          </div>
+        </Link>
 
-          <Link to="/b2b/login" className="bg-[#0b1338] text-white px-3 sm:px-5 py-1.5 sm:py-2 rounded-full font-bold text-[11px] sm:text-xs flex items-center gap-1 sm:gap-1.5 hover:bg-blue-900 transition-all shadow-sm whitespace-nowrap">
-            <span><span className="hidden sm:inline">Register / </span>Login</span>
+        <div className="flex items-center gap-2 sm:gap-4 shrink-0">
+          <a
+            href="tel:+919555934205"
+            className="hidden md:flex items-center gap-2 bg-white/5 border border-white/10 px-3 py-1.5 rounded-full text-xs font-bold text-blue-200 hover:bg-white/10 transition"
+          >
+            <Phone size={13} className="text-orange-400" />
+            <span>+91 9555934205</span>
+          </a>
+
+          <Link
+            to="/b2b/login"
+            className="bg-blue-600 hover:bg-blue-500 text-white px-3.5 sm:px-5 py-2 rounded-full font-bold text-[11px] sm:text-xs flex items-center gap-1.5 transition-all shadow-lg shadow-blue-600/30 whitespace-nowrap"
+          >
+            <span><span className="hidden sm:inline">Agent </span>Login</span>
             <ArrowRight size={13} />
           </Link>
 
-          <Link to="/supplier/login" className="border border-gray-300 text-gray-700 px-2.5 sm:px-4 py-1.5 rounded-full font-bold text-[11px] sm:text-xs hover:border-blue-600 hover:text-blue-600 transition-all whitespace-nowrap">
+          <Link
+            to="/supplier/login"
+            className="border border-white/20 hover:border-white/40 text-white px-3 sm:px-4 py-2 rounded-full font-bold text-[11px] sm:text-xs transition-all whitespace-nowrap bg-white/5"
+          >
             Supplier<span className="hidden sm:inline"> Login</span> ↗
           </Link>
         </div>
       </header>
 
       {/* Main Content Area */}
-      <main className="flex-1 max-w-6xl w-full mx-auto p-4 md:p-8">
-        <div className="bg-white rounded-2xl shadow-xl border border-gray-100 p-6 md:p-10">
-          <div className="text-center mb-8">
-            <h1 className="text-2xl md:text-3xl font-black text-[#0c1a40] tracking-tight uppercase">
-              {isSupplierSignup ? 'Supplier Sign Up' : 'Agent Sign Up'}
-            </h1>
-            <p className="text-xs text-gray-500 mt-1">
-              {isSupplierSignup
-                ? 'Register as a Supplier to upload & manage fixed-departure / series fare inventory'
-                : 'Register your travel agency to get access to B2B published & series fares'}
-            </p>
-          </div>
+      <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 md:py-10">
+        <div className="text-center mb-6 md:mb-8 text-white">
+          <span className="inline-block bg-blue-500/15 border border-blue-400/30 text-blue-300 px-3.5 py-1 rounded-full text-[10px] font-black uppercase tracking-widest mb-2">
+            Partner Onboarding
+          </span>
+          <h1 className="text-2xl md:text-4xl font-black tracking-tight uppercase">
+            {isSupplierSignup ? 'Supplier Sign Up' : 'Agent Sign Up'}
+          </h1>
+          <p className="text-xs sm:text-sm text-slate-300 mt-1.5 max-w-xl mx-auto">
+            {isSupplierSignup
+              ? 'Register as a Supplier to upload & manage fixed-departure / series fare inventory'
+              : 'Register your travel agency to get access to B2B published & series fares'}
+          </p>
+        </div>
+
+        <div className="bg-white rounded-3xl shadow-[0_25px_70px_rgba(0,0,0,0.45)] border border-slate-100 p-6 md:p-10">
 
           {error && (
             <div className="mb-6 bg-red-50 border-l-4 border-red-500 p-4 rounded-r-lg flex items-center gap-3 text-red-700 text-sm">

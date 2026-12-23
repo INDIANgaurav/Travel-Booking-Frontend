@@ -38,7 +38,7 @@ export default function DynamicPageViewer() {
     <div className="min-h-screen bg-slate-50 flex flex-col pt-20">
       <TopNavbar forceWhite={true} />
       
-      <main className="flex-1 max-w-7xl w-full mx-auto p-6 md:p-12">
+      <main className="flex-1 max-w-7xl w-full mx-auto p-6 md:p-12 pb-28 lg:pb-12">
 
         {loading ? (
           <div className="flex justify-center items-center h-64 bg-white rounded-3xl shadow-sm border border-slate-200">

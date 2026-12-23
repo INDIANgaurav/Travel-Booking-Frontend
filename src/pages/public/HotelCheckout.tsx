@@ -200,7 +200,7 @@ export default function HotelCheckout() {
   };
 
   return (
-    <div className="min-h-screen bg-[#e5eef5] font-sans pb-20">
+    <div className="min-h-screen bg-[#e5eef5] font-sans pb-28 lg:pb-12">
       <TopNavbar forceWhite={true} />
       
       {/* Header */}

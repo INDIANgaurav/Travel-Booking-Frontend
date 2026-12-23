@@ -525,7 +525,7 @@ export default function LandingPage() {
   const isNavWhite = isScrolled || isHovered;
 
   return (
-    <div className={`min-h-[100dvh] bg-gray-50 flex flex-col font-sans relative ${isAuthenticated ? 'pb-24 lg:pb-0' : ''}`}>
+    <div className="min-h-[100dvh] bg-gray-50 flex flex-col font-sans relative">
       
       {/* Scroll Background Airplane */}
       <ScrollAirplane />
@@ -1682,7 +1682,7 @@ export default function LandingPage() {
 
 
       {/* Footer */}
-      <footer className="bg-gray-900 text-gray-400 pt-16 pb-12 text-sm relative">
+      <footer className="bg-gray-900 text-gray-400 pt-16 pb-28 lg:pb-12 text-sm relative">
         {/* Sleek Runway Strip */}
         <div id="runway-strip" className="absolute top-0 left-0 w-full h-8 bg-[#111827] border-y border-gray-800/50 flex items-center overflow-hidden">
           <div className="w-[150%] h-1 border-t-[3px] border-dashed border-gray-600/40 -ml-10"></div>

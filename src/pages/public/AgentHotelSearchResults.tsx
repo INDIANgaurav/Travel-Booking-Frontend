@@ -59,7 +59,7 @@ export default function AgentHotelSearchResults(props: any) {
   });
 
   return (
-    <div className="min-h-screen bg-[#f4f4f4] font-sans pb-20">
+    <div className="min-h-screen bg-[#f4f4f4] font-sans pb-28 lg:pb-12">
       
       {/* Custom B2B White Header */}
       <div className="bg-white border-b border-gray-200 py-2 px-8 z-30 relative">
