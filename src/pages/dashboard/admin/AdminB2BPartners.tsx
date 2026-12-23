@@ -11,6 +11,7 @@ import html2canvas from 'html2canvas';
 import { jsPDF } from 'jspdf';
 import ConfirmModal from '../../../components/ui/ConfirmModal';
 import Dropdown from '../../../components/ui/Dropdown';
+import DOBCalendar from '../../../components/ui/DOBCalendar';
 
 interface B2BWalletTx {
   _id: string;
@@ -109,7 +110,7 @@ export default function AdminB2BPartners() {
   const [partnerBookings, setPartnerBookings] = useState<PartnerBooking[]>([]);
   const [bookingsLoading, setBookingsLoading] = useState(false);
   const [bookingSearchQuery, setBookingSearchQuery] = useState('');
-  const [bookingFilterTab, setBookingFilterTab] = useState<'ALL' | 'TEST' | 'LIVE'>('ALL');
+  const [bookingFilterTab, setBookingFilterTab] = useState<'TEST' | 'LIVE'>('TEST');
   const [bookingDateFilter, setBookingDateFilter] = useState('');
   const [bookingMonthFilter, setBookingMonthFilter] = useState('');
   const [bookingYearFilter, setBookingYearFilter] = useState('');
@@ -289,7 +290,7 @@ export default function AdminB2BPartners() {
   const openBookingsModal = (partner: B2BClient) => {
     setPartnerForBookings(partner);
     setBookingSearchQuery('');
-    setBookingFilterTab('ALL');
+    setBookingFilterTab(partner.status === 'Live' ? 'LIVE' : 'TEST');
     setIsBookingsModalOpen(true);
     fetchPartnerBookings(partner._id);
   };
@@ -1999,7 +2000,7 @@ Note: Keep these credentials safe. Do not share publicly.
     if (bookingFilterTab === 'TEST' && !isTest) return false;
     if (bookingFilterTab === 'LIVE' && isTest) return false;
 
-    if (bookingDateFilter || bookingMonthFilter || bookingYearFilter) {
+    if (bookingFilterTab === 'LIVE' && (bookingDateFilter || bookingMonthFilter || bookingYearFilter)) {
       const dt = b.createdAt ? new Date(b.createdAt) : null;
       if (!dt || isNaN(dt.getTime())) return false;
       const y = String(dt.getFullYear());
@@ -3020,69 +3021,65 @@ Note: Keep these credentials safe. Do not share publicly.
                 )}
               </div>
 
-              {/* Date / Month / Year Filter (for Live & All) */}
-              <div className="flex flex-wrap items-center gap-1.5 w-full sm:w-auto">
-                <input
-                  type="date"
-                  value={bookingDateFilter}
-                  onChange={(e) => setBookingDateFilter(e.target.value)}
-                  className="px-2 py-1 text-xs bg-white border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-700"
-                  title="Filter by exact date"
-                />
-                <div className="w-28">
-                  <Dropdown
-                    value={bookingMonthFilter}
-                    onChange={setBookingMonthFilter}
-                    placeholder="Month"
-                    options={[
-                      { value: '', label: 'All Months' },
-                      { value: '01', label: 'Jan' },
-                      { value: '02', label: 'Feb' },
-                      { value: '03', label: 'Mar' },
-                      { value: '04', label: 'Apr' },
-                      { value: '05', label: 'May' },
-                      { value: '06', label: 'Jun' },
-                      { value: '07', label: 'Jul' },
-                      { value: '08', label: 'Aug' },
-                      { value: '09', label: 'Sep' },
-                      { value: '10', label: 'Oct' },
-                      { value: '11', label: 'Nov' },
-                      { value: '12', label: 'Dec' },
-                    ]}
-                  />
+              {/* Date / Month / Year Filter (Only on Live tab) */}
+              {bookingFilterTab === 'LIVE' && (
+                <div className="flex items-center gap-2 shrink-0">
+                  <div className="w-36">
+                    <DOBCalendar
+                      value={bookingDateFilter}
+                      onChange={setBookingDateFilter}
+                      placeholder="Select Date"
+                    />
+                  </div>
+                  <div className="w-28">
+                    <Dropdown
+                      value={bookingMonthFilter}
+                      onChange={setBookingMonthFilter}
+                      placeholder="Month"
+                      options={[
+                        { value: '', label: 'All Months' },
+                        { value: '01', label: 'Jan' },
+                        { value: '02', label: 'Feb' },
+                        { value: '03', label: 'Mar' },
+                        { value: '04', label: 'Apr' },
+                        { value: '05', label: 'May' },
+                        { value: '06', label: 'Jun' },
+                        { value: '07', label: 'Jul' },
+                        { value: '08', label: 'Aug' },
+                        { value: '09', label: 'Sep' },
+                        { value: '10', label: 'Oct' },
+                        { value: '11', label: 'Nov' },
+                        { value: '12', label: 'Dec' },
+                      ]}
+                    />
+                  </div>
+                  <div className="w-28">
+                    <Dropdown
+                      value={bookingYearFilter}
+                      onChange={setBookingYearFilter}
+                      placeholder="Year"
+                      options={[
+                        { value: '', label: 'All Years' },
+                        { value: '2025', label: '2025' },
+                        { value: '2026', label: '2026' },
+                        { value: '2027', label: '2027' },
+                      ]}
+                    />
+                  </div>
+                  {(bookingDateFilter || bookingMonthFilter || bookingYearFilter) && (
+                    <button
+                      type="button"
+                      onClick={() => { setBookingDateFilter(''); setBookingMonthFilter(''); setBookingYearFilter(''); }}
+                      className="px-2 py-1 text-[11px] font-semibold text-red-600 hover:bg-red-50 rounded-lg transition cursor-pointer shrink-0"
+                    >
+                      Clear
+                    </button>
+                  )}
                 </div>
-                <div className="w-24">
-                  <Dropdown
-                    value={bookingYearFilter}
-                    onChange={setBookingYearFilter}
-                    placeholder="Year"
-                    options={[
-                      { value: '', label: 'All Years' },
-                      { value: '2025', label: '2025' },
-                      { value: '2026', label: '2026' },
-                      { value: '2027', label: '2027' },
-                    ]}
-                  />
-                </div>
-                {(bookingDateFilter || bookingMonthFilter || bookingYearFilter) && (
-                  <button
-                    type="button"
-                    onClick={() => { setBookingDateFilter(''); setBookingMonthFilter(''); setBookingYearFilter(''); }}
-                    className="px-2 py-1 text-[11px] font-semibold text-red-600 hover:bg-red-50 rounded-lg transition cursor-pointer"
-                  >
-                    Clear
-                  </button>
-                )}
-              </div>
+              )}
 
-              {/* Tabs */}
-              <div className="flex items-center gap-1.5 bg-gray-200/70 p-1 rounded-lg text-xs font-medium w-full sm:w-auto">
-                <button
-                  onClick={() => setBookingFilterTab('ALL')}
-                  className={`px-3 py-1 rounded-md transition cursor-pointer ${bookingFilterTab === 'ALL' ? 'bg-white text-gray-900 shadow-xs font-bold' : 'text-gray-600 hover:text-gray-900'}`}
-                >
-                  All ({partnerBookings.length})
-                </button>
+              {/* Tabs (Test / Live only) */}
+              <div className="flex items-center gap-1.5 bg-gray-200/70 p-1 rounded-lg text-xs font-medium shrink-0">
                 <button
                   onClick={() => setBookingFilterTab('TEST')}
                   className={`px-3 py-1 rounded-md transition flex items-center gap-1 cursor-pointer ${bookingFilterTab === 'TEST' ? 'bg-white text-amber-900 shadow-xs font-bold' : 'text-gray-600 hover:text-gray-900'}`}
