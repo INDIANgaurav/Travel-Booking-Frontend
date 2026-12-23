@@ -3081,6 +3081,18 @@ Note: Keep these credentials safe. Do not share publicly.
                                           </>
                                         )}
                                       </div>
+                                      {Array.isArray((booking.details as any)?.segments) && (booking.details as any).segments.length > 1 && (
+                                        <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[11px] font-semibold text-amber-800 bg-amber-50 border border-amber-200 rounded-md px-2 py-0.5 w-fit">
+                                          <span>{(booking.details as any).segments.length - 1} Stop:</span>
+                                          {(booking.details as any).segments.map((seg: any, sIdx: number) => (
+                                            <span key={sIdx} className="inline-flex items-center gap-1">
+                                              {sIdx > 0 && <span className="text-amber-400">•</span>}
+                                              <span>{seg.origin}→{seg.destination}</span>
+                                              {seg.flightNo && <span className="text-amber-600">({seg.flightNo})</span>}
+                                            </span>
+                                          ))}
+                                        </div>
+                                      )}
                                     </div>
                                   </div>
 
