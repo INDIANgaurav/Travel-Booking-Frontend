@@ -1785,7 +1785,7 @@ Note: Keep these credentials safe. Do not share publicly.
           request: {
             method: "POST",
             header: [{ key: "Content-Type", value: "application/json", type: "text" }],
-            body: { mode: "raw", raw: "{\n  \"username\": \"{{username}}\",\n  \"password\": \"{{password}}\"\n}" },
+            body: { mode: "raw", raw: "{\n  \"apiKey\": \"{{apiKey}}\"\n}" },
             url: { raw: "{{baseUrl}}/oauth2/tokens", host: ["{{baseUrl}}"], path: ["oauth2", "tokens"] }
           }
         },
@@ -1811,7 +1811,7 @@ Note: Keep these credentials safe. Do not share publicly.
             ],
             body: {
               mode: "raw",
-              raw: "{\n  \"origin\": \"DEL\",\n  \"destination\": \"BOM\",\n  \"travelDate\": \"2026-12-10\",\n  \"adults\": 2,\n  \"children\": 1,\n  \"infants\": 1\n}"
+              raw: "{\n  \"origin\": \"DEL\",\n  \"destination\": \"BOM\",\n  \"travelDate\": \"2027-03-10\",\n  \"adults\": 1,\n  \"children\": 0,\n  \"infants\": 0\n}"
             },
             url: { raw: "{{baseUrl}}/flights/search", host: ["{{baseUrl}}"], path: ["flights", "search"] }
           }
@@ -1828,7 +1828,7 @@ Note: Keep these credentials safe. Do not share publicly.
             ],
             body: {
               mode: "raw",
-              raw: "{\n  \"sfId\": \"SF-TC-C1A-20261210\",\n  \"clientBookingRef\": \"MMT-BK-{{$timestamp}}\",\n  \"passengers\": [\n    {\n      \"title\": \"Mr\",\n      \"firstName\": \"Rohan\",\n      \"lastName\": \"Sharma\",\n      \"type\": \"ADULT\",\n      \"gender\": \"MALE\"\n    },\n    {\n      \"title\": \"Mrs\",\n      \"firstName\": \"Priya\",\n      \"lastName\": \"Sharma\",\n      \"type\": \"ADULT\",\n      \"gender\": \"FEMALE\"\n    },\n    {\n      \"title\": \"Mstr\",\n      \"firstName\": \"Aarav\",\n      \"lastName\": \"Sharma\",\n      \"type\": \"CHILD\",\n      \"gender\": \"MALE\",\n      \"dob\": \"2018-03-10\"\n    },\n    {\n      \"title\": \"Miss\",\n      \"firstName\": \"Anaya\",\n      \"lastName\": \"Sharma\",\n      \"type\": \"INFANT\",\n      \"gender\": \"FEMALE\",\n      \"dob\": \"2025-06-14\"\n    }\n  ],\n  \"contactEmail\": \"" + partner.email + "\",\n  \"contactPhone\": \"9876543210\"\n}"
+              raw: "{\n  \"sfId\": \"<PASTE_SFID_FROM_SEARCH>\",\n  \"clientBookingRef\": \"MMT-BK-{{$timestamp}}\",\n  \"passengers\": [\n    {\n      \"title\": \"Mr\",\n      \"firstName\": \"Rohan\",\n      \"lastName\": \"Sharma\",\n      \"type\": \"ADULT\",\n      \"gender\": \"MALE\"\n    },\n    {\n      \"title\": \"Mrs\",\n      \"firstName\": \"Priya\",\n      \"lastName\": \"Sharma\",\n      \"type\": \"ADULT\",\n      \"gender\": \"FEMALE\"\n    },\n    {\n      \"title\": \"Mstr\",\n      \"firstName\": \"Aarav\",\n      \"lastName\": \"Sharma\",\n      \"type\": \"CHILD\",\n      \"gender\": \"MALE\",\n      \"dob\": \"2018-03-10\"\n    },\n    {\n      \"title\": \"Miss\",\n      \"firstName\": \"Anaya\",\n      \"lastName\": \"Sharma\",\n      \"type\": \"INFANT\",\n      \"gender\": \"FEMALE\",\n      \"dob\": \"2025-06-14\"\n    }\n  ],\n  \"contactEmail\": \"" + partner.email + "\",\n  \"contactPhone\": \"9876543210\"\n}"
             },
             url: { raw: "{{baseUrl}}/flights/book", host: ["{{baseUrl}}"], path: ["flights", "book"] }
           }
@@ -1845,7 +1845,7 @@ Note: Keep these credentials safe. Do not share publicly.
             ],
             body: {
               mode: "raw",
-              raw: "{\n  \"sfId\": \"SF-TC-INT-20261210\",\n  \"clientBookingRef\": \"MMT-INT-{{$timestamp}}\",\n  \"passengers\": [\n    {\n      \"title\": \"Mr\",\n      \"firstName\": \"Rohan\",\n      \"lastName\": \"Sharma\",\n      \"type\": \"ADULT\",\n      \"gender\": \"MALE\",\n      \"dob\": \"1990-05-15\",\n      \"passportNo\": \"TC8892101\",\n      \"passportExpiry\": \"2032-08-31\"\n    },\n    {\n      \"title\": \"Mrs\",\n      \"firstName\": \"Priya\",\n      \"lastName\": \"Sharma\",\n      \"type\": \"ADULT\",\n      \"gender\": \"FEMALE\",\n      \"dob\": \"1992-08-22\",\n      \"passportNo\": \"TC8892102\",\n      \"passportExpiry\": \"2032-08-31\"\n    }\n  ],\n  \"contactEmail\": \"" + partner.email + "\",\n  \"contactPhone\": \"9876543210\"\n}"
+              raw: "{\n  \"sfId\": \"<PASTE_SFID_FROM_SEARCH>\",\n  \"clientBookingRef\": \"MMT-INT-{{$timestamp}}\",\n  \"passengers\": [\n    {\n      \"title\": \"Mr\",\n      \"firstName\": \"Rohan\",\n      \"lastName\": \"Sharma\",\n      \"type\": \"ADULT\",\n      \"gender\": \"MALE\",\n      \"dob\": \"1990-05-15\",\n      \"passportNo\": \"TC8892101\",\n      \"passportExpiry\": \"2032-08-31\"\n    },\n    {\n      \"title\": \"Mrs\",\n      \"firstName\": \"Priya\",\n      \"lastName\": \"Sharma\",\n      \"type\": \"ADULT\",\n      \"gender\": \"FEMALE\",\n      \"dob\": \"1992-08-22\",\n      \"passportNo\": \"TC8892102\",\n      \"passportExpiry\": \"2032-08-31\"\n    }\n  ],\n  \"contactEmail\": \"" + partner.email + "\",\n  \"contactPhone\": \"9876543210\"\n}"
             },
             url: { raw: "{{baseUrl}}/flights/book", host: ["{{baseUrl}}"], path: ["flights", "book"] }
           }
