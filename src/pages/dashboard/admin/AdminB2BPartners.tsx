@@ -783,7 +783,7 @@ Note: Keep these credentials safe. Do not share publicly.
     <ul style="margin:0; padding-left:18px; line-height:1.75; color:#1e293b; font-size:12.5px;">
       <li><strong>Test Case 1 — Domestic Multi-Pax Direct Booking:</strong> Book at least 1 Domestic direct flight with multiple passengers (e.g. 2 Adults + 1 Child + 1 Infant) without passport fields.</li>
       <li><strong>Test Case 2 — Domestic Connecting Flight:</strong> Search and book at least 1 Domestic connecting (multi-segment) flight and verify all leg details in the booking response.</li>
-      <li><strong>Test Case 3 — International Direct Booking:</strong> Book at least 1 International direct flight with valid <code>dob</code>, <code>passportNo</code>, and <code>passportExpiry</code> for every passenger.</li>
+      <li><strong>Test Case 3 — International Multi-Pax Direct Booking:</strong> Book at least 1 International direct flight with multiple passengers (e.g. 2 Adults + 1 Child + 1 Infant) and valid <code>dob</code>, <code>passportNo</code>, and <code>passportExpiry</code> for every passenger.</li>
       <li><strong>Test Case 4 — International Connecting Flight:</strong> Search and book at least 1 International connecting (multi-segment) flight with valid passport &amp; DOB details for every passenger.</li>
     </ul>
   </div>
