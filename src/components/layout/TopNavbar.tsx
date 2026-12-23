@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, Link, useLocation } from 'react-router-dom';
-import { Plane, Building2, Briefcase, User, ChevronDown, ArrowLeft, Heart, Menu, X, CreditCard, MessageSquare, ChevronRight, Globe } from 'lucide-react';
+import { Plane, Building2, Briefcase, User, ChevronDown, ArrowLeft, Heart, Menu, X, CreditCard, MessageSquare, ChevronRight, Globe, Phone } from 'lucide-react';
 import { useSelector, useDispatch } from 'react-redux';
 import {  selectIsAuthenticated, selectCurrentUser, logout, logoutUserThunk } from '../../store/authSlice';
 import LoginModal from '../auth/LoginModal';
@@ -627,105 +627,179 @@ export default function TopNavbar({ forceWhite = false, portalMode = false, onPr
 
       {/* Mobile Sidebar Drawer */}
       <div 
-        className={`fixed inset-0 z-50 md:hidden transition-opacity duration-300 ${isMobileMenuOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'}`}
+        className={`fixed inset-0 z-[70] md:hidden transition-opacity duration-300 ${isMobileMenuOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'}`}
       >
         {/* Overlay */}
         <div 
-          className="absolute inset-0 bg-black/60 backdrop-blur-sm"
+          className="absolute inset-0 bg-black/70 backdrop-blur-sm"
           onClick={() => setIsMobileMenuOpen(false)}
         />
         
         {/* Drawer Panel */}
         <div 
-          className={`absolute top-0 left-0 w-[85%] max-w-[320px] h-full bg-gray-50 shadow-2xl transition-transform duration-300 ease-in-out flex flex-col ${isMobileMenuOpen ? 'translate-x-0' : '-translate-x-full'}`}
+          className={`absolute top-0 left-0 w-[86%] max-w-[330px] h-full bg-[#081433] text-white shadow-2xl border-r border-white/10 transition-transform duration-300 ease-in-out flex flex-col ${isMobileMenuOpen ? 'translate-x-0' : '-translate-x-full'}`}
         >
-          {/* Header */}
-          <div className="bg-white p-4 pb-2 border-b border-gray-100 flex justify-between items-start">
-            <div className="flex-1 mr-4">
-              {!isAuthenticated ? (
-                <div onClick={() => { setIsMobileMenuOpen(false); setIsLoginModalOpen(true); }} className="bg-blue-50/50 p-4 rounded-2xl cursor-pointer border border-blue-100 hover:bg-blue-50 transition-colors">
-                  <h3 className="text-blue-600 font-bold text-lg flex justify-between items-center">
-                    Login/Sign-up now
-                    <ChevronRight size={18} />
-                  </h3>
-                  <p className="text-gray-500 text-xs mt-1">Login for best deals & offers</p>
-                </div>
-              ) : (
-                <div className="flex items-center gap-3">
-                  <div className="w-12 h-12 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center font-bold text-xl shadow-sm">
-                    {user?.name?.charAt(0)?.toUpperCase() || <User size={24} />}
-                  </div>
-                  <div>
-                    <h3 className="font-bold text-gray-900 text-lg">{user?.name}</h3>
-                    <p className="text-xs text-gray-500">{user?.email}</p>
-                  </div>
-                </div>
-              )}
+          {/* Branded Midnight Header */}
+          <div className="bg-[#0b1031] p-4 border-b border-white/10 space-y-4">
+            <div className="flex items-center justify-between">
+              <Link
+                to="/"
+                onClick={() => setIsMobileMenuOpen(false)}
+                className="flex items-center gap-2 min-w-0"
+              >
+                <Plane className="w-5 h-5 shrink-0 text-blue-400" />
+                <span className="text-lg font-black tracking-tight whitespace-nowrap text-white">
+                  Trippe<span className="text-blue-400">Chalo</span>{' '}
+                  <span className="text-orange-400 font-extrabold">India</span>
+                </span>
+              </Link>
+              <button 
+                onClick={() => setIsMobileMenuOpen(false)}
+                aria-label="Close menu"
+                className="p-2 bg-white/10 rounded-full hover:bg-white/20 text-slate-200 transition"
+              >
+                <X size={18} />
+              </button>
             </div>
-            <button 
-              onClick={() => setIsMobileMenuOpen(false)}
-              className="p-1.5 bg-gray-100 rounded-full hover:bg-gray-200 text-gray-500 transition"
-            >
-              <X size={18} />
-            </button>
+
+            {!isAuthenticated ? (
+              <div
+                onClick={() => { setIsMobileMenuOpen(false); setIsLoginModalOpen(true); }}
+                className="bg-gradient-to-r from-blue-600/30 via-blue-500/20 to-orange-500/20 p-3.5 rounded-2xl cursor-pointer border border-blue-400/30 hover:border-blue-400/50 transition-all"
+              >
+                <h3 className="text-white font-extrabold text-base flex justify-between items-center">
+                  <span>Login / Sign-up now</span>
+                  <span className="w-7 h-7 rounded-full bg-blue-500 text-white flex items-center justify-center">
+                    <ChevronRight size={16} />
+                  </span>
+                </h3>
+                <p className="text-blue-200/80 text-xs mt-1">Unlock exclusive fares, offers &amp; instant bookings</p>
+              </div>
+            ) : (
+              <div className="flex items-center gap-3 bg-white/[0.06] border border-white/10 p-3 rounded-2xl">
+                <div className="w-11 h-11 rounded-full bg-gradient-to-br from-blue-500 to-blue-700 text-white flex items-center justify-center font-black text-lg shadow-sm shrink-0">
+                  {user?.name?.charAt(0)?.toUpperCase() || <User size={22} />}
+                </div>
+                <div className="min-w-0">
+                  <h3 className="font-bold text-white text-sm truncate">{user?.name}</h3>
+                  <p className="text-xs text-slate-300 truncate">{user?.email}</p>
+                </div>
+              </div>
+            )}
           </div>
 
-          {/* Links */}
+          {/* Scrollable Links */}
           <div className="flex-1 overflow-y-auto p-4 flex flex-col gap-3">
-            
+            <div className="text-[10px] font-extrabold text-blue-300/70 px-1 uppercase tracking-[0.16em]">
+              Explore &amp; Trips
+            </div>
+
+            <Link
+              to="/"
+              onClick={() => setIsMobileMenuOpen(false)}
+              className="flex items-center justify-between p-3.5 bg-white/[0.04] hover:bg-white/[0.08] rounded-2xl border border-white/10 transition"
+            >
+              <div className="flex items-center gap-3">
+                <div className="w-9 h-9 rounded-xl bg-blue-500/15 border border-blue-400/25 flex items-center justify-center">
+                  <Plane size={18} className="text-blue-400" />
+                </div>
+                <div>
+                  <div className="font-bold text-white text-sm">Book Flights</div>
+                  <div className="text-[11px] text-slate-400">Domestic &amp; international fares</div>
+                </div>
+              </div>
+              <ChevronRight size={16} className="text-slate-400" />
+            </Link>
+
             {isAuthenticated && (
-              <Link to="/dashboard/bookings" onClick={() => setIsMobileMenuOpen(false)} className="flex items-center justify-between p-4 bg-white rounded-2xl border border-gray-100 hover:shadow-sm transition">
+              <Link
+                to="/dashboard/bookings"
+                onClick={() => setIsMobileMenuOpen(false)}
+                className="flex items-center justify-between p-3.5 bg-white/[0.04] hover:bg-white/[0.08] rounded-2xl border border-white/10 transition"
+              >
                 <div className="flex items-center gap-3">
-                  <Briefcase size={20} className="text-gray-400" />
+                  <div className="w-9 h-9 rounded-xl bg-sky-500/15 border border-sky-400/25 flex items-center justify-center">
+                    <Briefcase size={18} className="text-sky-400" />
+                  </div>
                   <div>
-                    <div className="font-bold text-gray-800 text-sm">View/Manage Trips</div>
-                    <div className="text-xs text-gray-400 mt-0.5">View, modify your trips</div>
+                    <div className="font-bold text-white text-sm">View / Manage Trips</div>
+                    <div className="text-[11px] text-slate-400">Check PNR &amp; e-tickets</div>
                   </div>
                 </div>
-                <ChevronRight size={16} className="text-blue-500" />
+                <ChevronRight size={16} className="text-slate-400" />
               </Link>
             )}
 
-            <Link to="/dashboard/wishlist" onClick={() => setIsMobileMenuOpen(false)} className="flex items-center justify-between p-4 bg-white rounded-2xl border border-gray-100 hover:shadow-sm transition">
+            <Link
+              to="/dashboard/wishlist"
+              onClick={() => setIsMobileMenuOpen(false)}
+              className="flex items-center justify-between p-3.5 bg-white/[0.04] hover:bg-white/[0.08] rounded-2xl border border-white/10 transition"
+            >
               <div className="flex items-center gap-3">
-                <Heart size={20} className="text-gray-400" />
-                <span className="font-bold text-gray-800 text-sm">Wishlist / Offers</span>
+                <div className="w-9 h-9 rounded-xl bg-orange-500/15 border border-orange-400/25 flex items-center justify-center">
+                  <Heart size={18} className="text-orange-400" />
+                </div>
+                <div>
+                  <div className="font-bold text-white text-sm">Wishlist / Offers</div>
+                  <div className="text-[11px] text-slate-400">Saved deals &amp; promo codes</div>
+                </div>
               </div>
-              <ChevronRight size={16} className="text-blue-500" />
+              <ChevronRight size={16} className="text-slate-400" />
             </Link>
 
-            <div className="flex items-center justify-between p-4 bg-white rounded-2xl border border-gray-100 hover:shadow-sm transition cursor-pointer">
-              <div className="flex items-center gap-3">
-                <Globe size={20} className="text-gray-400" />
-                <span className="font-bold text-gray-800 text-sm">Country <span className="font-normal text-gray-500 ml-1">India</span></span>
+            <div className="grid grid-cols-2 gap-2.5">
+              <div className="flex items-center gap-2.5 p-3 bg-white/[0.04] rounded-xl border border-white/10">
+                <Globe size={16} className="text-blue-400 shrink-0" />
+                <div className="min-w-0">
+                  <div className="text-[10px] text-slate-400 uppercase font-bold">Country</div>
+                  <div className="text-xs font-bold text-white truncate">India</div>
+                </div>
               </div>
-              <ChevronRight size={16} className="text-blue-500" />
-            </div>
-
-            <div className="flex items-center justify-between p-4 bg-white rounded-2xl border border-gray-100 hover:shadow-sm transition cursor-pointer">
-              <div className="flex items-center gap-3">
-                <CreditCard size={20} className="text-gray-400" />
-                <span className="font-bold text-gray-800 text-sm">Currency <span className="font-normal text-gray-500 ml-1">INR</span></span>
+              <div className="flex items-center gap-2.5 p-3 bg-white/[0.04] rounded-xl border border-white/10">
+                <CreditCard size={16} className="text-orange-400 shrink-0" />
+                <div className="min-w-0">
+                  <div className="text-[10px] text-slate-400 uppercase font-bold">Currency</div>
+                  <div className="text-xs font-bold text-white truncate">INR (₹)</div>
+                </div>
               </div>
-              <ChevronRight size={16} className="text-blue-500" />
             </div>
 
             {!isAuthenticated && (
-              <div className="mt-4">
-                <div className="text-xs font-bold text-gray-500 mb-2 px-2 uppercase tracking-wider">Business</div>
-                <Link to="/b2b/login" onClick={() => setIsMobileMenuOpen(false)} className="flex items-center justify-between p-4 bg-white rounded-2xl border border-gray-100 hover:shadow-sm transition mb-3">
+              <div className="mt-2 space-y-2.5">
+                <div className="text-[10px] font-extrabold text-blue-300/70 px-1 uppercase tracking-[0.16em]">
+                  Business Portals
+                </div>
+                <Link
+                  to="/b2b/login"
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className="flex items-center justify-between p-3.5 bg-white/[0.04] hover:bg-white/[0.08] rounded-2xl border border-white/10 transition"
+                >
                   <div className="flex items-center gap-3">
-                    <Briefcase size={20} className="text-amber-500" />
-                    <span className="font-bold text-gray-800 text-sm">B2B Agent Portal</span>
+                    <div className="w-9 h-9 rounded-xl bg-amber-500/15 border border-amber-400/25 flex items-center justify-center">
+                      <Briefcase size={18} className="text-amber-400" />
+                    </div>
+                    <div>
+                      <div className="font-bold text-white text-sm">B2B Agent Portal</div>
+                      <div className="text-[11px] text-slate-400">Agency fares &amp; instant PNR</div>
+                    </div>
                   </div>
-                  <ChevronRight size={16} className="text-blue-500" />
+                  <ChevronRight size={16} className="text-blue-400" />
                 </Link>
-                <Link to="/supplier/login" onClick={() => setIsMobileMenuOpen(false)} className="flex items-center justify-between p-4 bg-white rounded-2xl border border-gray-100 hover:shadow-sm transition">
+                <Link
+                  to="/supplier/login"
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className="flex items-center justify-between p-3.5 bg-white/[0.04] hover:bg-white/[0.08] rounded-2xl border border-white/10 transition"
+                >
                   <div className="flex items-center gap-3">
-                    <Building2 size={20} className="text-emerald-500" />
-                    <span className="font-bold text-gray-800 text-sm">Supplier Login</span>
+                    <div className="w-9 h-9 rounded-xl bg-blue-500/15 border border-blue-400/25 flex items-center justify-center">
+                      <Building2 size={18} className="text-blue-400" />
+                    </div>
+                    <div>
+                      <div className="font-bold text-white text-sm">Supplier Login</div>
+                      <div className="text-[11px] text-slate-400">Inventory &amp; payouts hub</div>
+                    </div>
                   </div>
-                  <ChevronRight size={16} className="text-blue-500" />
+                  <ChevronRight size={16} className="text-blue-400" />
                 </Link>
               </div>
             )}
@@ -733,11 +807,23 @@ export default function TopNavbar({ forceWhite = false, portalMode = false, onPr
             {isAuthenticated && (
               <button 
                 onClick={() => { handleLogout(); setIsMobileMenuOpen(false); }}
-                className="mt-6 flex items-center justify-center p-4 bg-red-50 text-red-600 rounded-2xl border border-red-100 font-bold text-sm transition hover:bg-red-100"
+                className="mt-4 flex items-center justify-center p-3.5 bg-red-500/15 text-red-300 rounded-2xl border border-red-400/30 font-bold text-sm transition hover:bg-red-500/25"
               >
                 Logout
               </button>
             )}
+          </div>
+
+          {/* Support Footer */}
+          <div className="p-4 border-t border-white/10 bg-[#0b1031]/90 flex items-center justify-between">
+            <a
+              href="tel:+919555934205"
+              className="flex items-center gap-2 text-xs font-bold text-slate-200 hover:text-white transition"
+            >
+              <Phone size={14} className="text-orange-400" />
+              <span>24/7 Support: +91 9555934205</span>
+            </a>
+            <span className="text-[10px] font-bold text-slate-500 uppercase">v2.6</span>
           </div>
         </div>
       </div>
