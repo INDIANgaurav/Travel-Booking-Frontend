@@ -3060,9 +3060,13 @@ Note: Keep these credentials safe. Do not share publicly.
                       placeholder="Year"
                       options={[
                         { value: '', label: 'All Years' },
-                        { value: '2025', label: '2025' },
-                        { value: '2026', label: '2026' },
-                        { value: '2027', label: '2027' },
+                        ...Array.from(
+                          { length: Math.max(1, new Date().getFullYear() - 2026 + 1) },
+                          (_, idx) => {
+                            const y = String(2026 + idx);
+                            return { value: y, label: y };
+                          }
+                        ),
                       ]}
                     />
                   </div>
