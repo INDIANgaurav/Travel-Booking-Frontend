@@ -781,9 +781,7 @@ Note: Keep these credentials safe. Do not share publicly.
     <ul style="margin:0; padding-left:18px; line-height:1.7;">
       <li><strong>Test Case 1 — Domestic Multi-Pax Booking:</strong> Book at least 1 Domestic flight with multiple passengers (e.g. Adults + Child/Infant) without passport fields.</li>
       <li><strong>Test Case 2 — International Booking:</strong> Book at least 1 International flight with valid <code>dob</code>, <code>passportNo</code>, and <code>passportExpiry</code> for every passenger.</li>
-      <li><strong>Test Case 3 — Connecting / Multi-Segment Flight:</strong> Search and book at least 1 connecting flight (if available in Sandbox sectors) and verify all leg details in response.</li>
-      <li><strong>Test Case 4 — Idempotency &amp; Double-Click Guard:</strong> Replay the same <code>POST /flights/book</code> request with the same <code>Idempotency-Key</code> and verify the same PNR is returned without double wallet deduction.</li>
-      <li><strong>Test Case 5 — Booking Retrieval:</strong> Fetch a confirmed booking via <code>GET /flights/booking/:bookingId</code> and verify passenger &amp; PNR status.</li>
+      <li><strong>Test Case 3 — Connecting / Multi-Segment Flight:</strong> Search and book at least 1 connecting flight and verify all leg details in the booking response.</li>
     </ul>
   </div>
   ` : ''}
