@@ -779,6 +779,9 @@ Note: Keep these credentials safe. Do not share publicly.
     <div style="font-size:13px; font-weight:800; color:#92400e; letter-spacing:0.4px; text-transform:uppercase; margin-bottom:6px;">
       ★ UAT CERTIFICATION CHECKLIST (MANDATORY BEFORE LIVE ACCESS)
     </div>
+    <div style="background:#fef2f2; border:1px solid #fca5a5; border-left:4px solid #dc2626; border-radius:6px; padding:8px 12px; margin-bottom:10px; color:#7f1d1d; font-size:12px; line-height:1.5;">
+      <strong>IMPORTANT TESTING GUIDELINES:</strong> Please read this document carefully before making any booking. Always <strong>re-verify your request body</strong> (<code>sfId</code>, passenger types, DOBs, and passport fields for International) before sending. <strong>Do NOT spam</strong> the Sandbox with fake, duplicate, or automated loop bookings — execute only clean test bookings strictly according to the 4 conditions below.
+    </div>
     <p style="margin:0 0 8px 0; color:#451a03; font-size:12.5px;">Before requesting <strong>Live Production API Keys</strong>, your engineering team must complete and share Booking IDs / PNRs for all <strong>4 Sandbox test cases</strong>:</p>
     <ul style="margin:0; padding-left:18px; line-height:1.75; color:#1e293b; font-size:12.5px;">
       <li><strong>Test Case 1 — Domestic Multi-Pax Direct Booking:</strong> Book at least 1 Domestic direct flight with multiple passengers (e.g. 2 Adults + 1 Child + 1 Infant) without passport fields.</li>
