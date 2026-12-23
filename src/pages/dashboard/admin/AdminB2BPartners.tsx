@@ -1606,23 +1606,46 @@ Note: Keep these credentials safe. Do not share publicly.
   const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
 
   const printOrDownloadPdf = async (partner: B2BClient, env: 'test' | 'live' = 'test') => {
-    const iframeBody = docIframeRef.current?.contentDocument?.body;
-    if (!iframeBody) {
-      toast.error('Document is still loading. Please try again in a second.');
-      return;
-    }
-
     const isLive = env === 'live';
     const toastId = toast.loading('Generating styled PDF...');
     setIsDownloadingPdf(true);
 
+    let tempContainer: HTMLDivElement | null = null;
     try {
-      const canvas = await html2canvas(iframeBody, {
-        scale: 2,
-        useCORS: true,
-        backgroundColor: '#ffffff',
-        windowWidth: iframeBody.scrollWidth || 900,
-      });
+      const fullHtml = generateDocumentHtml(partner, env, false);
+      const parsed = new DOMParser().parseFromString(fullHtml, 'text/html');
+
+      tempContainer = document.createElement('div');
+      tempContainer.style.position = 'fixed';
+      tempContainer.style.left = '-99999px';
+      tempContainer.style.top = '0';
+      tempContainer.style.width = '900px';
+      tempContainer.style.background = '#ffffff';
+      tempContainer.style.color = '#0f172a';
+      tempContainer.style.zIndex = '-1';
+
+      const styleTags = Array.from(parsed.head.querySelectorAll('style'))
+        .map((s) => s.outerHTML)
+        .join('\n');
+      tempContainer.innerHTML = `${styleTags}${parsed.body.innerHTML}`;
+      document.body.appendChild(tempContainer);
+
+      // Give browser one frame to layout styles before capturing
+      await new Promise((r) => setTimeout(r, 80));
+
+      const canvas = await Promise.race([
+        html2canvas(tempContainer, {
+          scale: 1.25,
+          useCORS: true,
+          logging: false,
+          backgroundColor: '#ffffff',
+          width: 900,
+          windowWidth: 900,
+        }),
+        new Promise<never>((_, reject) =>
+          setTimeout(() => reject(new Error('PDF render timed out')), 15000)
+        ),
+      ]);
 
       const pdf = new jsPDF('p', 'mm', 'a4');
       const pageWidth = pdf.internal.pageSize.getWidth();
@@ -1633,7 +1656,7 @@ Note: Keep these credentials safe. Do not share publicly.
 
       let heightLeft = imgHeight;
       let position = margin;
-      const imgData = canvas.toDataURL('image/jpeg', 0.92);
+      const imgData = canvas.toDataURL('image/jpeg', 0.9);
 
       pdf.addImage(imgData, 'JPEG', margin, position, contentWidth, imgHeight);
       heightLeft -= pageHeight - margin * 2;
@@ -1660,6 +1683,9 @@ Note: Keep these credentials safe. Do not share publicly.
         setTimeout(() => printWindow.print(), 500);
       }
     } finally {
+      if (tempContainer && tempContainer.parentNode) {
+        tempContainer.parentNode.removeChild(tempContainer);
+      }
       setIsDownloadingPdf(false);
     }
   };
