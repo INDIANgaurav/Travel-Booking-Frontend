@@ -1615,11 +1615,23 @@ Note: Keep these credentials safe. Do not share publicly.
       const fullHtml = generateDocumentHtml(partner, env, false);
       const parsed = new DOMParser().parseFromString(fullHtml, 'text/html');
 
+      const containerWidthPx = 880;
+      const pdf = new jsPDF('p', 'mm', 'a4');
+      const pageWidth = pdf.internal.pageSize.getWidth();   // 210mm
+      const pageHeight = pdf.internal.pageSize.getHeight(); // 297mm
+      const marginX = 12;
+      const marginY = 12;
+      const contentWidth = pageWidth - marginX * 2;   // 186mm
+      const contentHeight = pageHeight - marginY * 2; // 273mm
+      const pageHeightCssPx = Math.floor((contentHeight / contentWidth) * containerWidthPx);
+
       tempContainer = document.createElement('div');
       tempContainer.style.position = 'fixed';
       tempContainer.style.left = '-99999px';
       tempContainer.style.top = '0';
-      tempContainer.style.width = '900px';
+      tempContainer.style.width = `${containerWidthPx}px`;
+      tempContainer.style.padding = '16px 24px';
+      tempContainer.style.boxSizing = 'border-box';
       tempContainer.style.background = '#ffffff';
       tempContainer.style.color = '#0f172a';
       tempContainer.style.zIndex = '-1';
@@ -1630,42 +1642,68 @@ Note: Keep these credentials safe. Do not share publicly.
       tempContainer.innerHTML = `${styleTags}${parsed.body.innerHTML}`;
       document.body.appendChild(tempContainer);
 
-      // Give browser one frame to layout styles before capturing
+      // Wait one frame for layout, then push blocks that cross A4 page boundaries onto the next page
       await new Promise((r) => setTimeout(r, 80));
 
-      const canvas = await Promise.race([
+      const containerTop = tempContainer.getBoundingClientRect().top;
+      const blocks = Array.from(
+        tempContainer.querySelectorAll('pre, table, tr, .callout, .endpoint-card, .section-header, h1, h2, h3, p')
+      ) as HTMLElement[];
+
+      for (const el of blocks) {
+        const rect = el.getBoundingClientRect();
+        const elTop = rect.top - containerTop;
+        const elHeight = rect.height;
+        if (elHeight <= 0 || elHeight > pageHeightCssPx * 0.85) continue;
+
+        const pageIndex = Math.floor(elTop / pageHeightCssPx);
+        const pageBottom = (pageIndex + 1) * pageHeightCssPx;
+        if (elTop + elHeight > pageBottom - 10) {
+          const pushDown = pageBottom - elTop + 8;
+          const prevMargin = parseFloat(getComputedStyle(el).marginTop) || 0;
+          el.style.marginTop = `${prevMargin + pushDown}px`;
+        }
+      }
+
+      await new Promise((r) => setTimeout(r, 40));
+
+      const scale = 1.25;
+      const fullCanvas = await Promise.race([
         html2canvas(tempContainer, {
-          scale: 1.25,
+          scale,
           useCORS: true,
           logging: false,
           backgroundColor: '#ffffff',
-          width: 900,
-          windowWidth: 900,
+          width: containerWidthPx,
+          windowWidth: containerWidthPx,
         }),
         new Promise<never>((_, reject) =>
           setTimeout(() => reject(new Error('PDF render timed out')), 15000)
         ),
       ]);
 
-      const pdf = new jsPDF('p', 'mm', 'a4');
-      const pageWidth = pdf.internal.pageSize.getWidth();
-      const pageHeight = pdf.internal.pageSize.getHeight();
-      const margin = 8;
-      const contentWidth = pageWidth - margin * 2;
-      const imgHeight = (canvas.height * contentWidth) / canvas.width;
+      const pageSlicePx = Math.floor((contentHeight / contentWidth) * fullCanvas.width);
+      let srcY = 0;
+      let pageNum = 0;
 
-      let heightLeft = imgHeight;
-      let position = margin;
-      const imgData = canvas.toDataURL('image/jpeg', 0.9);
+      while (srcY < fullCanvas.height) {
+        const sliceH = Math.min(pageSlicePx, fullCanvas.height - srcY);
+        const pageCanvas = document.createElement('canvas');
+        pageCanvas.width = fullCanvas.width;
+        pageCanvas.height = sliceH;
+        const ctx = pageCanvas.getContext('2d');
+        if (ctx) {
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, pageCanvas.width, pageCanvas.height);
+          ctx.drawImage(fullCanvas, 0, srcY, fullCanvas.width, sliceH, 0, 0, fullCanvas.width, sliceH);
+        }
 
-      pdf.addImage(imgData, 'JPEG', margin, position, contentWidth, imgHeight);
-      heightLeft -= pageHeight - margin * 2;
+        if (pageNum > 0) pdf.addPage();
+        const sliceHeightMm = (sliceH * contentWidth) / fullCanvas.width;
+        pdf.addImage(pageCanvas.toDataURL('image/jpeg', 0.92), 'JPEG', marginX, marginY, contentWidth, sliceHeightMm);
 
-      while (heightLeft > 0) {
-        pdf.addPage();
-        position = margin - (imgHeight - heightLeft);
-        pdf.addImage(imgData, 'JPEG', margin, position, contentWidth, imgHeight);
-        heightLeft -= pageHeight - margin * 2;
+        srcY += sliceH;
+        pageNum++;
       }
 
       const safeName = (partner.companyName || partner.username || 'Partner').replace(/[^a-z0-9]+/gi, '_');
