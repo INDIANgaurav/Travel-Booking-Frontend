@@ -138,7 +138,7 @@ export default function AdminB2BPartners() {
   const [showPassword, setShowPassword] = useState(false);
   // Holds one-time plaintext credentials returned on create or password reset (never fetched from DB)
   const [ephemeralCredentials, setEphemeralCredentials] = useState<
-    Record<string, { username: string; password: string; basicAuthKey: string }>
+    Record<string, { username: string; password: string; basicAuthKey: string; portalEmail?: string; portalPassword?: string }>
   >({});
   const [isResettingPassword, setIsResettingPassword] = useState(false);
   const [sandboxFlights, setSandboxFlights] = useState<any[]>([]);
@@ -206,6 +206,16 @@ export default function AdminB2BPartners() {
       });
       if (res.data.success) {
         const updated = res.data.data;
+        if (res.data.portalCredentials) {
+          setEphemeralCredentials((prev: any) => ({
+            ...prev,
+            [updated._id]: {
+              ...(prev[updated._id] || {}),
+              portalEmail: res.data.portalCredentials.email,
+              portalPassword: res.data.portalCredentials.password,
+            },
+          }));
+        }
         toast.success(`Wallet updated! New balance: ₹${updated.apiWalletBalance.toLocaleString('en-IN')}`);
         setWalletPartner(updated);
         setPartners((prev) => prev.map((p) => (p._id === updated._id ? updated : p)));
@@ -309,6 +319,16 @@ export default function AdminB2BPartners() {
             : `Partner "${partner.companyName}" switched back to TESTING (Sandbox) mode.`
         );
         const updated = res.data.data;
+        if (res.data.portalCredentials) {
+          setEphemeralCredentials((prev: any) => ({
+            ...prev,
+            [updated._id]: {
+              ...(prev[updated._id] || {}),
+              portalEmail: res.data.portalCredentials.email,
+              portalPassword: res.data.portalCredentials.password,
+            },
+          }));
+        }
         setPartners((prev) => prev.map((p) => (p._id === updated._id ? { ...p, ...updated } : p)));
         setPartnerForBookings((prev) => (prev ? { ...prev, ...updated } : null));
       }
@@ -408,6 +428,16 @@ export default function AdminB2BPartners() {
         const res = await api.put(`/api/admin/b2b-clients/${editingPartner._id}`, payload);
         if (res.data.success) {
           const updated = res.data.data;
+        if (res.data.portalCredentials) {
+          setEphemeralCredentials((prev: any) => ({
+            ...prev,
+            [updated._id]: {
+              ...(prev[updated._id] || {}),
+              portalEmail: res.data.portalCredentials.email,
+              portalPassword: res.data.portalCredentials.password,
+            },
+          }));
+        }
           if (res.data.issuedCredentials) {
             setEphemeralCredentials((prev) => ({ ...prev, [updated._id]: res.data.issuedCredentials }));
             toast.success(`Partner "${updated.companyName}" updated & password rotated (one-time view ready)!`);
@@ -580,6 +610,9 @@ Note: Keep these credentials safe. Do not share publicly.
     <tr><td><strong>Username / Client ID</strong></td><td><code>${partner.username || partner.companyName.toLowerCase().replace(/[^a-z0-9]/g, '')}</code></td></tr>
     <tr><td><strong>Password (Secret)</strong></td><td><code>${docPasswordText}</code></td></tr>
     <tr><td><strong>Live API Key (<code>x-api-key</code>)</strong></td><td><code>${apiKey}</code></td></tr>
+    <tr><td><strong>B2B Web Portal URL</strong></td><td><code>${typeof window !== 'undefined' ? window.location.origin : 'https://yatramandi.com'}/b2b/login</code></td></tr>
+    <tr><td><strong>Web Portal Agent Email</strong></td><td><code>${ephemeralCredentials[partner._id]?.portalEmail || partner.email}</code></td></tr>
+    <tr><td><strong>Web Portal Agent Password</strong></td><td><code>${ephemeralCredentials[partner._id]?.portalPassword || '&lt;USE_ISSUED_PORTAL_PASSWORD&gt;'}</code></td></tr>
   </table>
 
   <div class="box">
