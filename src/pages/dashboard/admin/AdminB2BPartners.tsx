@@ -3029,35 +3029,41 @@ Note: Keep these credentials safe. Do not share publicly.
                   className="px-2 py-1 text-xs bg-white border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-700"
                   title="Filter by exact date"
                 />
-                <select
-                  value={bookingMonthFilter}
-                  onChange={(e) => setBookingMonthFilter(e.target.value)}
-                  className="px-2 py-1 text-xs bg-white border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-700"
-                >
-                  <option value="">Month</option>
-                  <option value="01">Jan</option>
-                  <option value="02">Feb</option>
-                  <option value="03">Mar</option>
-                  <option value="04">Apr</option>
-                  <option value="05">May</option>
-                  <option value="06">Jun</option>
-                  <option value="07">Jul</option>
-                  <option value="08">Aug</option>
-                  <option value="09">Sep</option>
-                  <option value="10">Oct</option>
-                  <option value="11">Nov</option>
-                  <option value="12">Dec</option>
-                </select>
-                <select
-                  value={bookingYearFilter}
-                  onChange={(e) => setBookingYearFilter(e.target.value)}
-                  className="px-2 py-1 text-xs bg-white border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-700"
-                >
-                  <option value="">Year</option>
-                  <option value="2025">2025</option>
-                  <option value="2026">2026</option>
-                  <option value="2027">2027</option>
-                </select>
+                <div className="w-28">
+                  <Dropdown
+                    value={bookingMonthFilter}
+                    onChange={setBookingMonthFilter}
+                    placeholder="Month"
+                    options={[
+                      { value: '', label: 'All Months' },
+                      { value: '01', label: 'Jan' },
+                      { value: '02', label: 'Feb' },
+                      { value: '03', label: 'Mar' },
+                      { value: '04', label: 'Apr' },
+                      { value: '05', label: 'May' },
+                      { value: '06', label: 'Jun' },
+                      { value: '07', label: 'Jul' },
+                      { value: '08', label: 'Aug' },
+                      { value: '09', label: 'Sep' },
+                      { value: '10', label: 'Oct' },
+                      { value: '11', label: 'Nov' },
+                      { value: '12', label: 'Dec' },
+                    ]}
+                  />
+                </div>
+                <div className="w-24">
+                  <Dropdown
+                    value={bookingYearFilter}
+                    onChange={setBookingYearFilter}
+                    placeholder="Year"
+                    options={[
+                      { value: '', label: 'All Years' },
+                      { value: '2025', label: '2025' },
+                      { value: '2026', label: '2026' },
+                      { value: '2027', label: '2027' },
+                    ]}
+                  />
+                </div>
                 {(bookingDateFilter || bookingMonthFilter || bookingYearFilter) && (
                   <button
                     type="button"
