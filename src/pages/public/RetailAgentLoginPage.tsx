@@ -148,17 +148,17 @@ const RetailAgentLoginPage: React.FC = () => {
             </h1>
 
             <p className="text-sm sm:text-base text-slate-300 max-w-xl leading-relaxed">
-              Access exclusive pre-purchased Series Fares, AirIQ &amp; GDS
-              inventory, automated agency wallets, and GST-ready invoices — all
-              inside one unified portal.
+              Access exclusive pre-purchased airline fares, live domestic &amp;
+              international flight inventory, automated agency wallets, and
+              GST-ready invoices — all inside one unified portal.
             </p>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-2">
               {[
                 {
                   icon: <Plane size={18} className="text-blue-400" />,
-                  title: 'Exclusive Series Fares',
-                  desc: 'Direct FD inventory with instant PNR confirmation',
+                  title: 'Exclusive Special Fares',
+                  desc: 'Pre-purchased seat blocks with instant PNR confirmation',
                 },
                 {
                   icon: <Wallet size={18} className="text-emerald-400" />,
