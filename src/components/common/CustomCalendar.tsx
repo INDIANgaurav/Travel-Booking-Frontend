@@ -47,7 +47,13 @@ export default function CustomCalendar({ startDate, endDate, minDate, isOneWay, 
   }, [origin, destination]);
 
 
-  const handlePrevMonth = () => setCurrentMonth(subMonths(currentMonth, 1));
+  const minAllowedMonth = startOfMonth(minDate ? minDate : new Date());
+  const canGoPrev = isBefore(minAllowedMonth, startOfMonth(currentMonth));
+
+  const handlePrevMonth = () => {
+    if (!canGoPrev) return;
+    setCurrentMonth(subMonths(currentMonth, 1));
+  };
   const handleNextMonth = () => setCurrentMonth(addMonths(currentMonth, 1));
 
   const onDateClick = (day: Date) => {
@@ -270,8 +276,15 @@ export default function CustomCalendar({ startDate, endDate, minDate, isOneWay, 
       <div className="relative flex flex-col sm:flex-row p-1 sm:p-2 pt-0 gap-1 sm:gap-2">
         {/* Nav Arrows */}
         <button 
+          type="button"
           onClick={handlePrevMonth}
-          className="absolute left-3 top-1.5 w-6 h-6 flex items-center justify-center text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded-full transition z-10"
+          disabled={!canGoPrev}
+          aria-label="Previous month"
+          className={`absolute left-3 top-1.5 w-6 h-6 flex items-center justify-center rounded-full transition z-10 ${
+            canGoPrev
+              ? 'text-gray-500 hover:text-blue-600 hover:bg-blue-50 cursor-pointer'
+              : 'text-gray-200 cursor-not-allowed'
+          }`}
         >
           <ChevronLeft size={16} />
         </button>

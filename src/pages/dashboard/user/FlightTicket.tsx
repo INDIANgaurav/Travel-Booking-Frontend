@@ -279,7 +279,7 @@ export default function FlightTicket() {
               </div>
             </div>
             <div className="flex flex-col items-start md:items-end text-left md:text-right">
-              <img src="/trippechalo-logo.png" alt="TrippeChalo India" className="h-10 md:h-12 object-contain mb-2" />
+              <img src="/trippechalo-logo-full.png" alt="TrippeChalo India" className="h-10 md:h-12 object-contain mb-2" />
               <div className="text-[11px] text-gray-600">
                 <p className="font-black text-gray-900 uppercase text-[12px]">{platformInfo?.companyName || 'TRIPPECHALO INDIA PRIVATE LIMITED'}</p>
                 <p>{platformInfo?.officeAddress || 'First Floor, D 42, Greater Noida Expressway, Sector 108, Noida, UP - 201304'}</p>
@@ -332,7 +332,7 @@ export default function FlightTicket() {
           
           <div className="mt-8 pt-4 border-t border-slate-200 flex flex-col sm:flex-row justify-between items-center text-xs text-gray-500 gap-2">
             <div className="flex items-center gap-2">
-              <img src="/trippechalo-logo.png" alt="TrippeChalo India" className="h-6 object-contain" />
+              <img src="/trippechalo-logo-full.png" alt="TrippeChalo India" className="h-6 object-contain" />
               <span>© {new Date().getFullYear()} TrippeChalo India Private Limited. All rights reserved.</span>
             </div>
             <span className="font-bold text-blue-600">support@trippechalo.com | www.trippechalo.com</span>
@@ -345,7 +345,7 @@ export default function FlightTicket() {
           {/* Header */}
           <div className="flex flex-col md:flex-row justify-between items-start border-b-2 border-slate-200 pb-5 mb-6 gap-6">
             <div>
-              <img src="/trippechalo-logo.png" alt="TrippeChalo India" className="h-10 md:h-12 object-contain mb-2" />
+              <img src="/trippechalo-logo-full.png" alt="TrippeChalo India" className="h-10 md:h-12 object-contain mb-2" />
               <div className="inline-block bg-blue-50 text-blue-800 text-[10px] font-black uppercase px-2.5 py-0.5 rounded tracking-wider border border-blue-200">
                 E-TICKET / RESERVATION VOUCHER
               </div>
@@ -581,7 +581,7 @@ export default function FlightTicket() {
           {/* Brand Footer with Logo */}
           <div className="mt-8 pt-4 border-t border-slate-200 flex flex-col sm:flex-row justify-between items-center text-xs text-gray-500 gap-2">
             <div className="flex items-center gap-2">
-              <img src="/trippechalo-logo.png" alt="TrippeChalo India" className="h-6 object-contain" />
+              <img src="/trippechalo-logo-full.png" alt="TrippeChalo India" className="h-6 object-contain" />
               <span>© {new Date().getFullYear()} TrippeChalo India Private Limited. All rights reserved.</span>
             </div>
             <span className="font-bold text-blue-600">support@trippechalo.com | www.trippechalo.com</span>

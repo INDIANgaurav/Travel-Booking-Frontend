@@ -1,6 +1,6 @@
 import React, { useState, useEffect, Suspense, lazy } from 'react';
 import { useNavigate, Link, useSearchParams } from 'react-router-dom';
-import { Plane, Building2, Map, Search, Globe, Shield, CreditCard, ChevronRight, User, Briefcase, Calendar, ChevronDown, Bus, Car, Navigation, Ticket, Users, Gift, History, ArrowRightLeft, Baby, Smile, Heart, Share2, ThumbsUp, X, Check, EyeOff, Eye, Sparkles, Copy, ArrowRight, Plus } from 'lucide-react';
+import { Plane, Building2, Map, Search, Globe, Shield, CreditCard, ChevronRight, User, Briefcase, Calendar, ChevronDown, Bus, Car, Navigation, Ticket, Users, Gift, History, ArrowRightLeft, Baby, Smile, Heart, Share2, ThumbsUp, X, Check, EyeOff, Eye, Sparkles, Copy, ArrowRight, Plus, Bell, Star, ArrowUp } from 'lucide-react';
 import toast from 'react-hot-toast';
 
 import { useSelector } from 'react-redux';
@@ -8,10 +8,10 @@ import { selectIsAuthenticated, selectCurrentUser } from '../../store/authSlice'
 import api from '../../services/api';
 import LoginModal from '../../components/auth/LoginModal';
 import TopNavbar from '../../components/layout/TopNavbar';
-import ChatBot from '../../components/common/ChatBot';
 import ScrollAirplane from '../../components/common/ScrollAirplane';
-import InteractiveGlobe from '../../components/common/InteractiveGlobe';
+import AnimatedNightSky from '../../components/common/AnimatedNightSky';
 const HeroThreeBackground = lazy(() => import('../../components/common/HeroThreeBackground'));
+const InteractiveGlobe = lazy(() => import('../../components/common/InteractiveGlobe'));
 
 import CustomCalendar from '../../components/common/CustomCalendar';
 import DualMonthCalendar from '../../components/ui/DualMonthCalendar';
@@ -150,6 +150,8 @@ export default function LandingPage() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
+  const [isDirectOnly, setIsDirectOnly] = useState(true);
+  const [mobilePicker, setMobilePicker] = useState<'from' | 'to' | 'depart' | 'return' | 'travellers' | null>(null);
 
   // Automatically open login modal if redirected with ?login=true, then immediately clean the URL
   useEffect(() => {
@@ -200,6 +202,7 @@ export default function LandingPage() {
   ];
 
   const [topFlightRoutes, setTopFlightRoutes] = useState<any[]>(DEFAULT_TOP_ROUTES);
+  const [routeFilter, setRouteFilter] = useState<'ALL' | 'DOMESTIC' | 'INTERNATIONAL'>('ALL');
   const [activeFestiveBanner, setActiveFestiveBanner] = useState<any>(null);
   const [isBannerDismissed, setIsBannerDismissed] = useState(false);
   const [isPromoCopied, setIsPromoCopied] = useState(false);
@@ -530,11 +533,13 @@ export default function LandingPage() {
       {/* Scroll Background Airplane */}
       <ScrollAirplane />
 
-      {/* Public Navbar */}
-      <TopNavbar 
-        festiveBanner={!isBannerDismissed ? activeFestiveBanner : null} 
-        onDismissFestiveBanner={() => setIsBannerDismissed(true)} 
-      />
+      {/* Public Navbar (Desktop only — mobile has its own clean app header below) */}
+      <div className="hidden sm:block">
+        <TopNavbar 
+          festiveBanner={!isBannerDismissed ? activeFestiveBanner : null} 
+          onDismissFestiveBanner={() => setIsBannerDismissed(true)} 
+        />
+      </div>
 
       <LoginModal 
         isOpen={isLoginModalOpen} 
@@ -549,6 +554,521 @@ export default function LandingPage() {
         }} 
       />
 
+      {/* ==================== MOBILE HOME VIEW (< sm) ==================== */}
+      <div className="sm:hidden flex flex-col relative overflow-x-hidden pb-6 bg-gradient-to-b from-[#060D21] via-[#0B1C42] to-[#081533]">
+        {/* Atmospheric radial glow & drifting flight-path arcs + random drifting stars/meteors */}
+        <style>{`
+          @keyframes tcArcFlow {
+            0% { stroke-dashoffset: 0; }
+            100% { stroke-dashoffset: -120; }
+          }
+          @keyframes tcGlowFloat {
+            0%, 100% { transform: translate(0, 0) scale(1); opacity: 0.28; }
+            50% { transform: translate(-18px, 14px) scale(1.12); opacity: 0.4; }
+          }
+        `}</style>
+        <div
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_75%_18%,rgba(37,99,235,0.32),transparent_55%)]"
+          style={{ animation: 'tcGlowFloat 10s ease-in-out infinite' }}
+        />
+        <AnimatedNightSky />
+        <svg viewBox="0 0 390 420" fill="none" className="pointer-events-none absolute inset-x-0 top-0 w-full opacity-25" aria-hidden="true">
+          <path d="M-20 120C90 35 250 15 410 140" stroke="#93C5FD" strokeWidth="1.2" strokeOpacity="0.45" />
+          <path
+            d="M30 220C140 160 280 150 400 245"
+            stroke="#60A5FA"
+            strokeWidth="1.1"
+            strokeDasharray="5 7"
+            strokeOpacity="0.55"
+            style={{ animation: 'tcArcFlow 14s linear infinite' }}
+          />
+          <path
+            d="M-10 290C110 240 240 220 405 310"
+            stroke="#38BDF8"
+            strokeWidth="0.9"
+            strokeDasharray="3 8"
+            strokeOpacity="0.3"
+            style={{ animation: 'tcArcFlow 20s linear infinite reverse' }}
+          />
+        </svg>
+
+        {/* 1. Top Header */}
+        <header className="px-4 pt-4 pb-2 flex items-center justify-between relative z-10">
+          <div
+            className="flex items-center gap-2 cursor-pointer"
+            onClick={() => navigate('/')}
+          >
+            <img
+              src="/trippechalo-logo-icon.png"
+              alt="TrippeChalo"
+              className="w-7 h-7 object-contain shrink-0"
+            />
+            <span className="text-[17px] font-extrabold tracking-tight leading-none">
+              <span className="text-white">Trippe</span>
+              <span className="text-[#38BDF8]">Chalo</span>
+              <span className="text-[#FB923C] text-xs font-bold ml-1">India</span>
+            </span>
+          </div>
+
+          <div className="flex items-center gap-3">
+            {isAuthenticated ? (
+              <button
+                type="button"
+                onClick={() => navigate('/dashboard/profile')}
+                className="w-9 h-9 rounded-full overflow-hidden border border-amber-300/60 ring-2 ring-blue-400/30 shadow-sm cursor-pointer bg-[#0f172a] flex items-center justify-center"
+                aria-label="Profile"
+              >
+                {user?.avatar ? (
+                  <img
+                    src={user.avatar}
+                    alt="Profile"
+                    className="w-full h-full object-cover"
+                    onError={(e) => {
+                      e.currentTarget.onerror = null;
+                      e.currentTarget.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(user?.name || 'User')}&background=2563eb&color=fff&size=128`;
+                    }}
+                  />
+                ) : (
+                  <User className="w-4 h-4 text-blue-200" />
+                )}
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setIsLoginModalOpen(true)}
+                className="px-3 py-1.5 rounded-full bg-white/10 border border-white/20 text-white text-xs font-semibold cursor-pointer"
+              >
+                Login
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => {
+                if (isAuthenticated) navigate('/dashboard/bookings');
+                else setIsLoginModalOpen(true);
+              }}
+              className="p-1 text-white/90 hover:text-white transition cursor-pointer"
+              aria-label="Notifications"
+            >
+              <Bell className="w-5 h-5" />
+            </button>
+          </div>
+        </header>
+
+        {/* 2. Hero Headline */}
+        <div className="text-center px-4 mt-3 mb-4 relative z-10">
+          <h1 className="text-2xl font-bold text-white leading-tight tracking-tight">
+            Let&apos;s Book Your
+          </h1>
+          <p className="text-[26px] font-bold bg-gradient-to-r from-[#93C5FD] via-[#60A5FA] to-[#38BDF8] bg-clip-text text-transparent leading-tight">
+            Dream Vacation
+          </p>
+          <p className="text-sm text-slate-300/85 mt-1">
+            Where would you like to fly next?
+          </p>
+        </div>
+
+        {/* 3. Frosted Glass Service Switcher */}
+        <div className="mx-4 mb-3.5 p-1 rounded-full bg-white/10 backdrop-blur-md border border-white/15 grid grid-cols-3 gap-1 relative z-10">
+          {[
+            { name: 'Flights', icon: Plane },
+            { name: 'Hotels', icon: Building2 },
+            { name: 'Holidays', icon: Briefcase },
+          ].map((tab) => {
+            const Icon = tab.icon;
+            const isActive = activeTab === tab.name;
+            return (
+              <button
+                key={tab.name}
+                type="button"
+                onClick={() => setActiveTab(tab.name)}
+                className={`py-2 rounded-full text-sm flex items-center justify-center gap-1.5 transition cursor-pointer ${
+                  isActive
+                    ? 'bg-white/20 border border-white/30 text-white font-semibold shadow-[0_0_16px_rgba(59,130,246,0.35)]'
+                    : 'text-slate-300/85 font-medium hover:text-white border border-transparent'
+                }`}
+              >
+                <Icon className="w-4 h-4" />
+                <span>{tab.name}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* 4. Floating Glass Boarding-Pass Search Card (or Coming Soon Card for Hotels / Holidays) */}
+        <div className="mx-4 relative z-10">
+          {activeTab === 'Flights' ? (
+          <div className="bg-[#0F1E42]/75 backdrop-blur-xl border border-white/15 rounded-3xl p-4 shadow-[0_20px_50px_rgba(0,0,0,0.45)] relative overflow-hidden">
+            {/* Trip Type Radio Pills */}
+            <div className="flex items-center justify-between gap-2 mb-4">
+              {['One Way', 'Round Trip', 'Multi City'].map((type) => {
+                const isActive = tripType === type;
+                return (
+                  <button
+                    key={type}
+                    type="button"
+                    onClick={() => {
+                      setTripType(type);
+                      if (type === 'Round Trip' && !returnDate && departureDate) {
+                        const next = new Date(departureDate);
+                        next.setDate(next.getDate() + 2);
+                        setReturnDate(next);
+                      }
+                    }}
+                    className={`flex-1 justify-center px-2 py-1.5 rounded-full text-[11px] inline-flex items-center gap-1.5 whitespace-nowrap transition cursor-pointer ${
+                      isActive
+                        ? 'bg-gradient-to-r from-[#2563EB] to-[#3B82F6] text-white font-semibold shadow-[0_0_14px_rgba(59,130,246,0.5)]'
+                        : 'bg-white/5 border border-white/20 text-slate-200 font-medium'
+                    }`}
+                  >
+                    <span
+                      className={`w-3.5 h-3.5 rounded-full flex items-center justify-center border ${
+                        isActive ? 'border-white/70 bg-white/25' : 'border-white/40'
+                      }`}
+                    >
+                      {isActive && <span className="w-1.5 h-1.5 rounded-full bg-white" />}
+                    </span>
+                    <span>{type}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Side-by-Side Airport Selector (FROM ⇄ TO) */}
+            <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setMobilePicker('from')}
+                className="text-left min-w-0 cursor-pointer"
+              >
+                <span className="text-[11px] font-semibold tracking-wider text-[#38BDF8] uppercase block">
+                  From
+                </span>
+                <span className="text-3xl font-bold text-white leading-tight mt-0.5 block">
+                  {searchFrom}
+                </span>
+                <span className="text-sm font-medium text-white/90 truncate block">
+                  {CITIES[searchFrom] || searchFrom}
+                </span>
+                <span className="text-[11px] text-slate-400 truncate block">
+                  {getAirportSubtext(searchFrom).replace(`${searchFrom}, `, '')}
+                </span>
+              </button>
+
+              {/* Center Swap Button with Glowing Flight Arc */}
+              <div className="relative flex items-center justify-center px-1">
+                <svg viewBox="0 0 88 32" fill="none" className="pointer-events-none absolute w-[88px] h-8 opacity-75" aria-hidden="true">
+                  <path d="M4 24Q44 2 80 18" stroke="url(#swapArcGrad)" strokeWidth="1.5" strokeLinecap="round" />
+                  <path d="M74 13l8 6-9 2" stroke="#60A5FA" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                  <defs>
+                    <linearGradient id="swapArcGrad" x1="4" y1="24" x2="80" y2="18" gradientUnits="userSpaceOnUse">
+                      <stop stopColor="#38BDF8" stopOpacity="0.1" />
+                      <stop offset="0.5" stopColor="#60A5FA" stopOpacity="0.9" />
+                      <stop offset="1" stopColor="#93C5FD" />
+                    </linearGradient>
+                  </defs>
+                </svg>
+                <button
+                  type="button"
+                  aria-label="Swap airports"
+                  onClick={() => {
+                    const tmp = searchFrom;
+                    setSearchFrom(searchTo);
+                    setSearchTo(tmp);
+                  }}
+                  className="w-10 h-10 rounded-full bg-gradient-to-br from-[#3B82F6] to-[#1D4ED8] border border-[#93C5FD]/50 shadow-[0_0_18px_rgba(59,130,246,0.55)] flex items-center justify-center active:rotate-180 transition-transform duration-300 z-10 cursor-pointer"
+                >
+                  <ArrowRightLeft className="w-4 h-4 text-white" />
+                </button>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setMobilePicker('to')}
+                className="text-right min-w-0 cursor-pointer"
+              >
+                <span className="text-[11px] font-semibold tracking-wider text-[#38BDF8] uppercase block">
+                  To
+                </span>
+                <span className="text-3xl font-bold text-white leading-tight mt-0.5 block">
+                  {searchTo}
+                </span>
+                <span className="text-sm font-medium text-white/90 truncate block">
+                  {CITIES[searchTo] || searchTo}
+                </span>
+                <span className="text-[11px] text-slate-400 truncate block">
+                  {getAirportSubtext(searchTo).replace(`${searchTo}, `, '')}
+                </span>
+              </button>
+            </div>
+
+            {/* Boarding-Pass Perforation Divider */}
+            <div className="relative my-4 flex items-center">
+              <span className="w-4 h-4 rounded-full bg-[#091636] -ml-6 border-r border-white/15 shrink-0" />
+              <div className="flex-1 border-t border-dashed border-white/20 mx-1" />
+              <span className="w-4 h-4 rounded-full bg-[#091636] -mr-6 border-l border-white/15 shrink-0" />
+            </div>
+
+            {/* Departure (& Return) + Travellers Inset Box */}
+            <div className={`bg-[#162752]/60 border border-white/10 rounded-2xl grid ${tripType === 'Round Trip' ? 'grid-cols-3' : 'grid-cols-2'} divide-x divide-white/10`}>
+              <button
+                type="button"
+                onClick={() => setMobilePicker('depart')}
+                className="p-3 text-left min-w-0 cursor-pointer"
+              >
+                <span className="text-[10px] font-semibold tracking-wider text-slate-400 uppercase block">
+                  Departure
+                </span>
+                <span className="text-[15px] font-bold text-white mt-0.5 block whitespace-nowrap">
+                  {departureDate ? format(departureDate, "d MMM ''yy") : 'Select'}
+                </span>
+                <span className="text-[11px] text-slate-400 block truncate">
+                  {departureDate ? format(departureDate, 'EEEE') : 'Pick date'}
+                </span>
+              </button>
+
+              {tripType === 'Round Trip' && (
+                <button
+                  type="button"
+                  onClick={() => setMobilePicker('return')}
+                  className="p-3 text-left min-w-0 cursor-pointer"
+                >
+                  <span className="text-[10px] font-semibold tracking-wider text-slate-400 uppercase block">
+                    Return
+                  </span>
+                  <span className="text-[15px] font-bold text-white mt-0.5 block whitespace-nowrap">
+                    {returnDate ? format(returnDate, "d MMM ''yy") : 'Add'}
+                  </span>
+                  <span className="text-[11px] text-slate-400 block truncate">
+                    {returnDate ? format(returnDate, 'EEEE') : 'Optional'}
+                  </span>
+                </button>
+              )}
+
+              <button
+                type="button"
+                onClick={() => setMobilePicker('travellers')}
+                className="p-3 text-left min-w-0 cursor-pointer"
+              >
+                <span className="text-[10px] font-semibold tracking-wider text-slate-400 uppercase block truncate">
+                  Travellers &amp; Class
+                </span>
+                <span className="text-[15px] font-bold text-white mt-0.5 block whitespace-nowrap">
+                  {adults + children + infants} {adults + children + infants === 1 ? 'Adult' : 'Pax'}
+                </span>
+                <span className="text-[11px] text-slate-400 block truncate">
+                  {cabinClass}
+                </span>
+              </button>
+            </div>
+
+            {/* Filter & Highlight Chips */}
+            <div className="flex flex-wrap items-center gap-2 mt-3.5">
+              <button
+                type="button"
+                onClick={() => setIsDirectOnly((prev) => !prev)}
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition border cursor-pointer ${
+                  isDirectOnly
+                    ? 'bg-[#0E3A4A]/70 border-[#38BDF8]/45 text-[#7DD3FC]'
+                    : 'bg-white/5 border-white/15 text-slate-300'
+                }`}
+              >
+                {isDirectOnly && <Check className="w-3.5 h-3.5" />}
+                <span>Direct flights</span>
+              </button>
+
+              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#42321B]/70 border border-[#FBBF24]/50 text-[#FCD34D] text-xs font-medium">
+                <Star className="w-3 h-3 fill-[#FBBF24]" />
+                <span>Series Fares available</span>
+              </span>
+            </div>
+
+            {/* Primary Search CTA */}
+            <button
+              type="button"
+              onClick={handleSearch}
+              className="w-full mt-4 h-12 rounded-2xl bg-gradient-to-r from-[#0EA5E9] via-[#2563EB] to-[#1D4ED8] text-white text-base font-semibold flex items-center justify-center gap-2 shadow-[0_8px_24px_rgba(37,99,235,0.45)] hover:brightness-110 active:scale-[0.98] transition cursor-pointer"
+            >
+              <span>Search Flights</span>
+              <ArrowRight className="w-5 h-5" />
+            </button>
+          </div>
+          ) : (
+            <div className="bg-[#0F1E42]/80 backdrop-blur-xl border border-white/15 rounded-3xl p-6 text-center shadow-[0_20px_50px_rgba(0,0,0,0.45)] relative overflow-hidden">
+              <div className="pointer-events-none absolute -top-12 -right-12 w-40 h-40 rounded-full bg-sky-500/20 blur-2xl" />
+              <div className="pointer-events-none absolute -bottom-12 -left-12 w-40 h-40 rounded-full bg-indigo-500/20 blur-2xl" />
+
+              <div className="relative z-10 flex flex-col items-center">
+                <div className="relative w-16 h-16 rounded-2xl bg-gradient-to-br from-[#2563EB]/30 to-[#0EA5E9]/20 border border-sky-300/35 flex items-center justify-center shadow-[0_0_24px_rgba(56,189,248,0.3)] mb-4">
+                  {activeTab === 'Hotels' ? (
+                    <Building2 className="w-8 h-8 text-[#38BDF8]" />
+                  ) : (
+                    <Briefcase className="w-8 h-8 text-[#38BDF8]" />
+                  )}
+                  <span className="absolute -top-2 -right-2 px-2 py-0.5 rounded-full bg-gradient-to-r from-amber-400 to-orange-500 text-[#060D21] text-[9px] font-extrabold uppercase tracking-wider shadow">
+                    Soon
+                  </span>
+                </div>
+
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-[#7DD3FC] text-[11px] font-semibold mb-2.5">
+                  <Sparkles className="w-3 h-3 text-amber-300" />
+                  <span>Launching in Phase 2</span>
+                </span>
+
+                <h3 className="text-xl font-bold text-white leading-snug">
+                  {activeTab === 'Hotels' ? 'Curated Hotel Stays' : 'Holiday Packages'}
+                  <span className="block text-[#38BDF8] text-base font-semibold mt-0.5">
+                    Coming Very Soon
+                  </span>
+                </h3>
+
+                <p className="text-xs text-slate-300/85 leading-relaxed mt-2.5 max-w-[270px]">
+                  {activeTab === 'Hotels'
+                    ? 'Verified luxury hotels, boutique stays & instant vouchers across India and worldwide are almost ready.'
+                    : 'All-inclusive flight + hotel + sightseeing holiday itineraries crafted at exclusive series rates.'}
+                </p>
+
+                <div className="flex flex-wrap items-center justify-center gap-2 mt-4">
+                  <span className="px-2.5 py-1 rounded-full bg-white/8 border border-white/10 text-[11px] text-slate-200 font-medium">
+                    Instant Confirmations
+                  </span>
+                  <span className="px-2.5 py-1 rounded-full bg-white/8 border border-white/10 text-[11px] text-slate-200 font-medium">
+                    Zero Hidden Fees
+                  </span>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('Flights')}
+                  className="w-full mt-5 h-11 rounded-2xl bg-gradient-to-r from-[#0EA5E9] via-[#2563EB] to-[#1D4ED8] text-white text-sm font-semibold flex items-center justify-center gap-2 shadow-[0_8px_24px_rgba(37,99,235,0.45)] hover:brightness-110 active:scale-[0.98] transition cursor-pointer"
+                >
+                  <Plane className="w-4 h-4" />
+                  <span>Book Flights Now</span>
+                  <ArrowRight className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* 5. Featured Dream Destinations */}
+        <section className="mt-5 relative z-10">
+          <div className="px-4 mb-2.5 flex items-center gap-2">
+            <Sparkles className="w-4 h-4 text-[#FBBF24]" />
+            <h2 className="text-base font-bold text-white">Featured Dream Destinations</h2>
+          </div>
+
+          <div className="flex gap-3 overflow-x-auto px-4 pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            {topFlightRoutes.slice(0, 6).map((route: any, idx: number) => (
+              <button
+                key={`${route.codeFrom}-${route.codeTo}-${idx}`}
+                type="button"
+                onClick={() => {
+                  if (route.codeFrom) setSearchFrom(route.codeFrom);
+                  if (route.codeTo) setSearchTo(route.codeTo);
+                }}
+                className="min-w-[185px] shrink-0 text-left bg-[#0F1E42]/75 backdrop-blur-md border border-white/15 rounded-2xl px-3.5 py-3 hover:border-[#38BDF8]/40 transition cursor-pointer"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1.5 text-sm font-bold text-white whitespace-nowrap">
+                    {route.codeFrom}
+                    <Plane className="w-3 h-3 text-[#38BDF8]" />
+                    {route.codeTo}
+                  </span>
+                  {route.price ? (
+                    <span className="text-sm font-bold text-[#38BDF8] whitespace-nowrap">
+                      ₹{Number(route.price).toLocaleString('en-IN')}
+                    </span>
+                  ) : null}
+                </div>
+                <p className="text-xs text-slate-400 mt-1 truncate">
+                  {route.from} → {route.to}
+                </p>
+              </button>
+            ))}
+          </div>
+        </section>
+
+        {/* Mobile Picker Modals (Reusing existing CityPicker / CustomCalendar / TravellerPicker) */}
+        {mobilePicker && (
+          <div
+            className="fixed inset-0 z-[260] bg-slate-950/70 backdrop-blur-[2px] flex items-center justify-center p-4"
+            onClick={() => setMobilePicker(null)}
+          >
+            <div onClick={(e) => e.stopPropagation()} className="w-full max-w-[360px] flex justify-center">
+              {mobilePicker === 'from' && (
+                <CityPicker
+                  value={searchFrom}
+                  onChange={(c) => {
+                    setSearchFrom(c);
+                    setMobilePicker(null);
+                  }}
+                  onClose={() => setMobilePicker(null)}
+                  title="FROM"
+                />
+              )}
+              {mobilePicker === 'to' && (
+                <CityPicker
+                  value={searchTo}
+                  onChange={(c) => {
+                    setSearchTo(c);
+                    setMobilePicker(null);
+                  }}
+                  onClose={() => setMobilePicker(null)}
+                  title="TO"
+                />
+              )}
+              {mobilePicker === 'depart' && (
+                <CustomCalendar
+                  startDate={departureDate}
+                  endDate={null}
+                  isOneWay={true}
+                  onChange={(start) => {
+                    if (start) setDepartureDate(start);
+                    setMobilePicker(tripType === 'Round Trip' ? 'return' : null);
+                  }}
+                  onClose={() => setMobilePicker(null)}
+                  origin={searchFrom}
+                  destination={searchTo}
+                />
+              )}
+              {mobilePicker === 'return' && (
+                <CustomCalendar
+                  startDate={departureDate}
+                  endDate={returnDate}
+                  isOneWay={false}
+                  onChange={(start, end) => {
+                    if (start) setDepartureDate(start);
+                    if (end) setReturnDate(end);
+                    setMobilePicker(null);
+                  }}
+                  onClose={() => setMobilePicker(null)}
+                  origin={searchFrom}
+                  destination={searchTo}
+                />
+              )}
+              {mobilePicker === 'travellers' && (
+                <TravellerPicker
+                  adults={adults}
+                  children={children}
+                  infants={infants}
+                  cabinClass={cabinClass}
+                  onChange={(a, c, i, cabin) => {
+                    setAdults(a);
+                    setChildren(c);
+                    setInfants(i);
+                    setCabinClass(cabin);
+                  }}
+                  onClose={() => setMobilePicker(null)}
+                />
+              )}
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* ==================== DESKTOP VIEW (>= sm) ==================== */}
+      <div className="hidden sm:block">
       {/* Massive Hero Section */}
       <div className={`relative min-h-screen flex flex-col justify-center ${activeFestiveBanner && activeFestiveBanner.showTopStrip && !isBannerDismissed ? 'pt-28 sm:pt-28 lg:pt-26' : 'pt-24 sm:pt-24 lg:pt-20'} pb-24 sm:pb-12 bg-[#00224f]`}>
         
@@ -1256,29 +1776,40 @@ export default function LandingPage() {
                 </div>
               </div>
             ) : (
-              <div className="flex flex-col items-center justify-center py-16 text-center animate-fade-in-up">
-                 <div className="w-24 h-24 mb-6 bg-blue-50 rounded-full flex items-center justify-center">
-                    <Building2 className="text-blue-300" size={48} />
+              <div className="flex flex-col items-center justify-center py-12 text-center animate-fade-in-up">
+                 <div className="w-20 h-20 mb-5 bg-sky-500/15 border border-sky-300/30 rounded-3xl flex items-center justify-center shadow-[0_0_24px_rgba(56,189,248,0.25)]">
+                    <Building2 className="text-sky-300" size={38} />
                  </div>
-                 <h2 className="text-3xl font-black text-gray-900 mb-2">{activeTab} is Coming Soon!</h2>
-                 <p className="text-lg text-gray-500 font-medium max-w-md mx-auto">We are currently building this module. It will be available in the next phase of TrippeChalo India.</p>
+                 <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-sky-200 text-xs font-bold mb-3">
+                   <Sparkles size={13} className="text-amber-300" /> Coming Soon
+                 </span>
+                 <h2 className="text-3xl font-black text-white mb-2">{activeTab} is Launching Soon!</h2>
+                 <p className="text-sm text-slate-300 font-medium max-w-md mx-auto mb-6">
+                   We are currently crafting verified inventory and exclusive series fares for {activeTab.toLowerCase()}. Meanwhile, explore live domestic &amp; international flights!
+                 </p>
+                 <button
+                   type="button"
+                   onClick={() => setActiveTab('Flights')}
+                   className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-gradient-to-r from-[#2563eb] to-[#0ea5e9] text-white font-bold text-sm shadow-lg cursor-pointer"
+                 >
+                   <Plane size={16} />
+                   <span>Switch to Flights</span>
+                 </button>
               </div>
             )}
 
             {/* Massive Search Button Overlapping Bottom */}
+            {activeTab === 'Flights' && (
             <div className="absolute -bottom-6 sm:-bottom-7 left-1/2 -translate-x-1/2 z-10 w-[90%] sm:w-auto">
               <button 
                 onClick={handleSearch} 
-                className={`w-full sm:w-auto px-10 md:px-16 py-3.5 sm:py-4 rounded-full text-white font-black text-sm md:text-lg tracking-wider uppercase transition-all duration-300 hover:scale-105 active:scale-95 flex items-center justify-center gap-3 ring-4 ring-[#0b1938] border border-sky-300/30 shadow-[0_14px_36px_rgba(14,165,233,0.4)] hover:shadow-[0_18px_44px_rgba(14,165,233,0.6)] ${
-                  activeTab === 'Hotels' && user?.roles?.includes('B2B_AGENT')
-                    ? 'bg-gradient-to-r from-orange-500 via-amber-500 to-orange-600' 
-                    : 'bg-gradient-to-r from-[#2563eb] via-[#3b82f6] to-[#0ea5e9] bg-[length:200%_auto] hover:bg-right'
-                }`}
+                className="w-full sm:w-auto px-10 md:px-16 py-3.5 sm:py-4 rounded-full text-white font-black text-sm md:text-lg tracking-wider uppercase transition-all duration-300 hover:scale-105 active:scale-95 flex items-center justify-center gap-3 ring-4 ring-[#0b1938] border border-sky-300/30 shadow-[0_14px_36px_rgba(14,165,233,0.4)] hover:shadow-[0_18px_44px_rgba(14,165,233,0.6)] bg-gradient-to-r from-[#2563eb] via-[#3b82f6] to-[#0ea5e9] bg-[length:200%_auto] hover:bg-right"
               >
                 <Search size={20} strokeWidth={2.8} className="shrink-0" />
-                <span>{activeTab === 'Hotels' ? 'SEARCH HOTELS' : 'SEARCH FLIGHTS'}</span>
+                <span>SEARCH FLIGHTS</span>
               </button>
             </div>
+            )}
             </div>
           </div>
           
@@ -1443,52 +1974,245 @@ export default function LandingPage() {
         </div>
       )}
 
-      {/* Top Flight Routes Section */}
-      <div className="bg-gradient-to-b from-white via-slate-50/50 to-blue-50/40 py-16 md:py-24 w-full overflow-hidden relative">
-        {/* Subtle Map Background */}
-        <div className="absolute inset-0 bg-[url('https://upload.wikimedia.org/wikipedia/commons/8/80/World_map_-_low_resolution.svg')] bg-center bg-no-repeat bg-cover opacity-[0.045] pointer-events-none"></div>
-        
-        <div className="max-w-7xl mx-auto px-6 relative z-10">
-          <div className="text-center mb-12 md:mb-14">
-            <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-blue-50 border border-blue-100 text-blue-700 text-xs font-bold uppercase tracking-wider mb-3">
-              <Plane size={13} /> Popular Corridors
-            </span>
-            <h2 className="text-3xl md:text-4xl font-black text-slate-900 mb-2.5 tracking-tight">Top Flight Routes</h2>
-            <p className="text-slate-500 font-medium text-sm md:text-base max-w-xl mx-auto">Most booked domestic & international destinations across our platform</p>
-          </div>
-          
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 max-w-6xl mx-auto">
-            {topFlightRoutes.map((route, i) => (
-              <div 
-                key={i}
-                className="group flex items-center gap-4 bg-white/95 backdrop-blur-sm border border-slate-200/80 hover:border-blue-300 shadow-sm hover:shadow-xl hover:shadow-blue-900/5 hover:-translate-y-1 p-4 rounded-2xl transition-all duration-300"
-              >
-                <div className="w-16 h-16 md:w-18 md:h-18 rounded-xl overflow-hidden shrink-0 shadow-sm bg-slate-100 relative ring-1 ring-slate-200/60">
-                  <img src={route.img} alt={route.to} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" />
-                </div>
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-2 text-slate-900 font-extrabold text-base leading-snug">
-                    <span className="truncate">{route.from}</span>
-                    <Plane size={14} className="text-blue-600 rotate-90 shrink-0 group-hover:translate-x-0.5 transition-transform" />
-                    <span className="truncate">{route.to}</span>
-                  </div>
-                  <div className="mt-2 flex items-center gap-2 flex-wrap">
-                    <span className="inline-flex items-center whitespace-nowrap bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-100 text-blue-700 px-2 py-0.5 rounded-md font-mono font-bold text-[11px] tracking-wide">
-                      {route.codeFrom} → {route.codeTo}
-                    </span>
-                    {route.landmark && (
-                      <span className="text-xs text-slate-500 font-medium truncate" title={route.landmark}>
-                        {route.landmark}
-                      </span>
-                    )}
-                  </div>
-                </div>
-                <ArrowRight size={16} className="text-slate-300 group-hover:text-blue-600 group-hover:translate-x-1 transition-all shrink-0" />
-              </div>
-            ))}
-          </div>
-        </div>
       </div>
+
+      {/* Top Flight Routes Section */}
+      {(() => {
+        const INTL_CODES = new Set(['DXB', 'SHJ', 'AUH', 'BKK', 'DMK', 'LHR', 'SYD', 'BNE', 'AKL', 'DPS', 'SIN', 'KUL', 'DOH']);
+        const isIntlRoute = (r: any) => INTL_CODES.has(String(r?.codeFrom || '').toUpperCase()) || INTL_CODES.has(String(r?.codeTo || '').toUpperCase());
+        const hasDomestic = topFlightRoutes.some((r) => !isIntlRoute(r));
+        const hasIntl = topFlightRoutes.some((r) => isIntlRoute(r));
+        const mobileRoutes = topFlightRoutes.filter((r) => {
+          if (routeFilter === 'DOMESTIC') return !isIntlRoute(r);
+          if (routeFilter === 'INTERNATIONAL') return isIntlRoute(r);
+          return true;
+        });
+        const handleSelectRoute = (route: any) => {
+          if (route?.codeFrom) setSearchFrom(route.codeFrom);
+          if (route?.codeTo) setSearchTo(route.codeTo);
+          setActiveTab('Flights');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+
+        return (
+          <>
+            {/* ========== MOBILE BENTO TOP FLIGHT ROUTES (< sm) ========== */}
+            <section className="sm:hidden bg-[#F8FAFC] pb-8 relative overflow-hidden">
+              {/* 1. Section Header */}
+              <div className="px-4 pt-6 pb-3">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#EFF6FF] border border-[#BFDBFE]/50 text-[#0066FF] text-[11px] font-bold tracking-wider uppercase mb-2">
+                  <Plane className="w-3.5 h-3.5" />
+                  <span>Popular Corridors</span>
+                </span>
+                <h2 className="text-2xl font-extrabold text-[#0F172A] tracking-tight leading-tight">
+                  Top Flight Routes
+                </h2>
+                <p className="text-xs text-[#64748B] font-medium mt-1">
+                  Most booked domestic &amp; international corridors across our platform
+                </p>
+              </div>
+
+              {/* 2. Dynamic Filter Chips (only rendered when dataset contains multiple scopes) */}
+              {hasDomestic && hasIntl && (
+                <div className="flex gap-2 overflow-x-auto px-4 pb-3.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                  {[
+                    { id: 'ALL', label: 'All Routes' },
+                    { id: 'DOMESTIC', label: 'Domestic' },
+                    { id: 'INTERNATIONAL', label: 'International' },
+                  ].map((chip) => {
+                    const isActive = routeFilter === chip.id;
+                    return (
+                      <button
+                        key={chip.id}
+                        type="button"
+                        onClick={() => setRouteFilter(chip.id as 'ALL' | 'DOMESTIC' | 'INTERNATIONAL')}
+                        className={`px-4 py-1.5 rounded-full text-xs shrink-0 flex items-center gap-1 transition cursor-pointer ${
+                          isActive
+                            ? 'bg-[#0066FF] text-white shadow-sm font-semibold'
+                            : 'bg-[#EEF2F6] text-[#475569] hover:bg-[#E2E8F0] font-medium'
+                        }`}
+                      >
+                        <span>{chip.label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+
+              {/* 3. Dynamic Bento Grid */}
+              {mobileRoutes.length === 0 ? (
+                <div className="mx-4 bg-white border border-[#E2E8F0] rounded-2xl p-6 text-center text-xs text-[#64748B] font-medium">
+                  No routes found under this filter.
+                </div>
+              ) : (
+                <>
+                  {/* Featured Hero Card (routes[0]) */}
+                  {(() => {
+                    const hero = mobileRoutes[0];
+                    const hasHeroImg = Boolean(hero?.img);
+                    const heroMeta = [
+                      hero?.landmark,
+                      hero?.duration,
+                      hero?.count ? `${hero.count}+ Bookings` : null,
+                    ].filter(Boolean);
+                    return (
+                      <div
+                        onClick={() => handleSelectRoute(hero)}
+                        className="mx-4 mb-4 rounded-2xl overflow-hidden relative shadow-md group border border-[#E2E8F0] cursor-pointer aspect-[16/9] bg-gradient-to-br from-[#060D21] to-[#1D4ED8]"
+                      >
+                        {hasHeroImg && (
+                          <img
+                            src={hero.img}
+                            alt={hero.to}
+                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                          />
+                        )}
+                        <div className="bg-gradient-to-t from-black/85 via-black/40 to-transparent absolute inset-0" />
+
+                        {/* Top Overlay Badges (conditional) */}
+                        <div className="absolute top-3 inset-x-3 flex items-center justify-between gap-2">
+                          <span className="bg-white/90 backdrop-blur-md text-[#0F172A] text-[10px] font-bold px-2.5 py-1 rounded-lg border border-white/20 uppercase tracking-wide truncate">
+                            {hero.count ? `#1 Most Booked • ${hero.from} → ${hero.to}` : `${hero.from} → ${hero.to}`}
+                          </span>
+                          {hero.price && (
+                            <span className="bg-white text-[#0066FF] text-xs font-bold px-2.5 py-1 rounded-lg shadow-sm shrink-0">
+                              From ₹{Number(hero.price).toLocaleString('en-IN')}
+                            </span>
+                          )}
+                        </div>
+
+                        {/* Bottom Overlay */}
+                        <div className="absolute bottom-3 inset-x-3 flex items-end justify-between gap-3">
+                          <div className="min-w-0">
+                            <h3 className="text-base font-bold text-white leading-tight truncate flex items-center gap-1.5">
+                              <span>{hero.from} ({hero.codeFrom})</span>
+                              <Plane className="w-3.5 h-3.5 shrink-0" />
+                              <span>{hero.to} ({hero.codeTo})</span>
+                            </h3>
+                            {heroMeta.length > 0 && (
+                              <p className="text-[11px] text-white/85 mt-0.5 truncate">
+                                {heroMeta.join(' • ')}
+                              </p>
+                            )}
+                          </div>
+                          <span className="bg-white hover:bg-slate-50 text-[#0066FF] text-xs font-bold px-3 py-1.5 rounded-xl shadow-sm shrink-0">
+                            Book Now →
+                          </span>
+                        </div>
+                      </div>
+                    );
+                  })()}
+
+                  {/* Two-Column Visual Grid (routes.slice(1, 3)) */}
+                  {mobileRoutes.length > 1 && (
+                    <div className="grid grid-cols-2 gap-3 mx-4">
+                      {mobileRoutes.slice(1, 3).map((route: any, idx: number) => {
+                        const subMeta = [route?.landmark, route?.duration].filter(Boolean);
+                        return (
+                          <div
+                            key={`${route.codeFrom}-${route.codeTo}-grid-${idx}`}
+                            onClick={() => handleSelectRoute(route)}
+                            className="bg-white border border-[#E2E8F0] rounded-2xl overflow-hidden shadow-sm flex flex-col cursor-pointer active:scale-[0.98] transition"
+                          >
+                            <div className="h-28 w-full relative bg-gradient-to-br from-[#060D21] to-[#1D4ED8] overflow-hidden">
+                              {route.img && (
+                                <img
+                                  src={route.img}
+                                  alt={route.to}
+                                  className="w-full h-full object-cover"
+                                />
+                              )}
+                              <span className="bg-[#EFF6FF] text-[#0066FF] text-[9px] font-bold px-2 py-0.5 rounded-md absolute top-2 left-2 border border-[#BFDBFE]/50 inline-flex items-center gap-1">
+                                <span>{route.codeFrom}</span>
+                                <Plane className="w-2.5 h-2.5" />
+                                <span>{route.codeTo}</span>
+                              </span>
+                            </div>
+
+                            <div className="p-3 flex-1 flex flex-col justify-between">
+                              <div>
+                                <h4 className="text-sm font-bold text-[#0F172A] leading-snug truncate">
+                                  {route.from} to {route.to}
+                                </h4>
+                                {subMeta.length > 0 && (
+                                  <p className="text-[11px] text-[#64748B] truncate mt-0.5">
+                                    {subMeta.join(' • ')}
+                                  </p>
+                                )}
+                              </div>
+                              <div className="mt-2.5 flex items-center justify-between gap-1">
+                                {route.price ? (
+                                  <span className="text-[11px] font-bold text-[#0F172A]">
+                                    From ₹{Number(route.price).toLocaleString('en-IN')}
+                                  </span>
+                                ) : (
+                                  <span className="text-[10px] font-semibold text-[#64748B]">
+                                    {route.count ? `${route.count}+ Bookings` : 'View Fares'}
+                                  </span>
+                                )}
+                                <span className="text-[11px] font-bold text-[#0066FF] shrink-0">
+                                  Book Flight ›
+                                </span>
+                              </div>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </>
+              )}
+            </section>
+
+            {/* ========== DESKTOP TOP FLIGHT ROUTES (>= sm) ========== */}
+            <div className="hidden sm:block bg-gradient-to-b from-white via-slate-50/50 to-blue-50/40 py-16 md:py-24 w-full overflow-hidden relative">
+              {/* Subtle Map Background */}
+              <div className="absolute inset-0 bg-[url('https://upload.wikimedia.org/wikipedia/commons/8/80/World_map_-_low_resolution.svg')] bg-center bg-no-repeat bg-cover opacity-[0.045] pointer-events-none"></div>
+              
+              <div className="max-w-7xl mx-auto px-6 relative z-10">
+                <div className="text-center mb-12 md:mb-14">
+                  <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-blue-50 border border-blue-100 text-blue-700 text-xs font-bold uppercase tracking-wider mb-3">
+                    <Plane size={13} /> Popular Corridors
+                  </span>
+                  <h2 className="text-3xl md:text-4xl font-black text-slate-900 mb-2.5 tracking-tight">Top Flight Routes</h2>
+                  <p className="text-slate-500 font-medium text-sm md:text-base max-w-xl mx-auto">Most booked domestic & international destinations across our platform</p>
+                </div>
+                
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 max-w-6xl mx-auto">
+                  {topFlightRoutes.map((route, i) => (
+                    <div 
+                      key={i}
+                      className="group flex items-center gap-4 bg-white/95 backdrop-blur-sm border border-slate-200/80 hover:border-blue-300 shadow-sm hover:shadow-xl hover:shadow-blue-900/5 hover:-translate-y-1 p-4 rounded-2xl transition-all duration-300"
+                    >
+                      <div className="w-16 h-16 md:w-18 md:h-18 rounded-xl overflow-hidden shrink-0 shadow-sm bg-slate-100 relative ring-1 ring-slate-200/60">
+                        <img src={route.img} alt={route.to} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" />
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center gap-2 text-slate-900 font-extrabold text-base leading-snug">
+                          <span className="truncate">{route.from}</span>
+                          <Plane size={14} className="text-blue-600 rotate-90 shrink-0 group-hover:translate-x-0.5 transition-transform" />
+                          <span className="truncate">{route.to}</span>
+                        </div>
+                        <div className="mt-2 flex items-center gap-2 flex-wrap">
+                          <span className="inline-flex items-center whitespace-nowrap bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-100 text-blue-700 px-2 py-0.5 rounded-md font-mono font-bold text-[11px] tracking-wide">
+                            {route.codeFrom} → {route.codeTo}
+                          </span>
+                          {route.landmark && (
+                            <span className="text-xs text-slate-500 font-medium truncate" title={route.landmark}>
+                              {route.landmark}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                      <ArrowRight size={16} className="text-slate-300 group-hover:text-blue-600 group-hover:translate-x-1 transition-all shrink-0" />
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </>
+        );
+      })()}
 
       {/* Global Network 3D Globe Section */}
       <div
@@ -1552,7 +2276,9 @@ export default function LandingPage() {
           {/* Globe — fills available column width */}
           <div className="w-full md:w-1/2 flex justify-center items-center py-4">
             <div className="w-full" style={{ maxWidth: 480 }}>
-              <InteractiveGlobe />
+              <Suspense fallback={<div className="w-full aspect-square max-w-[440px] rounded-full bg-white/5 animate-pulse mx-auto" />}>
+                <InteractiveGlobe />
+              </Suspense>
             </div>
           </div>
 
@@ -1741,8 +2467,19 @@ export default function LandingPage() {
         </div>
       </footer>
 
-      {/* AI Chat Bot (hidden from UI while in development) */}
-      {false && <ChatBot />}
+      {/* Floating Scroll-to-Top Button */}
+      {isScrolled && (
+        <button
+          type="button"
+          onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+          aria-label="Scroll to top"
+          className="fixed bottom-20 lg:bottom-6 right-4 lg:right-6 z-[90] w-11 h-11 rounded-full bg-gradient-to-br from-[#0EA5E9] to-[#2563EB] hover:from-[#0284C7] hover:to-[#1D4ED8] text-white shadow-[0_8px_24px_rgba(37,99,235,0.45)] border border-white/25 flex items-center justify-center transition-all duration-200 hover:-translate-y-0.5 active:scale-95 cursor-pointer"
+        >
+          <ArrowUp className="w-5 h-5" />
+        </button>
+      )}
+
+      {/* AI Chat Bot placeholder removed to keep LandingPage chunk light */}
     </div>
   );
 }

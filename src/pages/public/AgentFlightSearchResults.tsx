@@ -1080,7 +1080,7 @@ export default function AgentFlightSearchResults(props: any) {
               <ArrowLeft size={20} />
             </button>
             <div className="flex items-center justify-center shrink-0">
-              <img src="/tg-favicon.svg" alt="TrippeChalo India" className="w-8 h-8 sm:w-10 sm:h-10" crossOrigin="anonymous" />
+              <img src="/trippechalo-logo-icon.png" alt="TrippeChalo India" className="w-8 h-8 sm:w-10 sm:h-10" crossOrigin="anonymous" />
             </div>
             <div className="min-w-0">
               <span className="text-sm sm:text-xl font-black text-[#0c1a40] tracking-tight uppercase flex items-center gap-1 sm:gap-1.5 whitespace-nowrap">TRIPPE<span className="text-blue-600">CHALO</span><span className="text-[9px] sm:text-[10px] bg-orange-500 text-white font-black px-1 sm:px-1.5 py-0.5 rounded tracking-wide">INDIA</span></span>

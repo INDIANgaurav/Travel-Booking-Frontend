@@ -185,7 +185,7 @@ export default function WalletPage() {
         currency: orderData.currency,
         name: 'TrippeChalo India Wallet',
         description: 'Wallet Top-up',
-        image: '/tg-favicon.svg',
+        image: '/trippechalo-logo-icon.png',
         order_id: orderData.orderId,
         handler: async function (response: any) {
           try {

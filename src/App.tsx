@@ -3,45 +3,47 @@ import { useSelector, useDispatch } from 'react-redux'
 import { useEffect, Suspense, lazy } from 'react'
 import {  selectIsAuthenticated, selectCurrentUser, selectShowAgentOnboarding, logout, logoutUserThunk, updateToken, updateProfileData } from './store/authSlice'
 
-// Core Public Pages & Layouts (Fast Initial Load)
-import LandingPage from './pages/public/LandingPage'
-import DashboardLayout from './layouts/DashboardLayout'
-import FlightTicket from './pages/dashboard/user/FlightTicket'
-import FlightInvoice from './pages/dashboard/user/FlightInvoice'
-import PlaceholderPage from './pages/dashboard/user/PlaceholderPage'
-import SearchResultsPage from './pages/dashboard/user/SearchResultsPage'
+// Core Shell Components
 import GlobalMobileBottomNav from './components/layout/GlobalMobileBottomNav'
 import NetworkStatus from './components/common/NetworkStatus'
-import Loader from './components/common/Loader'
+import PageSkeleton from './components/common/PageSkeleton'
 import ErrorBoundary from './components/common/ErrorBoundary'
 
-import BookingsPage from './pages/dashboard/user/BookingsPage'
-import ProfilePage from './pages/dashboard/user/ProfilePage'
-import WalletPage from './pages/dashboard/user/WalletPage'
-import WishlistPage from './pages/dashboard/user/WishlistPage'
-import PropertiesPage from './pages/dashboard/user/PropertiesPage'
-import FlightSearchResults from './pages/public/FlightSearchResults'
-import FlightBookingPage from './pages/public/FlightBookingPage'
-import ForgotPasswordPage from './pages/public/ForgotPasswordPage'
-import ResetPasswordPage from './pages/public/ResetPasswordPage'
-import PartnerConnect from './pages/dashboard/partner/PartnerConnect'
-import HotelSearchResults from './pages/public/HotelSearchResults'
-import HotelDetailsPage from './pages/public/HotelDetailsPage'
-import HotelCheckout from './pages/public/HotelCheckout'
-import HotelBookingSuccess from './pages/public/HotelBookingSuccess'
-import PendingApprovalPage from './pages/public/PendingApprovalPage'
-import FeatureComingSoonPage from './pages/public/FeatureComingSoonPage'
-import InactiveAccountPage from './pages/public/InactiveAccountPage'
-import AgentSignUpPage from './pages/public/AgentSignUpPage'
-import RetailAgentLoginPage from './pages/public/RetailAgentLoginPage'
-import DynamicPageViewer from './pages/public/DynamicPageViewer'
+// Lazy-Loaded Public Pages & Layouts
+const LandingPage = lazy(() => import('./pages/public/LandingPage'))
+const DashboardLayout = lazy(() => import('./layouts/DashboardLayout'))
+const FlightTicket = lazy(() => import('./pages/dashboard/user/FlightTicket'))
+const FlightInvoice = lazy(() => import('./pages/dashboard/user/FlightInvoice'))
+const PlaceholderPage = lazy(() => import('./pages/dashboard/user/PlaceholderPage'))
+const SearchResultsPage = lazy(() => import('./pages/dashboard/user/SearchResultsPage'))
 
-// Layouts
-import B2BDashboardLayout from './layouts/B2BDashboardLayout'
-import SupplierDashboardLayout from './layouts/SupplierDashboardLayout'
-import AdminLayout from './layouts/AdminLayout'
-import SubAdminLayout from './layouts/SubAdminLayout'
-import AgentLayout from './layouts/AgentLayout'
+const BookingsPage = lazy(() => import('./pages/dashboard/user/BookingsPage'))
+const ProfilePage = lazy(() => import('./pages/dashboard/user/ProfilePage'))
+const WalletPage = lazy(() => import('./pages/dashboard/user/WalletPage'))
+const WishlistPage = lazy(() => import('./pages/dashboard/user/WishlistPage'))
+const PropertiesPage = lazy(() => import('./pages/dashboard/user/PropertiesPage'))
+const FlightSearchResults = lazy(() => import('./pages/public/FlightSearchResults'))
+const FlightBookingPage = lazy(() => import('./pages/public/FlightBookingPage'))
+const ForgotPasswordPage = lazy(() => import('./pages/public/ForgotPasswordPage'))
+const ResetPasswordPage = lazy(() => import('./pages/public/ResetPasswordPage'))
+const PartnerConnect = lazy(() => import('./pages/dashboard/partner/PartnerConnect'))
+const HotelSearchResults = lazy(() => import('./pages/public/HotelSearchResults'))
+const HotelDetailsPage = lazy(() => import('./pages/public/HotelDetailsPage'))
+const HotelCheckout = lazy(() => import('./pages/public/HotelCheckout'))
+const HotelBookingSuccess = lazy(() => import('./pages/public/HotelBookingSuccess'))
+const PendingApprovalPage = lazy(() => import('./pages/public/PendingApprovalPage'))
+const FeatureComingSoonPage = lazy(() => import('./pages/public/FeatureComingSoonPage'))
+const InactiveAccountPage = lazy(() => import('./pages/public/InactiveAccountPage'))
+const AgentSignUpPage = lazy(() => import('./pages/public/AgentSignUpPage'))
+const RetailAgentLoginPage = lazy(() => import('./pages/public/RetailAgentLoginPage'))
+const DynamicPageViewer = lazy(() => import('./pages/public/DynamicPageViewer'))
+
+// Lazy-Loaded Portal Layouts
+const B2BDashboardLayout = lazy(() => import('./layouts/B2BDashboardLayout'))
+const SupplierDashboardLayout = lazy(() => import('./layouts/SupplierDashboardLayout'))
+const AdminLayout = lazy(() => import('./layouts/AdminLayout'))
+const SubAdminLayout = lazy(() => import('./layouts/SubAdminLayout'))
+const AgentLayout = lazy(() => import('./layouts/AgentLayout'))
 
 // Lazy-Loaded B2B Agent Modules
 const B2BAgentHomePage = lazy(() => import('./pages/public/B2BAgentHomePage'))
@@ -132,7 +134,7 @@ const Helpdesk = lazy(() => import('./pages/dashboard/common/Helpdesk'))
 const AdminHelpdesk = lazy(() => import('./pages/dashboard/admin/AdminHelpdesk'))
 
 import { Toaster, ToastBar, toast } from 'react-hot-toast'
-import AgentOnboardingModal from './components/agent/AgentOnboardingModal'
+const AgentOnboardingModal = lazy(() => import('./components/agent/AgentOnboardingModal'))
 import { ConfirmProvider } from './context/ConfirmContext'
 
 function App() {
@@ -273,9 +275,9 @@ function App() {
             </ToastBar>
           )}
         </Toaster>
-      <AgentOnboardingModal isOpen={showAgentOnboarding} />
       <ErrorBoundary>
-      <Suspense fallback={<Loader fullScreen />}>
+      <Suspense fallback={<PageSkeleton />}>
+      {showAgentOnboarding && <AgentOnboardingModal isOpen={showAgentOnboarding} />}
       <Routes>
         {/* Partner Routes */}
         <Route path="/partner/connect" element={<PartnerConnect />} />

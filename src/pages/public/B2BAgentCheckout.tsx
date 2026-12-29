@@ -599,7 +599,7 @@ const B2BAgentCheckout: React.FC = () => {
         <div className="flex items-center gap-4 lg:gap-10 relative z-10 min-w-0">
           <div className="flex items-center gap-2 sm:gap-3 cursor-pointer group min-w-0" onClick={() => navigate('/b2b/home')}>
             <div className="flex items-center justify-center shrink-0 bg-white p-1 sm:p-1.5 rounded-xl shadow-[0_0_15px_rgba(255,255,255,0.3)] group-hover:scale-105 transition-transform">
-              <img src="/tg-favicon.svg" alt="TrippeChalo India" className="w-7 h-7 sm:w-8 sm:h-8" crossOrigin="anonymous" />
+              <img src="/trippechalo-logo-icon.png" alt="TrippeChalo India" className="w-7 h-7 sm:w-8 sm:h-8" crossOrigin="anonymous" />
             </div>
             <div className="min-w-0">
               <span className="text-sm sm:text-xl font-black text-white tracking-tight uppercase whitespace-nowrap block">TRIPPE<span className="text-blue-400">CHALO</span> <span className="text-[10px] sm:text-xs font-bold text-orange-400">INDIA</span></span>

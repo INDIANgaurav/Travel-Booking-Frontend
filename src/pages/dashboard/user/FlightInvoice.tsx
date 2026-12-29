@@ -171,7 +171,7 @@ export default function FlightInvoice({ bookingId, isModal }: { bookingId?: stri
               </div>
             </div>
             <div className="flex flex-col items-start md:items-end text-left md:text-right">
-              <img src="/trippechalo-logo.png" alt="TrippeChalo India" className="h-10 md:h-12 object-contain mb-2" />
+              <img src="/trippechalo-logo-full.png" alt="TrippeChalo India" className="h-10 md:h-12 object-contain mb-2" />
               <div className="text-[11px] text-gray-600">
                 <p className="font-black text-gray-900 uppercase text-[12px]">{platformInfo?.companyName || 'TRIPPECHALO INDIA PRIVATE LIMITED'}</p>
                 <p>{platformInfo?.officeAddress || 'First Floor, D 42, Greater Noida Expressway, Sector 108, Noida, UP - 201304'}</p>
@@ -224,7 +224,7 @@ export default function FlightInvoice({ bookingId, isModal }: { bookingId?: stri
           
           <div className="mt-8 pt-4 border-t border-gray-200 flex flex-col sm:flex-row justify-between items-center text-xs text-gray-500 gap-2">
             <div className="flex items-center gap-2">
-              <img src="/trippechalo-logo.png" alt="TrippeChalo India" className="h-6 object-contain" />
+              <img src="/trippechalo-logo-full.png" alt="TrippeChalo India" className="h-6 object-contain" />
               <span>© {new Date().getFullYear()} TrippeChalo India Private Limited. All rights reserved.</span>
             </div>
             <span className="font-semibold text-blue-600">www.trippechalo.com</span>
@@ -261,7 +261,7 @@ export default function FlightInvoice({ bookingId, isModal }: { bookingId?: stri
             <div className="w-full md:w-1/2 flex flex-col items-start md:items-end text-left md:text-right">
               {/* Company Logo */}
               <img 
-                src="/trippechalo-logo.png" 
+                src="/trippechalo-logo-full.png" 
                 alt="TrippeChalo India" 
                 className="h-10 md:h-12 object-contain mb-2" 
               />
@@ -401,7 +401,7 @@ export default function FlightInvoice({ bookingId, isModal }: { bookingId?: stri
           {/* Brand Footer with Logo */}
           <div className="mt-6 sm:mt-8 pt-4 border-t border-slate-200 flex flex-col sm:flex-row justify-between items-center text-center sm:text-left text-[11px] sm:text-xs text-gray-500 gap-2">
             <div className="flex flex-col sm:flex-row items-center gap-1.5 sm:gap-2">
-              <img src="/trippechalo-logo.png" alt="TrippeChalo India" className="h-5 sm:h-6 object-contain" />
+              <img src="/trippechalo-logo-full.png" alt="TrippeChalo India" className="h-5 sm:h-6 object-contain" />
               <span>© {new Date().getFullYear()} TrippeChalo India Private Limited. All rights reserved.</span>
             </div>
             <span className="font-bold text-blue-600 break-all">support@trippechalo.com | www.trippechalo.com</span>

@@ -80,8 +80,12 @@ const RetailAgentLoginPage: React.FC = () => {
     <div className="min-h-screen w-full overflow-x-hidden bg-[#081433] font-sans text-slate-900 flex flex-col">
       {/* Top Navigation Bar */}
       <header className="bg-[#0b1031]/95 backdrop-blur-md border-b border-white/10 px-3 sm:px-8 lg:px-14 py-3 sm:py-3.5 flex items-center justify-between gap-2 sticky top-0 z-50">
-        <Link to="/" className="flex items-center gap-1.5 sm:gap-2 min-w-0 group">
-          <Plane className="w-5 h-5 sm:w-[26px] sm:h-[26px] shrink-0 text-blue-400 group-hover:scale-105 transition-transform" />
+        <Link to="/" className="flex items-center gap-2 min-w-0 group">
+          <img
+            src="/trippechalo-logo-icon.png"
+            alt="TrippeChalo"
+            className="w-8 h-8 sm:w-9 sm:h-9 shrink-0 object-contain group-hover:scale-105 transition-transform"
+          />
           <div className="min-w-0">
             <span className="text-base sm:text-xl md:text-2xl font-black tracking-tight whitespace-nowrap text-white block leading-none">
               Trippe<span className="text-blue-400">Chalo</span>{' '}

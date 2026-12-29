@@ -194,7 +194,7 @@ export default function SupplierWalletPage() {
         currency: orderData.currency || 'INR',
         name: 'TrippeChalo Supplier Wallet',
         description: 'Supplier Account Top-up',
-        image: '/tg-favicon.svg',
+        image: '/trippechalo-logo-icon.png',
         order_id: orderData.orderId,
         handler: async function (response: any) {
           try {

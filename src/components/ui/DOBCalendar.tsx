@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Calendar as CalendarIcon, ChevronLeft, ChevronRight, ChevronDown } from 'lucide-react';
+import { Calendar as CalendarIcon, ChevronLeft, ChevronRight, ChevronDown, X } from 'lucide-react';
 import { format, startOfMonth, endOfMonth, eachDayOfInterval, getDay, isSameDay, isAfter, isBefore, addMonths, subMonths, getYear, getMonth, setYear, setMonth, parseISO } from 'date-fns';
 
 interface DOBCalendarProps {
@@ -112,9 +112,28 @@ export default function DOBCalendar({ value, onChange, minDate, maxDate, initial
       </div>
 
       {isOpen && (
-        <div className="fixed inset-0 z-[150] bg-slate-900/50 backdrop-blur-[1px] flex items-center justify-center p-4 sm:p-0 sm:bg-transparent sm:backdrop-blur-none sm:block sm:inset-auto sm:static">
-          <div className={`sm:absolute ${dropdownPosition === 'top' ? 'sm:bottom-[110%]' : 'sm:top-[110%]'} sm:left-0 z-50 bg-white border border-gray-200 rounded-xl sm:rounded-lg shadow-[0_10px_30px_rgba(0,0,0,0.2)] w-full max-w-[310px] sm:w-[290px] p-4 animate-in fade-in zoom-in duration-200 select-none`}>
+        <div
+          className="fixed inset-0 z-[150] bg-slate-900/50 backdrop-blur-[1px] flex items-center justify-center p-4 sm:p-0 sm:bg-transparent sm:backdrop-blur-none sm:block sm:inset-auto sm:static"
+          onClick={() => { setIsOpen(false); setIsYearOpen(false); setIsMonthOpen(false); }}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className={`sm:absolute ${dropdownPosition === 'top' ? 'sm:bottom-[110%]' : 'sm:top-[110%]'} sm:left-0 z-50 bg-white border border-gray-200 rounded-xl sm:rounded-lg shadow-[0_10px_30px_rgba(0,0,0,0.2)] w-full max-w-[310px] sm:w-[290px] p-4 animate-in fade-in zoom-in duration-200 select-none`}
+          >
           
+          {/* Mobile Modal Header with X Close Button */}
+          <div className="flex sm:hidden items-center justify-between mb-3 pb-2.5 border-b border-gray-100">
+            <span className="text-xs font-extrabold uppercase tracking-wider text-gray-500">Select Date</span>
+            <button
+              type="button"
+              onClick={(e) => { e.preventDefault(); setIsOpen(false); setIsYearOpen(false); setIsMonthOpen(false); }}
+              className="w-7 h-7 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center text-gray-600 transition cursor-pointer"
+              aria-label="Close calendar"
+            >
+              <X size={15} />
+            </button>
+          </div>
+
           <div className="flex justify-between items-center mb-5">
             <button 
               onClick={(e) => { e.preventDefault(); setCurrentMonth(subMonths(currentMonth, 1)) }}

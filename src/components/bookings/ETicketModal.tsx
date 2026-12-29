@@ -219,7 +219,7 @@ export default function ETicketModal({ booking, onClose, autoDownload, onAutoDow
             
             {/* Ticket/Invoice Header with Logo */}
             <div className="flex flex-col items-center justify-center text-center mb-6">
-              <img src="/trippechalo-logo.png" alt="TrippeChalo India" className="h-10 md:h-12 object-contain mb-2" />
+              <img src="/trippechalo-logo-full.png" alt="TrippeChalo India" className="h-10 md:h-12 object-contain mb-2" />
               <h1 className="text-sm md:text-base font-black tracking-widest uppercase text-slate-800 bg-slate-50 border border-slate-200 px-3 py-1 rounded">
                 {viewType === 'ticket' ? 'E-Ticket / Reservation Voucher' : 'TAX INVOICE / RECEIPT'}
               </h1>
@@ -565,7 +565,7 @@ export default function ETicketModal({ booking, onClose, autoDownload, onAutoDow
 
             <div className="mt-6 pt-3 border-t border-slate-200 flex flex-col sm:flex-row justify-between items-center text-[10px] text-gray-500 gap-2">
               <div className="flex items-center gap-1.5">
-                <img src="/trippechalo-logo.png" alt="TrippeChalo India" className="h-5 object-contain" />
+                <img src="/trippechalo-logo-full.png" alt="TrippeChalo India" className="h-5 object-contain" />
                 <span>© {new Date().getFullYear()} TrippeChalo India Pvt. Ltd.</span>
               </div>
               <span className="font-bold text-blue-600">www.trippechalo.com</span>

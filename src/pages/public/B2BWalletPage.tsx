@@ -195,7 +195,7 @@ export default function B2BWalletPage() {
         currency: orderData.currency,
         name: 'TrippeChalo India B2B Wallet',
         description: 'Wallet Top-up',
-        image: '/tg-favicon.svg',
+        image: '/trippechalo-logo-icon.png',
         order_id: orderData.orderId,
         handler: async function (response: any) {
           try {

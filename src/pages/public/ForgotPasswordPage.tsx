@@ -84,8 +84,13 @@ export default function ForgotPasswordPage() {
       <div className="relative w-full max-w-md">
         {/* Brand Header */}
         <div className="text-center mb-6">
-          <Link to="/" className="inline-flex items-center gap-2 text-white font-black text-2xl tracking-tight">
-            <span>Trippe<span className="text-amber-400">Chalo</span> India</span>
+          <Link to="/" className="inline-flex items-center gap-2.5 text-white font-black text-2xl tracking-tight">
+            <img
+              src="/trippechalo-logo-icon.png"
+              alt="TrippeChalo"
+              className="w-8 h-8 object-contain shrink-0"
+            />
+            <span>Trippe<span className="text-blue-400">Chalo</span> <span className="text-orange-400 font-extrabold">India</span></span>
           </Link>
           <p className="text-xs text-slate-300 mt-1 font-medium">Secure Account Recovery</p>
         </div>

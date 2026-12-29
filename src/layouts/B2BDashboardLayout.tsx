@@ -92,7 +92,7 @@ const B2BDashboardLayout: React.FC = () => {
         <div className="flex items-center gap-2 sm:gap-10 relative z-10 shrink-0">
           <div className="flex items-center gap-2 sm:gap-3 cursor-pointer group" onClick={() => navigate('/b2b/home')}>
             <div className="flex items-center justify-center bg-white p-1 sm:p-1.5 rounded-xl shadow-[0_0_15px_rgba(255,255,255,0.3)] group-hover:scale-105 transition-transform shrink-0">
-              <img src="/tg-favicon.svg" alt="TrippeChalo India" className="w-6 h-6 sm:w-8 sm:h-8" crossOrigin="anonymous" />
+              <img src="/trippechalo-logo-icon.png" alt="TrippeChalo India" className="w-6 h-6 sm:w-8 sm:h-8" crossOrigin="anonymous" />
             </div>
             <div className="hidden min-[380px]:block">
               <span className="text-sm sm:text-xl font-black text-white tracking-tight uppercase">TRIPPE<span className="text-blue-400">CHALO</span> <span className="text-xs font-bold text-orange-400">INDIA</span></span>
@@ -316,7 +316,7 @@ const B2BDashboardLayout: React.FC = () => {
 
               <div className="flex flex-col items-center" style={{ width: '220px' }}>
                 <div style={{ borderBottom: '1px solid #94a3b8', paddingBottom: '10px', marginBottom: '10px', width: '100%', display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '8px' }}>
-                  <img src="/tg-favicon.svg" alt="TrippeChalo India" style={{ width: '32px', height: '32px' }} crossOrigin="anonymous" />
+                  <img src="/trippechalo-logo-icon.png" alt="TrippeChalo India" style={{ width: '32px', height: '32px' }} crossOrigin="anonymous" />
                   <span style={{ color: '#0f172a', fontSize: '24px', fontWeight: '900', letterSpacing: '1px' }}>TRIPPE<span style={{ color: '#2563eb' }}>CHALO</span> <span style={{ color: '#f97316', fontSize: '15px' }}>INDIA</span></span>
                 </div>
                 <p style={{ color: '#0f172a', fontSize: '14px', fontWeight: 'bold', textTransform: 'uppercase', letterSpacing: '1px' }}>Date Issued</p>

@@ -327,12 +327,26 @@ export default function TopNavbar({ forceWhite = false, portalMode = false, onPr
               </button>
             )}
             <div className="flex items-center gap-1.5 sm:gap-2 cursor-pointer min-w-0" onClick={() => navigate('/')}>
-              <>
-                <Plane id="navbar-plane-icon" className={`w-5 h-5 sm:w-[26px] sm:h-[26px] shrink-0 ${isNavWhite ? 'text-blue-600' : 'text-blue-400'}`} />
-                <span className={`text-base sm:text-xl md:text-2xl font-black tracking-tight whitespace-nowrap ${isDarkText ? 'text-gray-900' : 'text-white'}`}>
-                  Trippe<span className={isNavWhite ? 'text-blue-600' : 'text-blue-400'}>Chalo</span> <span className={isNavWhite ? 'text-orange-500 font-extrabold' : 'text-orange-400 font-extrabold'}>India</span>
-                </span>
-              </>
+              {isDarkText ? (
+                <img
+                  id="navbar-plane-icon"
+                  src="/trippechalo-logo-full.png"
+                  alt="TrippeChalo India"
+                  className="h-7 sm:h-8 md:h-9 w-auto object-contain shrink-0"
+                />
+              ) : (
+                <>
+                  <img
+                    id="navbar-plane-icon"
+                    src="/trippechalo-logo-icon.png"
+                    alt="TrippeChalo"
+                    className="w-7 h-7 sm:w-8 sm:h-8 object-contain shrink-0"
+                  />
+                  <span className="text-base sm:text-xl md:text-2xl font-black tracking-tight whitespace-nowrap text-white">
+                    Trippe<span className="text-blue-400">Chalo</span> <span className="text-orange-400 font-extrabold">India</span>
+                  </span>
+                </>
+              )}
             </div>
           </div>
         <div className="flex items-center gap-1 sm:gap-2 lg:gap-4 shrink-0">
@@ -647,7 +661,11 @@ export default function TopNavbar({ forceWhite = false, portalMode = false, onPr
                 onClick={() => setIsMobileMenuOpen(false)}
                 className="flex items-center gap-2 min-w-0"
               >
-                <Plane className="w-5 h-5 shrink-0 text-blue-400" />
+                <img
+                  src="/trippechalo-logo-icon.png"
+                  alt="TrippeChalo"
+                  className="w-7 h-7 object-contain shrink-0"
+                />
                 <span className="text-lg font-black tracking-tight whitespace-nowrap text-white">
                   Trippe<span className="text-blue-400">Chalo</span>{' '}
                   <span className="text-orange-400 font-extrabold">India</span>

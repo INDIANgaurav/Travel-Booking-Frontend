@@ -1,5 +1,4 @@
 import React from 'react';
-import { Plane } from 'lucide-react';
 
 export default function Loader({ fullScreen = false }: { fullScreen?: boolean }) {
   const content = (
@@ -10,8 +9,12 @@ export default function Loader({ fullScreen = false }: { fullScreen?: boolean })
         <div className="absolute top-10 w-8 h-2.5 bg-white rounded-full animate-cloud-2 opacity-0 shadow-sm blur-[1px]"></div>
         <div className="absolute bottom-4 w-4 h-1.5 bg-white rounded-full animate-cloud-1 opacity-0 shadow-sm blur-[1px]" style={{ animationDelay: '0.8s' }}></div>
         
-        {/* Plane */}
-        <Plane size={28} className="text-blue-600 animate-cruise fill-blue-600 drop-shadow-md z-10" />
+        {/* Official TrippeChalo Icon */}
+        <img
+          src="/trippechalo-logo-icon.png"
+          alt="TrippeChalo"
+          className="w-11 h-11 object-contain animate-cruise drop-shadow-md z-10"
+        />
       </div>
       <div className="mt-6 flex items-center gap-1">
         <span className="w-2 h-2 rounded-full bg-blue-600 animate-bounce" style={{ animationDelay: '0s' }}></span>
