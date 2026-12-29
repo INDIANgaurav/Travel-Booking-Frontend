@@ -1333,13 +1333,13 @@ export default function LandingPage() {
             {/* Ambient Sky-Blue & Indigo Backlight Glow */}
             <div className="absolute -inset-1.5 bg-gradient-to-r from-sky-400/30 via-blue-500/25 to-indigo-400/30 rounded-[30px] blur-2xl opacity-85 -z-10 pointer-events-none"></div>
 
-            <div className="bg-[#0b1938]/80 backdrop-blur-2xl rounded-[26px] border border-sky-300/20 shadow-[0_30px_80px_-15px_rgba(2,10,35,0.85),0_0_0_1px_rgba(255,255,255,0.06)_inset] pt-7 lg:pt-9 pb-9 lg:pb-10 px-4 sm:px-6 lg:px-8 relative">
+            <div className="bg-[#0F1E42]/80 backdrop-blur-2xl rounded-[28px] border border-white/15 shadow-[0_24px_65px_rgba(0,0,0,0.55)] pt-7 lg:pt-8 pb-9 lg:pb-10 px-4 sm:px-6 lg:px-8 relative">
             
             {activeTab === 'Flights' ? (
               <div className="pb-3 lg:pb-4">
                 {/* Flight Types & Tagline */}
                 <div className="flex flex-wrap items-center justify-center lg:justify-between gap-3 mb-4 lg:mb-5 relative">
-                  <div className="inline-flex items-center p-1 bg-white/10 backdrop-blur-md border border-white/15 rounded-full gap-1 max-w-full">
+                  <div className="inline-flex items-center gap-2 max-w-full">
                     {[
                       { label: 'One Way', value: 'One Way' },
                       { label: 'Round Trip', value: 'Round Trip' },
@@ -1369,21 +1369,23 @@ export default function LandingPage() {
                               });
                             }
                           }}
-                          className={`flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 rounded-full text-[11px] sm:text-xs font-black whitespace-nowrap transition-all duration-200 cursor-pointer ${
+                          className={`inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs whitespace-nowrap transition-all duration-200 cursor-pointer ${
                             isSelected 
-                              ? 'bg-white text-[#0f294d] shadow-[0_4px_12px_rgba(0,0,0,0.2)]' 
-                              : 'text-blue-100/80 hover:text-white hover:bg-white/10'
+                              ? 'bg-gradient-to-r from-[#2563EB] to-[#3B82F6] text-white font-semibold shadow-[0_0_16px_rgba(59,130,246,0.5)]' 
+                              : 'bg-white/5 border border-white/20 text-slate-200 font-medium hover:bg-white/10 hover:text-white'
                           }`}
                         >
-                          <span className={`w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full transition-all shrink-0 ${isSelected ? 'bg-blue-600 scale-100 ring-2 ring-blue-200' : 'bg-white/40'}`}></span>
+                          <span className={`w-3.5 h-3.5 rounded-full flex items-center justify-center border shrink-0 ${isSelected ? 'border-white/75 bg-white/25' : 'border-white/40'}`}>
+                            {isSelected && <span className="w-1.5 h-1.5 rounded-full bg-white" />}
+                          </span>
                           {item.label}
                         </button>
                       );
                     })}
                   </div>
                   
-                  <div className="hidden lg:inline-flex items-center gap-2 text-xs font-bold text-sky-100 bg-white/10 backdrop-blur-md border border-white/15 px-3.5 py-1.5 rounded-full">
-                    <Plane size={13} className="text-sky-400" />
+                  <div className="hidden lg:inline-flex items-center gap-2 text-xs font-semibold text-[#7DD3FC] bg-[#0E3A4A]/65 backdrop-blur-md border border-[#38BDF8]/35 px-3.5 py-1.5 rounded-full">
+                    <Plane size={13} className="text-[#38BDF8]" />
                     <span>Book International and Domestic Flights</span>
                   </div>
                 </div>
@@ -1400,13 +1402,13 @@ export default function LandingPage() {
                       return (
                         <div 
                           key={leg.id}
-                          className={`flex flex-col lg:flex-row bg-white/85 backdrop-blur-xl border border-white/95 rounded-2xl shadow-[0_6px_25px_rgba(15,23,42,0.07),0_0_0_1px_rgba(255,255,255,0.85)_inset] overflow-visible lg:h-[105px] relative divide-y lg:divide-y-0 lg:divide-x divide-slate-200/70 transition-all duration-200 ${
-                            isPickerOpen ? 'z-50 ring-2 ring-blue-500/25' : 'z-20'
+                          className={`flex flex-col lg:flex-row bg-[#162752]/70 backdrop-blur-xl border border-white/15 rounded-2xl shadow-[0_8px_28px_rgba(0,0,0,0.3)] overflow-visible lg:h-[105px] relative divide-y lg:divide-y-0 lg:divide-x divide-white/10 transition-all duration-200 ${
+                            isPickerOpen ? 'z-50 ring-2 ring-[#38BDF8]/40' : 'z-20'
                           }`}
                         >
                           {/* FROM */}
                           <div
-                            className="w-full lg:flex-1 min-w-0 p-3 px-5 border-b lg:border-b-0 cursor-pointer hover:bg-gradient-to-b hover:from-blue-500/[0.06] hover:to-indigo-500/[0.03] rounded-t-2xl lg:rounded-t-none lg:rounded-l-2xl transition-all group relative picker-trigger"
+                            className="w-full lg:flex-1 min-w-0 p-3 px-5 border-b lg:border-b-0 cursor-pointer hover:bg-white/[0.04] rounded-t-2xl lg:rounded-t-none lg:rounded-l-2xl transition-all group relative picker-trigger"
                             onClick={(e) => {
                               e.stopPropagation();
                               closeAllPickers();
@@ -1414,14 +1416,14 @@ export default function LandingPage() {
                             }}
                           >
                             <div className="flex items-center justify-between mb-1">
-                              <span className="text-[11px] font-black uppercase tracking-wider text-slate-500 group-hover:text-blue-600 transition-colors">
-                                From <span className="text-blue-600 font-extrabold ml-1">#{index + 1}</span>
+                              <span className="text-[11px] font-semibold uppercase tracking-wider text-[#38BDF8]">
+                                From <span className="text-white/80 font-bold ml-1">#{index + 1}</span>
                               </span>
                             </div>
-                            <div className="w-full text-2xl lg:text-[28px] leading-none font-black text-slate-900 truncate bg-transparent flex flex-col mt-1">
+                            <div className="w-full text-2xl lg:text-[28px] leading-none font-bold text-white truncate bg-transparent flex flex-col mt-1">
                               {CITIES[leg.from] || leg.from || 'Select City'}
                             </div>
-                            <p className="text-[12px] font-semibold text-slate-500 truncate mt-1">
+                            <p className="text-[12px] font-medium text-slate-400 truncate mt-1">
                               {getAirportSubtext(leg.from)}
                             </p>
 
@@ -1442,7 +1444,7 @@ export default function LandingPage() {
 
                           {/* TO */}
                           <div
-                            className="w-full lg:flex-1 min-w-0 p-3 px-5 border-b lg:border-b-0 cursor-pointer hover:bg-gradient-to-b hover:from-blue-500/[0.06] hover:to-indigo-500/[0.03] transition-all group relative picker-trigger"
+                            className="w-full lg:flex-1 min-w-0 p-3 px-5 border-b lg:border-b-0 cursor-pointer hover:bg-white/[0.04] transition-all group relative picker-trigger"
                             onClick={(e) => {
                               e.stopPropagation();
                               closeAllPickers();
@@ -1450,16 +1452,16 @@ export default function LandingPage() {
                             }}
                           >
                             <div className="flex items-center justify-between mb-1">
-                              <span className="text-[11px] font-black uppercase tracking-wider text-slate-500 group-hover:text-blue-600 transition-colors">
+                              <span className="text-[11px] font-semibold uppercase tracking-wider text-[#38BDF8]">
                                 To
                               </span>
                             </div>
-                            <div className={`w-full text-2xl lg:text-[28px] leading-none font-black truncate bg-transparent flex flex-col mt-1 ${
-                              leg.to ? 'text-slate-900' : 'text-slate-400 font-bold'
+                            <div className={`w-full text-2xl lg:text-[28px] leading-none font-bold truncate bg-transparent flex flex-col mt-1 ${
+                              leg.to ? 'text-white' : 'text-slate-400'
                             }`}>
                               {leg.to ? (CITIES[leg.to] || leg.to) : 'Select City'}
                             </div>
-                            <p className="text-[12px] font-semibold text-slate-500 truncate mt-1">
+                            <p className="text-[12px] font-medium text-slate-400 truncate mt-1">
                               {leg.to ? getAirportSubtext(leg.to) : 'Tap to select destination'}
                             </p>
 
@@ -1480,7 +1482,7 @@ export default function LandingPage() {
 
                           {/* DEPARTURE */}
                           <div
-                            className="flex-1 lg:w-[150px] p-3 px-3 lg:px-5 cursor-pointer hover:bg-gradient-to-b hover:from-blue-500/[0.06] hover:to-indigo-500/[0.03] transition-all group relative picker-trigger"
+                            className="flex-1 lg:w-[150px] p-3 px-3 lg:px-5 cursor-pointer hover:bg-white/[0.04] transition-all group relative picker-trigger"
                             onClick={(e) => {
                               e.stopPropagation();
                               closeAllPickers();
@@ -1488,14 +1490,14 @@ export default function LandingPage() {
                             }}
                           >
                             <div className="flex items-center gap-1 mb-1">
-                              <span className="text-[11px] font-black uppercase tracking-wider text-slate-500 group-hover:text-blue-600 transition-colors">Departure</span>
-                              <ChevronDown size={14} className="text-blue-600 group-hover:translate-y-0.5 transition-transform" />
+                              <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 group-hover:text-[#38BDF8] transition-colors">Departure</span>
+                              <ChevronDown size={14} className="text-[#38BDF8] group-hover:translate-y-0.5 transition-transform" />
                             </div>
                             <div className="flex items-baseline gap-1 mt-1">
-                              <h3 className="text-3xl lg:text-[34px] leading-none font-black text-slate-900">{format(leg.date, 'd')}</h3>
-                              <span className="text-xl font-bold text-slate-900">{format(leg.date, "MMM''yy")}</span>
+                              <h3 className="text-3xl lg:text-[34px] leading-none font-bold text-white">{format(leg.date, 'd')}</h3>
+                              <span className="text-xl font-semibold text-white/90">{format(leg.date, "MMM''yy")}</span>
                             </div>
-                            <p className="text-[11px] text-slate-500 font-semibold mt-1">{format(leg.date, 'EEEE')}</p>
+                            <p className="text-[11px] text-slate-400 font-medium mt-1">{format(leg.date, 'EEEE')}</p>
 
                             {isPickerOpen && activeMultiPicker?.type === 'date' && (
                               <div
@@ -1529,21 +1531,21 @@ export default function LandingPage() {
                             <div className="relative flex flex-col sm:flex-row w-full lg:w-auto">
                               {/* Travellers */}
                               <div
-                                className="w-full sm:flex-1 lg:w-[205px] p-3 px-3 lg:px-5 cursor-pointer hover:bg-gradient-to-b hover:from-blue-500/[0.06] hover:to-indigo-500/[0.03] rounded-b-2xl sm:rounded-b-none lg:rounded-r-2xl transition-all group picker-trigger"
+                                className="w-full sm:flex-1 lg:w-[205px] p-3 px-3 lg:px-5 cursor-pointer hover:bg-white/[0.04] rounded-b-2xl sm:rounded-b-none lg:rounded-r-2xl transition-all group picker-trigger"
                                 onClick={(e) => { e.stopPropagation(); closeAllPickers(); setIsTravellerPickerOpen(!isTravellerPickerOpen); }}
                               >
                                 <div className="flex items-center gap-1 mb-1">
-                                  <span className="text-[11px] font-black uppercase tracking-wider text-slate-500 group-hover:text-blue-600 transition-colors">Travellers</span>
-                                  <ChevronDown size={14} className="text-blue-600 group-hover:translate-y-0.5 transition-transform" />
+                                  <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 group-hover:text-[#38BDF8] transition-colors">Travellers</span>
+                                  <ChevronDown size={14} className="text-[#38BDF8] group-hover:translate-y-0.5 transition-transform" />
                                 </div>
                                 <div className="flex items-baseline gap-2 mt-1">
-                                  <h3 className="text-3xl lg:text-[34px] leading-none font-black text-slate-900">{adults + children + infants}</h3>
-                                  <span className="text-xs font-bold text-slate-500">Economy</span>
+                                  <h3 className="text-3xl lg:text-[34px] leading-none font-bold text-white">{adults + children + infants}</h3>
+                                  <span className="text-xs font-medium text-slate-400">{cabinClass.split('/')[0].trim()}</span>
                                 </div>
-                                <p className="text-[12px] text-slate-700 font-bold mt-1 flex items-center gap-2">
-                                  <span className="flex items-center gap-0.5"><User size={13} className="text-slate-800" /> {adults}</span>
-                                  {children > 0 && <span className="flex items-center gap-0.5"><Smile size={13} className="text-slate-800" /> {children}</span>}
-                                  {infants > 0 && <span className="flex items-center gap-0.5"><Baby size={13} className="text-slate-800" /> {infants}</span>}
+                                <p className="text-[12px] text-slate-300 font-semibold mt-1 flex items-center gap-2">
+                                  <span className="flex items-center gap-0.5"><User size={13} className="text-[#38BDF8]" /> {adults}</span>
+                                  {children > 0 && <span className="flex items-center gap-0.5"><Smile size={13} className="text-[#38BDF8]" /> {children}</span>}
+                                  {infants > 0 && <span className="flex items-center gap-0.5"><Baby size={13} className="text-[#38BDF8]" /> {infants}</span>}
                                 </p>
                               </div>
 
@@ -1567,12 +1569,12 @@ export default function LandingPage() {
                             </div>
                           ) : (
                             /* ROW 2 & BEYOND: + ADD ANOTHER CITY / REMOVE */
-                            <div className="flex items-center justify-between lg:justify-end gap-3 p-3 px-5 lg:w-[205px] rounded-b-2xl lg:rounded-b-none lg:rounded-r-2xl bg-slate-50/50">
+                            <div className="flex items-center justify-between lg:justify-end gap-3 p-3 px-5 lg:w-[205px] rounded-b-2xl lg:rounded-b-none lg:rounded-r-2xl bg-white/[0.03]">
                               {canRemove && (
                                 <button
                                   type="button"
                                   onClick={() => handleRemoveMultiCityLeg(index)}
-                                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-bold text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition-all cursor-pointer"
+                                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-bold text-slate-300 hover:text-rose-300 hover:bg-rose-500/15 transition-all cursor-pointer"
                                   title="Remove this city leg"
                                 >
                                   <X size={15} />
@@ -1584,10 +1586,10 @@ export default function LandingPage() {
                                 <button
                                   type="button"
                                   onClick={handleAddMultiCityLeg}
-                                  className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-lg border-2 border-blue-600 text-blue-600 font-extrabold text-xs tracking-wider uppercase hover:bg-blue-600 hover:text-white transition-all shadow-xs active:scale-95 cursor-pointer ml-auto"
+                                  className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl border border-[#38BDF8]/50 text-[#7DD3FC] font-bold text-xs tracking-wider uppercase hover:bg-[#2563EB] hover:text-white hover:border-[#2563EB] transition-all active:scale-95 cursor-pointer ml-auto"
                                 >
                                   <Plus size={15} strokeWidth={2.8} />
-                                  <span>+ ADD ANOTHER CITY</span>
+                                  <span>Add City</span>
                                 </button>
                               )}
                             </div>
@@ -1597,23 +1599,23 @@ export default function LandingPage() {
                     })}
                   </div>
                 ) : (
-                  /* Main Inputs Glass Box (One Way & Round Trip) */
-                  <div className={`flex flex-col lg:flex-row bg-white/85 backdrop-blur-xl border border-white/95 rounded-2xl shadow-[0_8px_30px_rgba(15,23,42,0.08),0_0_0_1px_rgba(255,255,255,0.85)_inset] overflow-visible lg:h-[110px] relative divide-y lg:divide-y-0 lg:divide-x divide-slate-200/70 transition-all duration-200 ${
+                  /* Main Inputs Dark-Glass Box (One Way & Round Trip) */
+                  <div className={`flex flex-col lg:flex-row bg-[#162752]/70 backdrop-blur-xl border border-white/15 rounded-2xl shadow-[0_8px_28px_rgba(0,0,0,0.3)] overflow-visible lg:h-[110px] relative divide-y lg:divide-y-0 lg:divide-x divide-white/10 transition-all duration-200 ${
                     (isFromPickerOpen || isToPickerOpen || activeDatePicker || isTravellerPickerOpen || isBookingForOpen) ? 'z-50' : 'z-20'
                   }`}>
                   
                   {/* FROM */}
                   <div 
-                    className="w-full lg:flex-1 min-w-0 p-3 px-5 border-b lg:border-b-0 cursor-pointer hover:bg-gradient-to-b hover:from-blue-500/[0.06] hover:to-indigo-500/[0.03] rounded-t-2xl lg:rounded-t-none lg:rounded-l-2xl transition-all group relative picker-trigger"
+                    className="w-full lg:flex-1 min-w-0 p-3 px-5 border-b lg:border-b-0 cursor-pointer hover:bg-white/[0.04] rounded-t-2xl lg:rounded-t-none lg:rounded-l-2xl transition-all group relative picker-trigger"
                     onClick={(e) => { e.stopPropagation(); closeAllPickers(); setIsFromPickerOpen(true); }}
                   >
                     <div className="flex items-center justify-between mb-1">
-                      <span className="text-[11px] font-black uppercase tracking-wider text-slate-500 group-hover:text-blue-600 transition-colors">From</span>
+                      <span className="text-[11px] font-semibold uppercase tracking-wider text-[#38BDF8]">From</span>
                     </div>
-                    <div className="w-full text-2xl lg:text-[30px] leading-none font-black text-slate-900 truncate bg-transparent flex flex-col mt-1">
+                    <div className="w-full text-2xl lg:text-[30px] leading-none font-bold text-white truncate bg-transparent flex flex-col mt-1">
                       {CITIES[searchFrom] || searchFrom}
                     </div>
-                    <p className="text-[12px] font-semibold text-slate-500 truncate mt-1">{getAirportSubtext(searchFrom)}</p>
+                    <p className="text-[12px] font-medium text-slate-400 truncate mt-1">{getAirportSubtext(searchFrom)}</p>
                     
                     {isFromPickerOpen && (
                       <div className="absolute top-[100%] left-0 z-[100] mt-1 shadow-2xl picker-popup" onClick={e => e.stopPropagation()}>
@@ -1623,7 +1625,7 @@ export default function LandingPage() {
                     
                     {/* Swap Button */}
                     <div 
-                      className="absolute right-4 lg:-right-4.5 top-[100%] lg:top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-white/95 backdrop-blur-md border border-slate-200 shadow-[0_4px_14px_rgba(0,0,0,0.12)] flex items-center justify-center cursor-pointer hover:bg-blue-600 hover:text-white hover:border-blue-600 group/swap transition-all duration-300 hover:scale-110 active:scale-95"
+                      className="absolute right-4 lg:-right-4.5 top-[100%] lg:top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-gradient-to-br from-[#3B82F6] to-[#1D4ED8] border border-[#93C5FD]/50 shadow-[0_0_18px_rgba(59,130,246,0.55)] flex items-center justify-center cursor-pointer text-white transition-all duration-300 hover:scale-110 active:scale-95"
                       onClick={(e) => {
                         e.stopPropagation();
                         const temp = searchFrom;
@@ -1632,22 +1634,22 @@ export default function LandingPage() {
                       }}
                       title="Swap Origin and Destination"
                     >
-                      <ArrowRightLeft size={14} className="text-blue-600 group-hover/swap:text-white transform lg:rotate-0 rotate-90 transition-colors" />
+                      <ArrowRightLeft size={14} className="text-white transform lg:rotate-0 rotate-90 transition-transform" />
                     </div>
                   </div>
 
                   {/* TO */}
                   <div 
-                    className="w-full lg:flex-1 min-w-0 p-3 px-5 border-b lg:border-b-0 cursor-pointer hover:bg-gradient-to-b hover:from-blue-500/[0.06] hover:to-indigo-500/[0.03] transition-all group relative picker-trigger"
+                    className="w-full lg:flex-1 min-w-0 p-3 px-5 border-b lg:border-b-0 cursor-pointer hover:bg-white/[0.04] transition-all group relative picker-trigger"
                     onClick={(e) => { e.stopPropagation(); closeAllPickers(); setIsToPickerOpen(true); }}
                   >
                     <div className="flex items-center justify-between mb-1">
-                      <span className="text-[11px] font-black uppercase tracking-wider text-slate-500 group-hover:text-blue-600 transition-colors">To</span>
+                      <span className="text-[11px] font-semibold uppercase tracking-wider text-[#38BDF8]">To</span>
                     </div>
-                    <div className="w-full text-2xl lg:text-[30px] leading-none font-black text-slate-900 truncate bg-transparent flex flex-col mt-1">
+                    <div className="w-full text-2xl lg:text-[30px] leading-none font-bold text-white truncate bg-transparent flex flex-col mt-1">
                       {CITIES[searchTo] || searchTo}
                     </div>
-                    <p className="text-[12px] font-semibold text-slate-500 truncate mt-1">{getAirportSubtext(searchTo)}</p>
+                    <p className="text-[12px] font-medium text-slate-400 truncate mt-1">{getAirportSubtext(searchTo)}</p>
 
                     {isToPickerOpen && (
                       <div className="absolute top-[100%] left-0 z-[100] mt-1 shadow-2xl picker-popup" onClick={e => e.stopPropagation()}>
@@ -1656,22 +1658,22 @@ export default function LandingPage() {
                     )}
                   </div>
 
-                <div className="relative flex flex-row w-full lg:w-auto divide-x divide-slate-200/70">
+                <div className="relative flex flex-row w-full lg:w-auto divide-x divide-white/10">
                   <div 
-                    className="flex-1 lg:w-[150px] p-3 px-3 lg:px-5 cursor-pointer hover:bg-gradient-to-b hover:from-blue-500/[0.06] hover:to-indigo-500/[0.03] transition-all group picker-trigger"
+                    className="flex-1 lg:w-[150px] p-3 px-3 lg:px-5 cursor-pointer hover:bg-white/[0.04] transition-all group picker-trigger"
                     onClick={(e) => { e.stopPropagation(); closeAllPickers(); setActiveDatePicker('depart'); }}
                   >
                     <div className="flex items-center gap-1 mb-1">
-                      <span className="text-[11px] font-black uppercase tracking-wider text-slate-500 group-hover:text-blue-600 transition-colors">Departure</span>
-                      <ChevronDown size={14} className="text-blue-600 group-hover:translate-y-0.5 transition-transform" />
+                      <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 group-hover:text-[#38BDF8] transition-colors">Departure</span>
+                      <ChevronDown size={14} className="text-[#38BDF8] group-hover:translate-y-0.5 transition-transform" />
                     </div>
                     {departureDate ? (
                       <>
                         <div className="flex items-baseline gap-1 mt-1">
-                          <h3 className="text-3xl lg:text-[38px] leading-none font-black text-slate-900">{format(departureDate, 'd')}</h3>
-                          <span className="text-xl font-bold text-slate-900">{format(departureDate, "MMM''yy")}</span>
+                          <h3 className="text-3xl lg:text-[38px] leading-none font-bold text-white">{format(departureDate, 'd')}</h3>
+                          <span className="text-xl font-semibold text-white/90">{format(departureDate, "MMM''yy")}</span>
                         </div>
-                        <p className="text-[12px] text-slate-500 font-semibold mt-1">{format(departureDate, 'EEEE')}</p>
+                        <p className="text-[12px] text-slate-400 font-medium mt-1">{format(departureDate, 'EEEE')}</p>
                       </>
                     ) : (
                       <p className="text-sm font-bold text-slate-400 mt-3">Select Date</p>
@@ -1681,7 +1683,7 @@ export default function LandingPage() {
                   {/* Return Column - ONLY visible when Round Trip is selected */}
                   {tripType === 'Round Trip' && (
                     <div 
-                      className="flex-1 lg:w-[150px] p-3 px-3 lg:px-5 cursor-pointer hover:bg-gradient-to-b hover:from-blue-500/[0.06] hover:to-indigo-500/[0.03] transition-all group relative animate-in fade-in duration-200 picker-trigger"
+                      className="flex-1 lg:w-[150px] p-3 px-3 lg:px-5 cursor-pointer hover:bg-white/[0.04] transition-all group relative animate-in fade-in duration-200 picker-trigger"
                       onClick={(e) => { 
                         e.stopPropagation(); 
                         closeAllPickers(); 
@@ -1689,16 +1691,16 @@ export default function LandingPage() {
                       }}
                     >
                       <div className="flex items-center gap-1 mb-1">
-                        <span className="text-[11px] font-black uppercase tracking-wider text-slate-500 group-hover:text-blue-600 transition-colors">Return</span>
-                        <ChevronDown size={14} className="text-blue-600 group-hover:translate-y-0.5 transition-transform" />
+                        <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 group-hover:text-[#38BDF8] transition-colors">Return</span>
+                        <ChevronDown size={14} className="text-[#38BDF8] group-hover:translate-y-0.5 transition-transform" />
                       </div>
                       {returnDate ? (
                         <>
                           <div className="flex items-baseline gap-1 mt-1">
-                            <h3 className="text-3xl lg:text-[38px] leading-none font-black text-slate-900">{format(returnDate, 'd')}</h3>
-                            <span className="text-xl font-bold text-slate-900">{format(returnDate, "MMM''yy")}</span>
+                            <h3 className="text-3xl lg:text-[38px] leading-none font-bold text-white">{format(returnDate, 'd')}</h3>
+                            <span className="text-xl font-semibold text-white/90">{format(returnDate, "MMM''yy")}</span>
                           </div>
-                          <p className="text-[12px] text-slate-500 font-semibold mt-1">{format(returnDate, 'EEEE')}</p>
+                          <p className="text-[12px] text-slate-400 font-medium mt-1">{format(returnDate, 'EEEE')}</p>
                         </>
                       ) : (
                         <p className="text-sm font-bold text-slate-400 mt-3">Select Date</p>
@@ -1764,21 +1766,21 @@ export default function LandingPage() {
                 <div className="relative flex flex-col sm:flex-row w-full lg:w-auto">
                   {/* Travellers */}
                   <div 
-                    className="w-full sm:flex-1 lg:w-[205px] p-3 px-3 lg:px-5 cursor-pointer hover:bg-gradient-to-b hover:from-blue-500/[0.06] hover:to-indigo-500/[0.03] rounded-b-2xl sm:rounded-b-none lg:rounded-r-2xl transition-all group picker-trigger"
+                    className="w-full sm:flex-1 lg:w-[205px] p-3 px-3 lg:px-5 cursor-pointer hover:bg-white/[0.04] rounded-b-2xl sm:rounded-b-none lg:rounded-r-2xl transition-all group picker-trigger"
                     onClick={(e) => { e.stopPropagation(); closeAllPickers(); setIsTravellerPickerOpen(!isTravellerPickerOpen); }}
                   >
                     <div className="flex items-center gap-1 mb-1">
-                      <span className="text-[11px] font-black uppercase tracking-wider text-slate-500 group-hover:text-blue-600 transition-colors">Travellers</span>
-                      <ChevronDown size={14} className="text-blue-600 group-hover:translate-y-0.5 transition-transform" />
+                      <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 group-hover:text-[#38BDF8] transition-colors">Travellers</span>
+                      <ChevronDown size={14} className="text-[#38BDF8] group-hover:translate-y-0.5 transition-transform" />
                     </div>
                     <div className="flex items-baseline gap-2 mt-1">
-                      <h3 className="text-3xl lg:text-[38px] leading-none font-black text-slate-900">{adults + children + infants}</h3>
-                      <span className="text-xs font-bold text-slate-500">Economy</span>
+                      <h3 className="text-3xl lg:text-[38px] leading-none font-bold text-white">{adults + children + infants}</h3>
+                      <span className="text-xs font-medium text-slate-400">{cabinClass.split('/')[0].trim()}</span>
                     </div>
-                    <p className="text-[12px] text-slate-700 font-bold mt-1 flex items-center gap-2.5">
-                      <span className="flex items-center gap-0.5" title="Adults"><User size={13} className="text-slate-800" /> {adults}</span>
-                      <span className="flex items-center gap-0.5" title="Children"><Smile size={13} className="text-slate-800" /> {children}</span>
-                      <span className="flex items-center gap-0.5" title="Infants"><Baby size={13} className="text-slate-800" /> {infants}</span>
+                    <p className="text-[12px] text-slate-300 font-semibold mt-1 flex items-center gap-2.5">
+                      <span className="flex items-center gap-0.5" title="Adults"><User size={13} className="text-[#38BDF8]" /> {adults}</span>
+                      <span className="flex items-center gap-0.5" title="Children"><Smile size={13} className="text-[#38BDF8]" /> {children}</span>
+                      <span className="flex items-center gap-0.5" title="Infants"><Baby size={13} className="text-[#38BDF8]" /> {infants}</span>
                     </p>
                   </div>
 
