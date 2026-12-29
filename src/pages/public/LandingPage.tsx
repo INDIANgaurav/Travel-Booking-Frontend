@@ -1,10 +1,10 @@
 import React, { useState, useEffect, Suspense, lazy } from 'react';
 import { useNavigate, Link, useSearchParams } from 'react-router-dom';
-import { Plane, Building2, Map, Search, Globe, Shield, CreditCard, ChevronRight, User, Briefcase, Calendar, ChevronDown, Bus, Car, Navigation, Ticket, Users, Gift, History, ArrowRightLeft, Baby, Smile, Heart, Share2, ThumbsUp, X, Check, EyeOff, Eye, Sparkles, Copy, ArrowRight, Plus, Bell, Star, ArrowUp } from 'lucide-react';
+import { Plane, Building2, Map, Search, Globe, Shield, CreditCard, ChevronRight, User, Briefcase, Calendar, ChevronDown, Bus, Car, Navigation, Ticket, Users, Gift, History, ArrowRightLeft, Baby, Smile, Heart, Share2, ThumbsUp, X, Check, EyeOff, Eye, Sparkles, Copy, ArrowRight, Plus, Bell, Star, ArrowUp, Headphones, Menu, Home, Wallet, LogOut } from 'lucide-react';
 import toast from 'react-hot-toast';
 
-import { useSelector } from 'react-redux';
-import { selectIsAuthenticated, selectCurrentUser } from '../../store/authSlice';
+import { useSelector, useDispatch } from 'react-redux';
+import { selectIsAuthenticated, selectCurrentUser, logoutUserThunk } from '../../store/authSlice';
 import api from '../../services/api';
 import LoginModal from '../../components/auth/LoginModal';
 import TopNavbar from '../../components/layout/TopNavbar';
@@ -150,13 +150,22 @@ export default function LandingPage() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
+  const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
+  const dispatch = useDispatch();
   const [isDirectOnly, setIsDirectOnly] = useState(true);
   const [mobilePicker, setMobilePicker] = useState<'from' | 'to' | 'depart' | 'return' | 'travellers' | null>(null);
 
   // Automatically open login modal if redirected with ?login=true, then immediately clean the URL
   useEffect(() => {
+    const justLoggedOut = typeof window !== 'undefined' && sessionStorage.getItem('tc_just_logged_out') === '1';
+    if (justLoggedOut) {
+      try {
+        sessionStorage.removeItem('tc_just_logged_out');
+      } catch {}
+    }
+
     if (searchParams.get('login') === 'true') {
-      if (!isAuthenticated) {
+      if (!isAuthenticated && !justLoggedOut) {
         setIsLoginModalOpen(true);
       }
       // Clean query params so Back button or history navigation never re-triggers the modal
@@ -555,7 +564,7 @@ export default function LandingPage() {
       />
 
       {/* ==================== MOBILE HOME VIEW (< sm) ==================== */}
-      <div className="sm:hidden flex flex-col relative overflow-x-hidden pb-6 bg-gradient-to-b from-[#060D21] via-[#0B1C42] to-[#081533]">
+      <div className="sm:hidden flex flex-col relative overflow-x-clip pb-6 bg-gradient-to-b from-[#060D21] via-[#0B1C42] to-[#081533]">
         {/* Atmospheric radial glow & drifting flight-path arcs + random drifting stars/meteors */}
         <style>{`
           @keyframes tcArcFlow {
@@ -594,20 +603,30 @@ export default function LandingPage() {
 
         {/* 1. Top Header */}
         <header className="px-4 pt-4 pb-2 flex items-center justify-between relative z-10">
-          <div
-            className="flex items-center gap-2 cursor-pointer"
-            onClick={() => navigate('/')}
-          >
-            <img
-              src="/trippechalo-logo-icon.png"
-              alt="TrippeChalo"
-              className="w-7 h-7 object-contain shrink-0"
-            />
-            <span className="text-[17px] font-extrabold tracking-tight leading-none">
-              <span className="text-white">Trippe</span>
-              <span className="text-[#38BDF8]">Chalo</span>
-              <span className="text-[#FB923C] text-xs font-bold ml-1">India</span>
-            </span>
+          <div className="flex items-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => setIsMobileSidebarOpen(true)}
+              aria-label="Open menu"
+              className="w-9 h-9 rounded-full bg-white/10 hover:bg-white/15 border border-white/15 text-white flex items-center justify-center transition cursor-pointer"
+            >
+              <Menu className="w-4 h-4" />
+            </button>
+            <div
+              className="flex items-center gap-2 cursor-pointer"
+              onClick={() => navigate('/')}
+            >
+              <img
+                src="/trippechalo-logo-icon.png"
+                alt="TrippeChalo"
+                className="w-7 h-7 object-contain shrink-0"
+              />
+              <span className="text-[17px] font-extrabold tracking-tight leading-none">
+                <span className="text-white">Trippe</span>
+                <span className="text-[#38BDF8]">Chalo</span>
+                <span className="text-[#FB923C] text-xs font-bold ml-1">India</span>
+              </span>
+            </div>
           </div>
 
           <div className="flex items-center gap-3">
@@ -967,7 +986,7 @@ export default function LandingPage() {
                   if (route.codeFrom) setSearchFrom(route.codeFrom);
                   if (route.codeTo) setSearchTo(route.codeTo);
                 }}
-                className="min-w-[185px] shrink-0 text-left bg-[#0F1E42]/75 backdrop-blur-md border border-white/15 rounded-2xl px-3.5 py-3 hover:border-[#38BDF8]/40 transition cursor-pointer"
+                className="w-[calc(50%-6px)] shrink-0 text-left bg-[#0F1E42]/75 backdrop-blur-md border border-white/15 rounded-2xl px-3 py-3 hover:border-[#38BDF8]/40 transition cursor-pointer"
               >
                 <div className="flex items-center justify-between gap-2">
                   <span className="inline-flex items-center gap-1.5 text-sm font-bold text-white whitespace-nowrap">
@@ -988,6 +1007,193 @@ export default function LandingPage() {
             ))}
           </div>
         </section>
+
+        {/* Mobile Sidebar Drawer */}
+        {isMobileSidebarOpen && (
+          <div
+            className="fixed inset-0 z-[400] bg-[#030712]/70 backdrop-blur-sm flex"
+            onClick={() => setIsMobileSidebarOpen(false)}
+          >
+            <aside
+              onClick={(e) => e.stopPropagation()}
+              className="w-[290px] max-w-[85vw] h-full bg-[#0A1633]/98 border-r border-white/15 p-5 flex flex-col justify-between text-white shadow-2xl animate-in slide-in-from-left duration-200"
+            >
+              <div>
+                <div className="flex items-center justify-between pb-4 border-b border-white/10">
+                  <div className="flex items-center gap-2">
+                    <img src="/trippechalo-logo-icon.png" alt="TrippeChalo" className="w-7 h-7 object-contain" />
+                    <span className="text-base font-extrabold tracking-tight">
+                      <span className="text-white">Trippe</span>
+                      <span className="text-[#38BDF8]">Chalo</span>
+                      <span className="text-[#FB923C] text-xs font-bold ml-1">India</span>
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setIsMobileSidebarOpen(false)}
+                    aria-label="Close menu"
+                    className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/15 border border-white/15 text-white flex items-center justify-center cursor-pointer"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
+
+                {!isAuthenticated ? (
+                  <div className="mt-4 p-3.5 rounded-2xl bg-white/5 border border-white/10">
+                    <p className="text-xs text-slate-300 mb-2.5">Log in to manage trips, wallet &amp; exclusive fares.</p>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsMobileSidebarOpen(false);
+                        setIsLoginModalOpen(true);
+                      }}
+                      className="w-full py-2.5 rounded-xl bg-gradient-to-r from-[#0EA5E9] to-[#2563EB] text-white text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer"
+                    >
+                      <span>Login / Sign Up</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                ) : (
+                  <div className="mt-4 p-3 rounded-2xl bg-white/5 border border-white/10 flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-full bg-blue-600 flex items-center justify-center text-sm font-bold shrink-0">
+                      {user?.name?.charAt(0) || 'U'}
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-sm font-bold text-white truncate">{user?.name || 'Traveller'}</p>
+                      <p className="text-[11px] text-slate-400 truncate">{user?.email}</p>
+                    </div>
+                  </div>
+                )}
+
+                <nav className="mt-5 space-y-1">
+                  <button
+                    type="button"
+                    onClick={() => { setIsMobileSidebarOpen(false); navigate('/'); }}
+                    className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-200 hover:bg-white/10 transition cursor-pointer"
+                  >
+                    <Home className="w-4 h-4 text-[#38BDF8]" />
+                    <span>Home</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => { setIsMobileSidebarOpen(false); setActiveTab('Flights'); }}
+                    className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-200 hover:bg-white/10 transition cursor-pointer"
+                  >
+                    <Plane className="w-4 h-4 text-[#38BDF8]" />
+                    <span>Flights</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => { setIsMobileSidebarOpen(false); setActiveTab('Hotels'); }}
+                    className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-200 hover:bg-white/10 transition cursor-pointer"
+                  >
+                    <Building2 className="w-4 h-4 text-[#38BDF8]" />
+                    <span>Hotels</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => { setIsMobileSidebarOpen(false); setActiveTab('Holidays'); }}
+                    className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-200 hover:bg-white/10 transition cursor-pointer"
+                  >
+                    <Briefcase className="w-4 h-4 text-[#38BDF8]" />
+                    <span>Holidays</span>
+                  </button>
+                  {isAuthenticated && (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => { setIsMobileSidebarOpen(false); navigate('/dashboard/bookings'); }}
+                        className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-200 hover:bg-white/10 transition cursor-pointer"
+                      >
+                        <Ticket className="w-4 h-4 text-[#38BDF8]" />
+                        <span>My Trips</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => { setIsMobileSidebarOpen(false); navigate('/dashboard/wallet'); }}
+                        className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-200 hover:bg-white/10 transition cursor-pointer"
+                      >
+                        <Wallet className="w-4 h-4 text-[#38BDF8]" />
+                        <span>My Wallet</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => { setIsMobileSidebarOpen(false); navigate('/dashboard/profile'); }}
+                        className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-200 hover:bg-white/10 transition cursor-pointer"
+                      >
+                        <User className="w-4 h-4 text-[#38BDF8]" />
+                        <span>Profile</span>
+                      </button>
+                    </>
+                  )}
+                </nav>
+
+                {!isAuthenticated && (
+                  <div className="mt-5 space-y-2.5">
+                    <div className="text-[10px] font-extrabold text-blue-300/70 px-1 uppercase tracking-[0.16em]">
+                      Business Portals
+                    </div>
+                    <Link
+                      to="/b2b/login"
+                      onClick={() => setIsMobileSidebarOpen(false)}
+                      className="flex items-center justify-between p-3 bg-white/[0.04] hover:bg-white/[0.08] rounded-2xl border border-white/10 transition"
+                    >
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div className="w-9 h-9 rounded-xl bg-amber-500/15 border border-amber-400/25 flex items-center justify-center shrink-0">
+                          <Briefcase size={16} className="text-amber-400" />
+                        </div>
+                        <div className="min-w-0">
+                          <div className="font-bold text-white text-xs truncate">B2B Agent Portal</div>
+                          <div className="text-[10px] text-slate-400 truncate">Agency fares &amp; instant PNR</div>
+                        </div>
+                      </div>
+                      <ChevronRight size={15} className="text-blue-400 shrink-0" />
+                    </Link>
+                    <Link
+                      to="/supplier/login"
+                      onClick={() => setIsMobileSidebarOpen(false)}
+                      className="flex items-center justify-between p-3 bg-white/[0.04] hover:bg-white/[0.08] rounded-2xl border border-white/10 transition"
+                    >
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div className="w-9 h-9 rounded-xl bg-blue-500/15 border border-blue-400/25 flex items-center justify-center shrink-0">
+                          <Building2 size={16} className="text-blue-400" />
+                        </div>
+                        <div className="min-w-0">
+                          <div className="font-bold text-white text-xs truncate">Supplier Login</div>
+                          <div className="text-[10px] text-slate-400 truncate">Inventory &amp; payouts hub</div>
+                        </div>
+                      </div>
+                      <ChevronRight size={15} className="text-blue-400 shrink-0" />
+                    </Link>
+                  </div>
+                )}
+              </div>
+
+              <div className="pt-4 border-t border-white/10 space-y-2">
+                {isAuthenticated && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsMobileSidebarOpen(false);
+                      try { sessionStorage.setItem('tc_just_logged_out', '1'); } catch {}
+                      navigate('/', { replace: true });
+                      setTimeout(() => dispatch(logoutUserThunk() as any), 0);
+                    }}
+                    className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-semibold text-rose-300 hover:bg-rose-500/10 transition cursor-pointer"
+                  >
+                    <LogOut className="w-4 h-4" />
+                    <span>Log Out</span>
+                  </button>
+                )}
+                <div className="flex items-center justify-between text-[11px] text-slate-400 px-2">
+                  <Link to="/page/PrivacyPolicy" onClick={() => setIsMobileSidebarOpen(false)} className="hover:text-white">Privacy</Link>
+                  <Link to="/page/TermsConditions" onClick={() => setIsMobileSidebarOpen(false)} className="hover:text-white">Terms</Link>
+                  <span>© 2026 TrippeChalo</span>
+                </div>
+              </div>
+            </aside>
+          </div>
+        )}
 
         {/* Mobile Picker Modals (Reusing existing CityPicker / CustomCalendar / TravellerPicker) */}
         {mobilePicker && (
@@ -1999,7 +2205,7 @@ export default function LandingPage() {
             {/* ========== MOBILE BENTO TOP FLIGHT ROUTES (< sm) ========== */}
             <section className="sm:hidden bg-[#F8FAFC] pb-8 relative overflow-hidden">
               {/* 1. Section Header */}
-              <div className="px-4 pt-6 pb-3">
+              <div className="px-4 pt-6 pb-3 relative z-20">
                 <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#EFF6FF] border border-[#BFDBFE]/50 text-[#0066FF] text-[11px] font-bold tracking-wider uppercase mb-2">
                   <Plane className="w-3.5 h-3.5" />
                   <span>Popular Corridors</span>
@@ -2014,7 +2220,7 @@ export default function LandingPage() {
 
               {/* 2. Dynamic Filter Chips (only rendered when dataset contains multiple scopes) */}
               {hasDomestic && hasIntl && (
-                <div className="flex gap-2 overflow-x-auto px-4 pb-3.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                <div className="flex gap-2 overflow-x-auto px-4 pb-3.5 relative z-20 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                   {[
                     { id: 'ALL', label: 'All Routes' },
                     { id: 'DOMESTIC', label: 'Domestic' },
@@ -2058,7 +2264,7 @@ export default function LandingPage() {
                     return (
                       <div
                         onClick={() => handleSelectRoute(hero)}
-                        className="mx-4 mb-4 rounded-2xl overflow-hidden relative shadow-md group border border-[#E2E8F0] cursor-pointer aspect-[16/9] bg-gradient-to-br from-[#060D21] to-[#1D4ED8]"
+                        className="mx-4 mb-4 rounded-2xl overflow-hidden relative z-20 shadow-md group border border-[#E2E8F0] cursor-pointer aspect-[16/9] bg-gradient-to-br from-[#060D21] to-[#1D4ED8]"
                       >
                         {hasHeroImg && (
                           <img
@@ -2105,7 +2311,7 @@ export default function LandingPage() {
 
                   {/* Two-Column Visual Grid (routes.slice(1, 3)) */}
                   {mobileRoutes.length > 1 && (
-                    <div className="grid grid-cols-2 gap-3 mx-4">
+                    <div className="grid grid-cols-2 gap-3 mx-4 relative z-20">
                       {mobileRoutes.slice(1, 3).map((route: any, idx: number) => {
                         const subMeta = [route?.landmark, route?.duration].filter(Boolean);
                         return (
@@ -2286,8 +2492,105 @@ export default function LandingPage() {
       </div>
 
 
-      {/* The TrippeChalo Advantage Section */}
-      <div id="features-cards" className="relative bg-slate-50/70 py-20 w-full overflow-hidden border-t border-slate-200/80">
+      {/* ==================== MOBILE: THE TRIPPECHALO ADVANTAGE (< sm) ==================== */}
+      <section className="sm:hidden bg-[#F8FAFC] px-4 pt-6 pb-8 border-t border-slate-200/70 relative">
+        <div className="relative z-20">
+        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#EFF6FF] border border-[#BFDBFE]/60 text-[#0066FF] text-[10px] font-bold tracking-wider uppercase mb-2.5">
+          <Plane className="w-3 h-3" />
+          <span>Built For Modern Travellers</span>
+        </span>
+        <h2 className="text-2xl font-extrabold text-[#0F172A] tracking-tight leading-tight">
+          The TrippeChalo Advantage
+        </h2>
+        <p className="text-xs text-[#64748B] font-medium mt-1 leading-relaxed">
+          Direct airline connectivity, transparent pricing, and instant automated refunds.
+        </p>
+
+        {/* 100% IATA Strip */}
+        <div className="mt-3.5 mb-4 bg-white border border-[#E2E8F0] rounded-xl px-3.5 py-2.5 flex items-center gap-2 shadow-2xs">
+          <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0" />
+          <span className="text-xs font-bold text-[#0F172A]">100% IATA &amp; Direct Airline Fares</span>
+        </div>
+
+        {/* Hero Card: Exclusive Series Fares (Dark Navy) */}
+        <div className="rounded-2xl p-4 text-white bg-gradient-to-br from-[#071129] via-[#0F2452] to-[#1E3A8A] shadow-md relative overflow-hidden mb-3">
+          <div className="pointer-events-none absolute -right-8 -bottom-8 w-36 h-36 rounded-full border border-white/10" />
+          <div className="pointer-events-none absolute right-6 -top-10 w-28 h-28 rounded-full bg-sky-400/10 blur-xl" />
+
+          <div className="flex items-start justify-between gap-2 mb-4 relative z-10">
+            <div className="w-10 h-10 rounded-xl bg-blue-500/30 border border-sky-300/30 flex items-center justify-center">
+              <Plane className="w-5 h-5 text-white" />
+            </div>
+            <span className="px-2.5 py-1 rounded-full bg-white/10 border border-white/15 text-[10px] font-bold uppercase tracking-wider text-blue-100">
+              Direct Airline Inventory
+            </span>
+          </div>
+
+          <h3 className="text-lg font-extrabold text-white relative z-10">Exclusive Series Fares</h3>
+          <p className="text-xs text-blue-100/80 leading-relaxed mt-1 relative z-10">
+            Direct GDS &amp; NDC pipeline with IndiGo, SpiceJet &amp; Akasa Air. Zero middleman markups.
+          </p>
+          <div className="mt-3.5 flex items-center gap-1.5 text-xs font-semibold text-emerald-300 relative z-10">
+            <Check className="w-3.5 h-3.5" />
+            <span>Verified Direct Inventory</span>
+          </div>
+        </div>
+
+        {/* Two-Column Visual Cards */}
+        <div className="grid grid-cols-2 gap-3 mb-3">
+          <div className="bg-white border border-[#E2E8F0] rounded-2xl p-3.5 shadow-2xs flex flex-col justify-between">
+            <div>
+              <div className="w-9 h-9 rounded-xl bg-emerald-50 border border-emerald-100 flex items-center justify-center text-emerald-600 mb-2.5">
+                <ArrowRightLeft className="w-4 h-4" />
+              </div>
+              <span className="inline-block px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 text-[9px] font-bold uppercase tracking-wider mb-1.5">
+                Automated
+              </span>
+              <h4 className="text-sm font-bold text-[#0F172A] leading-snug">Instant Wallet Refunds</h4>
+              <p className="text-[11px] text-[#64748B] leading-relaxed mt-1">
+                Wallet credit in 15 mins or tracked to your bank.
+              </p>
+            </div>
+            <p className="text-[11px] font-bold text-emerald-600 mt-2.5">Zero Queue Delay →</p>
+          </div>
+
+          <div className="bg-white border border-[#E2E8F0] rounded-2xl p-3.5 shadow-2xs flex flex-col justify-between">
+            <div>
+              <div className="w-9 h-9 rounded-xl bg-indigo-50 border border-indigo-100 flex items-center justify-center text-indigo-600 mb-2.5">
+                <Shield className="w-4 h-4" />
+              </div>
+              <span className="inline-block px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 text-[9px] font-bold uppercase tracking-wider mb-1.5">
+                Transparent
+              </span>
+              <h4 className="text-sm font-bold text-[#0F172A] leading-snug">No Sneaky Surcharges</h4>
+              <p className="text-[11px] text-[#64748B] leading-relaxed mt-1">
+                What you see is what you pay. No hidden add-ons.
+              </p>
+            </div>
+            <p className="text-[11px] font-bold text-indigo-600 mt-2.5">100% Transparent</p>
+          </div>
+        </div>
+
+        {/* Bottom Dedicated Desk Card */}
+        <div className="bg-amber-50/40 border border-amber-200/80 rounded-2xl p-4 flex items-start gap-3 shadow-2xs">
+          <div className="w-10 h-10 rounded-xl bg-amber-100/70 border border-amber-200 flex items-center justify-center text-amber-600 shrink-0">
+            <Headphones className="w-5 h-5" />
+          </div>
+          <div className="min-w-0">
+            <span className="inline-block px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 text-[9px] font-bold uppercase tracking-wider mb-1">
+              Dedicated Desk
+            </span>
+            <h4 className="text-sm font-bold text-[#0F172A]">24/7 Travel Assistance</h4>
+            <p className="text-[11px] text-[#64748B] leading-relaxed mt-0.5">
+              Real-time operations desk &amp; priority WhatsApp helpline from booking to landing.
+            </p>
+          </div>
+        </div>
+        </div>
+      </section>
+
+      {/* ==================== DESKTOP: THE TRIPPECHALO ADVANTAGE (>= sm) ==================== */}
+      <div id="features-cards" className="hidden sm:block relative bg-slate-50/70 py-20 w-full overflow-hidden border-t border-slate-200/80">
         <div className="max-w-7xl mx-auto px-6 relative z-10">
           <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-4">
             <div>
@@ -2377,6 +2680,135 @@ export default function LandingPage() {
         </div>
       </div>
 
+      {/* ==================== MOBILE: TRAVEL MADE EASY & HERITAGE FOOTER (< sm) ==================== */}
+      <section className="sm:hidden bg-white relative">
+        {/* Top Dark-Navy Rounded Banner */}
+        <div className="bg-gradient-to-br from-[#060D21] via-[#0B1C42] to-[#102A5C] text-white px-4 pt-6 pb-7 rounded-b-3xl relative z-20 overflow-hidden">
+          <svg viewBox="0 0 180 180" fill="none" className="pointer-events-none absolute -top-6 -right-8 w-44 h-44 opacity-15" aria-hidden="true">
+            <circle cx="90" cy="90" r="72" stroke="#93C5FD" strokeWidth="1" />
+            <ellipse cx="90" cy="90" rx="38" ry="72" stroke="#93C5FD" strokeWidth="1" />
+            <path d="M18 90h144M28 56h124M28 124h124" stroke="#93C5FD" strokeWidth="0.9" />
+          </svg>
+
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-[10px] font-bold uppercase tracking-wider text-slate-200 mb-3 relative z-10">
+            <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
+            <span>Travel Made Easy</span>
+          </span>
+
+          <h2 className="text-2xl font-extrabold leading-snug text-white relative z-10">
+            Search Flights, Hotels,
+            <span className="block text-[#60A5FA]">Bus and Holiday Packages</span>
+          </h2>
+
+          <div className="mt-4 bg-white/10 backdrop-blur-md border border-white/15 rounded-full px-3 py-2 flex items-center justify-around text-xs font-medium text-slate-200 relative z-10">
+            <span className="inline-flex items-center gap-1"><Plane className="w-3.5 h-3.5 text-[#38BDF8]" /> Flights</span>
+            <span className="text-white/20">|</span>
+            <span className="inline-flex items-center gap-1"><Building2 className="w-3.5 h-3.5 text-slate-300" /> Hotels</span>
+            <span className="text-white/20">|</span>
+            <span className="inline-flex items-center gap-1"><Bus className="w-3.5 h-3.5 text-slate-300" /> Bus</span>
+            <span className="text-white/20">|</span>
+            <span className="inline-flex items-center gap-1"><Briefcase className="w-3.5 h-3.5 text-slate-300" /> Holidays</span>
+          </div>
+        </div>
+
+        {/* 01 / 02 / 03 Timeline */}
+        <div className="px-5 py-7 relative z-20">
+          <div className="absolute left-[25px] top-10 bottom-12 w-[1.5px] bg-slate-200" />
+
+          <div className="space-y-6">
+            <div className="relative pl-6">
+              <span className="absolute left-0 top-2 w-2.5 h-2.5 rounded-full bg-[#2563EB] ring-4 ring-white" />
+              <div className="flex items-baseline gap-2.5">
+                <span className="text-2xl font-extrabold text-[#93C5FD] leading-none">01</span>
+                <h3 className="text-base font-bold text-[#0F172A]">Seamless Travel Ecosystem</h3>
+              </div>
+              <p className="text-xs text-[#64748B] leading-relaxed mt-1.5">
+                A rapidly growing Indian travel platform and trusted companion for every journey — uniting flights, hotels, buses, and holiday packages with value-added services.
+              </p>
+            </div>
+
+            <div className="relative pl-6 pt-4 border-t border-slate-100">
+              <span className="absolute left-0 top-6 w-2.5 h-2.5 rounded-full bg-[#4F46E5] ring-4 ring-white" />
+              <div className="flex items-baseline gap-2.5">
+                <span className="text-2xl font-extrabold text-[#C4B5FD] leading-none">02</span>
+                <h3 className="text-base font-bold text-[#0F172A]">Simplified Trip Planning</h3>
+              </div>
+              <p className="text-xs text-[#64748B] leading-relaxed mt-1.5">
+                Trip planning made effortless. Find the right deals through our intuitive platform, built for every trip and constantly expanding to cover what you need.
+              </p>
+              <div className="flex flex-wrap items-center gap-3 mt-2.5 text-[11px] font-medium text-[#64748B]">
+                <span className="inline-flex items-center gap-1"><span className="w-1.5 h-1.5 rounded-full bg-blue-500" /> Family Vacation</span>
+                <span className="inline-flex items-center gap-1"><span className="w-1.5 h-1.5 rounded-full bg-indigo-500" /> Solo Adventure</span>
+                <span className="inline-flex items-center gap-1"><span className="w-1.5 h-1.5 rounded-full bg-slate-500" /> Business Trip</span>
+              </div>
+            </div>
+
+            <div className="relative pl-6 pt-4 border-t border-slate-100">
+              <span className="absolute left-0 top-6 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-4 ring-white" />
+              <div className="flex items-baseline gap-2.5">
+                <span className="text-2xl font-extrabold text-emerald-300 leading-none">03</span>
+                <h3 className="text-base font-bold text-[#0F172A]">Honest &amp; Transparent Pricing</h3>
+              </div>
+              <p className="text-xs text-[#64748B] leading-relaxed mt-1.5">
+                Zero hidden fees and highly competitive fares. Built on honesty and transparency for a hassle-free, affordable booking experience from start to finish.
+              </p>
+              <div className="mt-3 bg-emerald-50 border border-emerald-200/80 rounded-xl px-3 py-2 flex items-center gap-1.5 text-[11px] font-semibold text-emerald-800">
+                <Shield className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                <span className="truncate">Transparent Pricing • No Hidden Fees • Trusted Companion</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Discover India Rounded Heritage Card */}
+        <div className="px-4 pb-6 relative z-20">
+          <div className="rounded-3xl overflow-hidden relative aspect-[4/5] shadow-lg">
+            <img
+              src="https://images.unsplash.com/photo-1587474260584-136574528ed5?q=80&w=1200&auto=format&fit=crop"
+              alt="India Gate"
+              className="w-full h-full object-cover"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/35 to-black/15" />
+
+            <div className="absolute top-4 left-4">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/35 backdrop-blur-md border border-white/20 text-[10px] font-bold uppercase tracking-wider text-white">
+                <span className="w-1.5 h-1.5 rounded-full bg-orange-400" />
+                <span>Discover India</span>
+              </span>
+            </div>
+
+            <div className="absolute bottom-5 inset-x-5 text-white">
+              <p className="text-[10px] font-bold uppercase tracking-widest text-amber-300 mb-1">
+                Proudly Rooted In India
+              </p>
+              <h3 className="text-2xl font-black leading-tight">TrippeChalo India</h3>
+              <p className="text-base font-bold text-amber-200 mt-0.5">
+                Keeping India&apos;s Heritage Alive
+              </p>
+              <p className="text-xs text-white/80 mt-1">
+                Timeless monuments to modern getaways across India.
+              </p>
+
+              <div className="flex flex-wrap items-center gap-2 mt-4">
+                <button
+                  type="button"
+                  onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+                  className="bg-white hover:bg-slate-100 text-[#0F172A] text-xs font-bold px-4 py-2 rounded-full shadow inline-flex items-center gap-1.5 cursor-pointer"
+                >
+                  <span>Start Exploring</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </button>
+                <span className="px-3 py-2 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-[11px] font-medium text-white/90">
+                  Heritage • Culture • Travel
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ==================== DESKTOP: TRAVEL MADE EASY & HERITAGE (>= sm) ==================== */}
+      <div className="hidden sm:block">
       {/* Search Flights, Hotels Info Section */}
       <div className="bg-white pt-12 pb-4 w-full">
         <div className="max-w-7xl mx-auto px-6">
@@ -2405,23 +2837,31 @@ export default function LandingPage() {
           </div>
         </div>
       </div>
+      </div>
 
 
-      {/* Footer */}
-      <footer className="bg-gray-900 text-gray-400 pt-16 pb-28 lg:pb-12 text-sm relative">
+      {/* Full Responsive Footer (Visible on Mobile & Desktop) */}
+      <footer className="bg-[#060D21] sm:bg-gray-900 text-gray-400 pt-14 sm:pt-16 pb-28 lg:pb-12 text-sm relative">
         {/* Sleek Runway Strip */}
-        <div id="runway-strip" className="absolute top-0 left-0 w-full h-8 bg-[#111827] border-y border-gray-800/50 flex items-center overflow-hidden">
+        <div id="runway-strip" className="absolute top-0 left-0 w-full h-8 bg-[#0b132b] sm:bg-[#111827] border-y border-gray-800/50 flex items-center overflow-hidden">
           <div className="w-[150%] h-1 border-t-[3px] border-dashed border-gray-600/40 -ml-10"></div>
         </div>
 
-        <div className="max-w-7xl mx-auto px-6 grid grid-cols-1 md:grid-cols-4 gap-8 mb-8 mt-2 relative z-10">
+        <div className="max-w-7xl mx-auto px-5 sm:px-6 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-8 mb-8 mt-2 relative z-10">
 
-          <div className="order-last md:order-first mt-8 md:mt-0">
-            <div className="flex items-center gap-2 mb-6">
-              <Plane id="footer-plane-icon" size={24} className="text-blue-500 opacity-0" />
-              <span className="text-xl font-black tracking-tight">TrippeChalo India</span>
+          <div className="order-last md:order-first mt-4 md:mt-0">
+            <div className="flex items-center gap-2.5 mb-4 sm:mb-6">
+              <img
+                id="footer-plane-icon"
+                src="/trippechalo-logo-icon.png"
+                alt="TrippeChalo"
+                className="w-7 h-7 object-contain shrink-0"
+              />
+              <span className="text-xl font-black tracking-tight text-white">
+                Trippe<span className="text-blue-400">Chalo</span> <span className="text-orange-400 font-extrabold">India</span>
+              </span>
             </div>
-            <p className="mb-4 text-gray-500">The world's leading travel booking platform for users and agents.</p>
+            <p className="mb-2 text-gray-400 text-xs sm:text-sm leading-relaxed">The world's leading travel booking platform for users and agents.</p>
           </div>
           <div>
             <h4 className="text-white font-bold mb-4 uppercase tracking-wider">Company</h4>

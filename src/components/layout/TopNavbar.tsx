@@ -127,7 +127,10 @@ export default function TopNavbar({ forceWhite = false, portalMode = false, onPr
     });
     
     if (isConfirmed) {
-      navigate('/');
+      try {
+        sessionStorage.setItem('tc_just_logged_out', '1');
+      } catch {}
+      navigate('/', { replace: true });
       setTimeout(() => {
         dispatch(logoutUserThunk() as any);
       }, 0);

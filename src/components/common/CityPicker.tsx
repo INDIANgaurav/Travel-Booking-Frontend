@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import api from '../../services/api';
-import { Plane, Building2, MapPin } from 'lucide-react';
+import { Plane, Building2, MapPin, X } from 'lucide-react';
 
 interface City {
   code: string;
@@ -88,7 +88,17 @@ export default function CityPicker({ value, onChange, onClose, title = "SELECT C
       onMouseDown={e => e.stopPropagation()}
     >
       <div className="p-4 border-b border-gray-100 bg-gray-50">
-        <h3 className="text-xs font-black text-gray-800 mb-3">{title}</h3>
+        <div className="flex items-center justify-between mb-3">
+          <h3 className="text-xs font-black text-gray-800">{title}</h3>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close city picker"
+            className="w-7 h-7 rounded-full bg-gray-200/80 hover:bg-gray-300 text-gray-600 hover:text-gray-900 flex items-center justify-center transition-colors cursor-pointer"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
         <div className="relative">
           <input 
             type="text" 

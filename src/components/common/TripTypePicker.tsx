@@ -1,5 +1,5 @@
 import React from 'react';
-import { CheckCircle2 } from 'lucide-react';
+import { CheckCircle2, X } from 'lucide-react';
 
 interface TripTypePickerProps {
   value: string;
@@ -19,6 +19,17 @@ export default function TripTypePicker({ value, onChange, onClose }: TripTypePic
       className="bg-white rounded-xl shadow-[0_8px_30px_rgb(0,0,0,0.12)] border border-gray-200 w-[240px] flex flex-col overflow-hidden cursor-default"
       onClick={e => e.stopPropagation()}
     >
+      <div className="flex items-center justify-between px-4 py-2.5 bg-gray-50 border-b border-gray-100">
+        <span className="text-[11px] font-black uppercase tracking-wider text-gray-600">Trip Type</span>
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Close trip type picker"
+          className="w-6 h-6 rounded-full bg-gray-200/70 hover:bg-gray-300 text-gray-600 hover:text-gray-900 flex items-center justify-center transition-colors cursor-pointer"
+        >
+          <X className="w-3.5 h-3.5" />
+        </button>
+      </div>
       <div className="flex flex-col">
         {TRIP_TYPES.map(type => {
           const isSelected = value === type.id;

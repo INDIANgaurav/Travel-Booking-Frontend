@@ -1,10 +1,8 @@
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
-import { Mail, Lock, Eye, EyeOff } from 'lucide-react';
-import Input from '../ui/Input';
-import Button from '../ui/Button';
-import { setCredentials, setShowAgentOnboarding } from '../../store/authSlice';
+import { Mail, Lock, Eye, EyeOff, ArrowRight } from 'lucide-react';
+import { setCredentials } from '../../store/authSlice';
 import api from '../../services/api';
 import { auth } from '../../config/firebase';
 import { GoogleAuthProvider, signInWithPopup } from 'firebase/auth';
@@ -20,7 +18,7 @@ export default function LoginForm({ onSuccess, onToggleMode }: LoginFormProps) {
   const [password, setPassword] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
-  
+
   const navigate = useNavigate();
   const dispatch = useDispatch();
 
@@ -31,22 +29,17 @@ export default function LoginForm({ onSuccess, onToggleMode }: LoginFormProps) {
 
     try {
       const response = await api.post('/api/auth/login', { email, password });
-      
       const { token, ...user } = response.data;
-      
-      // Cleaned up unused role prop logic
+
       dispatch(setCredentials({ user, token }));
-      
+
       if (user.roles?.includes('SUPER_ADMIN')) navigate('/admin');
       else if (user.roles?.includes('SUB_ADMIN')) navigate('/sub-admin');
       else if (user.roles?.includes('B2B_AGENT') || user.roles?.includes('SELLER')) navigate('/b2b/home');
       else if (user.roles?.includes('SUPPLIER_AGENT') || user.roles?.includes('SUPPLIER_STAFF')) navigate('/supplier-portal/dashboard');
       else navigate('/dashboard');
-      
-      if (onSuccess) {
-        onSuccess();
-      }
-      
+
+      if (onSuccess) onSuccess();
     } catch (err: any) {
       if (err.response?.data?.status === 'INACTIVE') {
         navigate('/inactive-account');
@@ -67,22 +60,19 @@ export default function LoginForm({ onSuccess, onToggleMode }: LoginFormProps) {
       const provider = new GoogleAuthProvider();
       const result = await signInWithPopup(auth, provider);
       const idToken = await result.user.getIdToken();
-      
+
       const response = await api.post('/api/auth/google', { token: idToken });
       const { token, ...user } = response.data;
-      
+
       dispatch(setCredentials({ user, token }));
-      
+
       if (user.roles?.includes('SUPER_ADMIN')) navigate('/admin');
       else if (user.roles?.includes('SUB_ADMIN')) navigate('/sub-admin');
       else if (user.roles?.includes('B2B_AGENT') || user.roles?.includes('SELLER')) navigate('/b2b/home');
       else if (user.roles?.includes('SUPPLIER_AGENT') || user.roles?.includes('SUPPLIER_STAFF')) navigate('/supplier-portal/dashboard');
       else navigate('/dashboard');
-      
-      if (onSuccess) {
-        onSuccess();
-      }
-      
+
+      if (onSuccess) onSuccess();
     } catch (err: any) {
       if (err.response?.data?.status === 'INACTIVE') {
         navigate('/inactive-account');
@@ -97,80 +87,122 @@ export default function LoginForm({ onSuccess, onToggleMode }: LoginFormProps) {
   };
 
   return (
-    <div className="animate-in slide-in-from-right-4 duration-300">
-      <h2 className="text-2xl font-bold text-gray-900 mb-1">Welcome Back!</h2>
-      <p className="text-sm text-gray-500 mb-6">
-        Log in to your Traveller account
-      </p>
+    <div className="animate-in fade-in duration-200">
+      <div className="text-center">
+        <h2 id="auth-modal-title" className="text-2xl sm:text-[26px] font-bold tracking-tight text-white mt-3">
+          Welcome Back
+        </h2>
+        <p className="text-sm text-slate-300/85 mt-1">
+          Log in to your Traveller account
+        </p>
+      </div>
 
       {error && (
-        <div className="mb-4 p-3 bg-red-50 text-red-600 text-sm rounded-lg border border-red-100">
+        <div className="mt-4 bg-rose-500/10 border border-rose-400/25 text-rose-200 rounded-xl px-3.5 py-2.5 text-xs">
           {error}
         </div>
       )}
 
+      {/* 1-Tap Google Sign-In First */}
+      <button
+        type="button"
+        onClick={handleGoogleSignIn}
+        disabled={isLoading}
+        className="mt-6 h-12 w-full rounded-2xl bg-white hover:bg-slate-100 active:scale-[0.99] text-[#0B1528] text-sm font-semibold shadow-sm flex items-center justify-center gap-2.5 transition disabled:opacity-60 cursor-pointer"
+      >
+        <img src="https://www.svgrepo.com/show/475656/google-color.svg" alt="Google" className="w-5 h-5" />
+        <span>Continue with Google</span>
+      </button>
+
+      {/* Divider */}
+      <div className="my-5 flex items-center gap-3">
+        <div className="h-px flex-1 bg-white/10" />
+        <span className="text-[11px] font-medium tracking-widest uppercase text-slate-400">
+          or with email
+        </span>
+        <div className="h-px flex-1 bg-white/10" />
+      </div>
+
       <form onSubmit={handleSubmit} className="space-y-4">
-        <Input 
-          label="Email Address" 
-          type="email" 
-          placeholder="Enter your email" 
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          required
-          icon={<Mail size={18} />} 
-        />
-        
-        <div className="relative">
-          <Input 
-            label="Password" 
-            type={showPassword ? 'text' : 'password'} 
-            placeholder="Enter your password" 
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-            icon={<Lock size={18} />} 
-          />
-          <button 
-            type="button" 
-            onClick={() => setShowPassword(!showPassword)}
-            className="absolute right-3 top-10 text-gray-400 hover:text-gray-600"
-          >
-            {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-          </button>
+        <div>
+          <label className="block text-[13px] font-medium text-slate-200 mb-1.5">
+            Email Address
+          </label>
+          <div className="relative">
+            <Mail className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 w-[18px] h-[18px] text-slate-400" />
+            <input
+              type="email"
+              placeholder="Enter your email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+              className="tc-auth-input h-12 w-full rounded-2xl bg-[#12234B]/65 border border-white/15 text-sm text-white placeholder:text-slate-400/80 pl-11 pr-4 focus:outline-none focus:border-[#38BDF8]/70 focus:ring-2 focus:ring-[#38BDF8]/20 transition"
+            />
+          </div>
         </div>
 
-        <div className="flex justify-end -mt-2 mb-4">
-          <Link to="/forgot-password" state={{ email: email.trim() }} className="text-sm text-blue-600 font-semibold hover:underline">
+        <div>
+          <label className="block text-[13px] font-medium text-slate-200 mb-1.5">
+            Password
+          </label>
+          <div className="relative">
+            <Lock className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 w-[18px] h-[18px] text-slate-400" />
+            <input
+              type={showPassword ? 'text' : 'password'}
+              placeholder="Enter your password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+              className="tc-auth-input h-12 w-full rounded-2xl bg-[#12234B]/65 border border-white/15 text-sm text-white placeholder:text-slate-400/80 pl-11 pr-11 focus:outline-none focus:border-[#38BDF8]/70 focus:ring-2 focus:ring-[#38BDF8]/20 transition"
+            />
+            <button
+              type="button"
+              onClick={() => setShowPassword(!showPassword)}
+              aria-label={showPassword ? 'Hide password' : 'Show password'}
+              className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white transition cursor-pointer"
+            >
+              {showPassword ? <EyeOff className="w-[18px] h-[18px]" /> : <Eye className="w-[18px] h-[18px]" />}
+            </button>
+          </div>
+        </div>
+
+        <div className="flex justify-end -mt-1">
+          <Link
+            to="/forgot-password"
+            state={{ email: email.trim() }}
+            onClick={onSuccess}
+            className="text-[13px] font-medium text-[#60A5FA] hover:text-[#93C5FD] transition"
+          >
             Forgot Password?
           </Link>
         </div>
 
-        <Button type="submit" fullWidth isLoading={isLoading}>
-          Log In
-        </Button>
+        <button
+          type="submit"
+          disabled={isLoading}
+          className="mt-2 h-[52px] w-full rounded-2xl bg-gradient-to-r from-[#0EA5E9] via-[#2563EB] to-[#1D4ED8] hover:brightness-110 active:scale-[0.99] text-white text-sm font-semibold shadow-[0_10px_30px_rgba(37,99,235,0.42)] flex items-center justify-center gap-2 transition disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
+        >
+          {isLoading ? (
+            <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+          ) : (
+            <>
+              <span>Log In</span>
+              <ArrowRight className="w-4 h-4" />
+            </>
+          )}
+        </button>
       </form>
 
-      <div className="relative my-6">
-        <div className="absolute inset-0 flex items-center">
-          <div className="w-full border-t border-gray-200"></div>
-        </div>
-        <div className="relative flex justify-center text-sm">
-          <span className="px-2 bg-white text-gray-500">or continue with</span>
-        </div>
-      </div>
-
-      <Button variant="outline" fullWidth type="button" onClick={handleGoogleSignIn} disabled={isLoading} icon={
-        <img src="https://www.svgrepo.com/show/475656/google-color.svg" alt="Google" className="w-5 h-5" />
-      }>
-        Continue with Google
-      </Button>
-
-      <div className="mt-8 text-center text-sm text-gray-600">
-        Don't have an account?{' '}
-        <button onClick={onToggleMode} className="text-blue-600 font-semibold hover:underline">
+      <p className="mt-5 text-center text-sm text-slate-300">
+        Don&apos;t have an account?{' '}
+        <button
+          type="button"
+          onClick={onToggleMode}
+          className="font-semibold text-[#60A5FA] hover:text-[#93C5FD] transition cursor-pointer"
+        >
           Sign Up
         </button>
-      </div>
+      </p>
     </div>
   );
 }

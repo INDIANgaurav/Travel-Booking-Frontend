@@ -196,7 +196,10 @@ export default function ProfilePage() {
   };
 
   const handleLogout = () => {
-    navigate('/');
+    try {
+      sessionStorage.setItem('tc_just_logged_out', '1');
+    } catch {}
+    navigate('/', { replace: true });
     setTimeout(() => {
       dispatch(logoutUserThunk() as any);
     }, 0);

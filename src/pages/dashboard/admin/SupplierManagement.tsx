@@ -230,8 +230,16 @@ const SupplierManagement = () => {
       {isModalOpen && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
           <div className="bg-white rounded-xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
-            <div className="p-5 border-b border-gray-100 flex-shrink-0 bg-white z-10">
+            <div className="p-5 border-b border-gray-100 flex-shrink-0 bg-white z-10 flex items-center justify-between">
               <h2 className="text-xl font-bold">{currentSupplier._id ? 'Edit' : 'Add'} Supplier</h2>
+              <button
+                type="button"
+                onClick={() => setIsModalOpen(false)}
+                aria-label="Close supplier modal"
+                className="w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-600 hover:text-gray-900 flex items-center justify-center transition-colors cursor-pointer"
+              >
+                <span className="text-lg leading-none">&times;</span>
+              </button>
             </div>
             <div className="p-6 overflow-y-auto flex-1">
               <form onSubmit={handleSaveSupplier} className="space-y-4">

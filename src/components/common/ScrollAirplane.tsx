@@ -1,5 +1,4 @@
 import React, { useEffect, useState, useRef } from 'react';
-import { Plane } from 'lucide-react';
 
 export default function ScrollAirplane() {
   const [docHeight, setDocHeight] = useState(0);
@@ -181,8 +180,10 @@ export default function ScrollAirplane() {
           
           if (planeRef.current) {
             planeRef.current.style.transform = `translate3d(${point.x}px, ${point.y}px, 0)`;
-            // Only show the scroll airplane when user actually begins scrolling (scrollY > 20)
-            planeRef.current.style.opacity = window.scrollY > 20 ? '1' : '0';
+            // Fade out cleanly near top & bottom logos so it never merges over header/footer icons
+            const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+            const progress = maxScroll > 0 ? window.scrollY / maxScroll : 0;
+            planeRef.current.style.opacity = window.scrollY > 80 && progress < 0.96 ? '1' : '0';
           }
           if (planeRotatorRef.current) {
             planeRotatorRef.current.style.transform = `rotate(${angle}deg)`;
@@ -205,7 +206,7 @@ export default function ScrollAirplane() {
   if (docWidth === 0 || docHeight === 0) return null;
 
   return (
-    <div className="absolute inset-0 pointer-events-none z-10 overflow-hidden">
+    <div className="absolute inset-0 pointer-events-none z-[15] overflow-hidden">
       <svg 
         className="w-full h-full absolute top-0 left-0" 
         viewBox={`0 0 ${docWidth} ${docHeight}`}
@@ -243,14 +244,18 @@ export default function ScrollAirplane() {
       {/* Plane Element */}
       <div 
         ref={planeRef}
-        className="absolute w-10 h-10 -ml-5 -mt-5 flex items-center justify-center text-blue-400 z-10 will-change-transform transition-opacity duration-300"
+        className="absolute w-10 h-10 -ml-5 -mt-5 flex items-center justify-center text-blue-400 z-[15] will-change-transform transition-opacity duration-300"
         style={{
           transform: 'translate3d(0px, 0px, 0)',
           opacity: 0
         }}
       >
         <div ref={planeRotatorRef} className="will-change-transform">
-          <Plane size={24} className="fill-blue-200 drop-shadow-md" />
+          <img
+            src="/trippechalo-logo-icon.png"
+            alt="TrippeChalo"
+            className="w-7 h-7 object-contain drop-shadow-md"
+          />
         </div>
       </div>
     </div>

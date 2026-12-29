@@ -15,7 +15,8 @@ export default function GlobalMobileBottomNav() {
     '/b2b',
     '/supplier',
     '/sub-admin',
-    '/agent-portal'
+    '/agent-portal',
+    '/flights'
   ];
 
   const roles = user?.roles || [user?.role].filter(Boolean);

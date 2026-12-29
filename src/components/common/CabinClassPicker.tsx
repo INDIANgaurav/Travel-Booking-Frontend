@@ -1,9 +1,10 @@
-import React, { useState } from 'react';
-import { CheckCircle2 } from 'lucide-react';
+import React from 'react';
+import { CheckCircle2, X } from 'lucide-react';
 
 interface CabinClassPickerProps {
   cabinClass: string;
   onChange: (cabinClass: string) => void;
+  onClose?: () => void;
 }
 
 const CABIN_CLASSES = [
@@ -33,13 +34,25 @@ const CABIN_CLASSES = [
   }
 ];
 
-export default function CabinClassPicker({ cabinClass, onChange }: CabinClassPickerProps) {
+export default function CabinClassPicker({ cabinClass, onChange, onClose }: CabinClassPickerProps) {
   return (
     <div 
       className="bg-white rounded-xl w-[380px] z-50 p-6 cursor-default"
       onClick={e => e.stopPropagation()}
     >
-      <h3 className="text-xs font-black text-gray-800 mb-4">CHOOSE CABIN CLASS</h3>
+      <div className="flex items-center justify-between mb-4">
+        <h3 className="text-xs font-black text-gray-800">CHOOSE CABIN CLASS</h3>
+        {onClose && (
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close cabin class picker"
+            className="w-7 h-7 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-600 hover:text-gray-900 flex items-center justify-center transition-colors cursor-pointer"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        )}
+      </div>
       
       <div className="flex flex-col gap-3">
         {CABIN_CLASSES.map((cls) => {

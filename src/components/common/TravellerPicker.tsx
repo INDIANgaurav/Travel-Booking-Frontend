@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import toast from 'react-hot-toast';
+import { X } from 'lucide-react';
 
 interface TravellerPickerProps {
   adults: number;
@@ -65,6 +66,18 @@ export default function TravellerPicker({ adults, children, infants, cabinClass,
       className="bg-white rounded-xl w-full max-w-[640px] max-h-[90vh] overflow-y-auto hidden-scrollbar z-50 p-4 sm:p-6 cursor-default flex flex-col"
       onClick={e => e.stopPropagation()}
     >
+      <div className="flex items-center justify-between mb-4 pb-2.5 border-b border-gray-100">
+        <span className="text-xs font-black uppercase tracking-wider text-gray-800">Select Travellers</span>
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Close traveller picker"
+          className="w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-600 hover:text-gray-900 flex items-center justify-center transition-colors cursor-pointer"
+        >
+          <X className="w-4 h-4" />
+        </button>
+      </div>
+
       {/* Adults Row */}
       {renderSelector(
         "ADULTS (12y +)",

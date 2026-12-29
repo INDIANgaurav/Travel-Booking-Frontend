@@ -3,14 +3,14 @@ import { useSelector, useDispatch } from 'react-redux'
 import { useEffect, Suspense, lazy } from 'react'
 import {  selectIsAuthenticated, selectCurrentUser, selectShowAgentOnboarding, logout, logoutUserThunk, updateToken, updateProfileData } from './store/authSlice'
 
-// Core Shell Components
+// Core Shell & Instant Home Page
+import LandingPage from './pages/public/LandingPage'
 import GlobalMobileBottomNav from './components/layout/GlobalMobileBottomNav'
 import NetworkStatus from './components/common/NetworkStatus'
 import PageSkeleton from './components/common/PageSkeleton'
 import ErrorBoundary from './components/common/ErrorBoundary'
 
-// Lazy-Loaded Public Pages & Layouts
-const LandingPage = lazy(() => import('./pages/public/LandingPage'))
+// Lazy-Loaded Public Sub-Pages & Layouts
 const DashboardLayout = lazy(() => import('./layouts/DashboardLayout'))
 const FlightTicket = lazy(() => import('./pages/dashboard/user/FlightTicket'))
 const FlightInvoice = lazy(() => import('./pages/dashboard/user/FlightInvoice'))
@@ -212,7 +212,8 @@ function App() {
       if (path.startsWith('/b2b') || path.startsWith('/agent-portal') || (allowedRoles?.includes('B2B_AGENT') && !allowedRoles?.includes('USER'))) {
         return <Navigate to="/b2b/login" replace />;
       }
-      return <Navigate to="/?login=true" replace />;
+      const justLoggedOut = typeof window !== 'undefined' && sessionStorage.getItem('tc_just_logged_out') === '1';
+      return <Navigate to={justLoggedOut ? '/' : '/?login=true'} replace />;
     }
     if (user && user.isActive === false) return <Navigate to="/inactive-account" replace />
     if (user && user.roles && user.roles.includes('B2B_AGENT') && (user.agentStatus === 'PENDING' || user.agentStatus === 'INCOMPLETE')) {
