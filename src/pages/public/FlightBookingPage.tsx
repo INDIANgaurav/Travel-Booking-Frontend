@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { selectCurrentUser, selectIsAuthenticated, updateProfileData } from '../../store/authSlice';
-import { Calendar, User, Search, MapPin, CheckCircle, ChevronDown, Check, Briefcase, Plus, ArrowRight, Plane, Coffee, Shield, Armchair, ArrowLeft, Clock, X } from 'lucide-react';
+import { Calendar, User, Search, MapPin, CheckCircle, ChevronDown, Check, Briefcase, Plus, ArrowRight, Plane, Coffee, Shield, Armchair, ArrowLeft, Clock, X, Tag } from 'lucide-react';
 import Dropdown from '../../components/ui/Dropdown';
 import DOBCalendar from '../../components/ui/DOBCalendar';
 import api from '../../services/api';
@@ -70,7 +70,7 @@ export default function FlightBookingPage() {
     selectedOutbound?.isGapiFare
   );
 
-  const storageKey = `bookingTimer_${selectedOutbound?._id || 'new'}`;
+  const storageKey = `bookingTimer_${selectedOutbound?._id || 'new'}_${location.key || 'default'}`;
   const [timeLeft, setTimeLeft] = useState(() => {
     const saved = sessionStorage.getItem(storageKey);
     if (saved) {
@@ -102,6 +102,10 @@ export default function FlightBookingPage() {
     };
     
     initializeTimer();
+
+    return () => {
+      sessionStorage.removeItem(storageKey);
+    };
   }, [storageKey]);
   const [holdError, setHoldError] = useState('');
   
@@ -140,7 +144,7 @@ export default function FlightBookingPage() {
   const [isProcessing, setIsProcessing] = useState(false);
   const [isIssuingTicket, setIsIssuingTicket] = useState(false);
   const [issuingStage, setIssuingStage] = useState<'verifying' | 'securing' | 'finalizing'>('verifying');
-  const [paymentMethod, setPaymentMethod] = useState<'RAZORPAY' | 'WALLET'>('RAZORPAY');
+  const [paymentMethod, setPaymentMethod] = useState<'CASHFREE' | 'RAZORPAY' | 'WALLET'>('CASHFREE');
   const [showWalletConfirm, setShowWalletConfirm] = useState(false);
   const isSubmittingRef = useRef(false);
   const checkoutStorageKey = `tc_checkout_key_${selectedOutbound?._id || 'flight'}`;
@@ -590,6 +594,53 @@ export default function FlightBookingPage() {
         return;
       }
 
+      if (paymentMethod === 'CASHFREE') {
+        const bookingId = data?.booking?._id;
+        if (!bookingId) {
+          toast.error('Booking creation failed. Please try again.');
+          setIsProcessing(false);
+          isSubmittingRef.current = false;
+          return;
+        }
+        const { data: cfData } = await api.post('/api/payments/cashfree/booking/create-order', {
+          bookingId,
+        });
+        const cashfreeFn = (window as any).Cashfree;
+        if (!cashfreeFn || !cfData?.paymentSessionId) {
+          toast.error('Cashfree SDK not loaded or session missing.');
+          setIsProcessing(false);
+          isSubmittingRef.current = false;
+          return;
+        }
+        const cashfree = cashfreeFn({
+          mode: cfData.env === 'PRODUCTION' ? 'production' : 'sandbox',
+        });
+        setIsProcessing(false);
+        const result = await cashfree.checkout({
+          paymentSessionId: cfData.paymentSessionId,
+          redirectTarget: '_modal',
+        });
+        if (result?.error) {
+          toast.error(result.error.message || 'Cashfree payment cancelled/failed');
+          isSubmittingRef.current = false;
+          return;
+        }
+        if (result?.paymentDetails || !result?.error) {
+          setIsProcessing(true);
+          toast.loading('Verifying Cashfree payment...', { id: 'cf-booking-verify' });
+          await api.post('/api/payments/cashfree/booking/verify', {
+            orderId: cfData.orderId,
+          });
+          toast.success('Payment successful! Booking confirmed via Cashfree.', { id: 'cf-booking-verify' });
+          sessionStorage.removeItem(storageKey);
+          sessionStorage.removeItem(checkoutStorageKey);
+          navigate(`/dashboard/ticket/${bookingId}`);
+        }
+        setIsProcessing(false);
+        isSubmittingRef.current = false;
+        return;
+      }
+
       const rzpKey = data.keyId || import.meta.env.VITE_RAZORPAY_KEY_ID || '';
       if (!rzpKey) {
         toast.error('Payment gateway configuration is missing. Please contact support.');
@@ -708,7 +759,7 @@ export default function FlightBookingPage() {
   if (!selectedOutbound) return null;
 
   return (
-    <div className="min-h-screen bg-[#e5eef5] pb-20">
+    <div className="min-h-screen bg-[#f4f7fb] pb-24">
       
       {/* Global Processing Overlay */}
       {isProcessing && (
@@ -725,224 +776,373 @@ export default function FlightBookingPage() {
         </div>
       )}
 
-      <div className="bg-[#0a1930] text-white py-4 px-4 md:px-20 flex items-center justify-between shadow-md sticky top-0 z-50">
-        <div className="flex items-center gap-3">
-          <button 
-            onClick={() => navigate(-1)} 
-            className="p-1.5 md:p-2 rounded-full transition hover:bg-white/10 text-white"
-            title="Go Back"
-          >
-            <ArrowLeft size={20} />
-          </button>
-          
-          <div onClick={() => navigate('/')} className="flex items-center gap-2.5 cursor-pointer">
-            <div className="w-8 h-8 rounded-lg bg-gradient-to-tr from-blue-600 to-blue-400 flex items-center justify-center text-white shadow-md shadow-blue-500/20">
-              <Plane size={18} />
+      {/* Top Midnight-Navy Navbar */}
+      <header className="bg-[#08142c] text-white border-b border-white/10 sticky top-0 z-50">
+        <div className="max-w-[1200px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <button
+              type="button"
+              onClick={() => navigate(-1)}
+              className="w-9 h-9 rounded-full bg-white/10 hover:bg-white/15 border border-white/10 flex items-center justify-center text-white transition shrink-0 cursor-pointer"
+              title="Go Back"
+            >
+              <ArrowLeft size={18} />
+            </button>
+
+            <div onClick={() => navigate('/')} className="flex items-center gap-2 cursor-pointer shrink-0">
+              <img
+                src="/trippechalo-logo-icon.png"
+                alt="TrippeChalo"
+                className="w-8 h-8 object-contain shrink-0"
+              />
+              <span className="text-lg sm:text-xl font-extrabold tracking-tight leading-none">
+                <span className="text-white">Trippe</span>
+                <span className="text-[#38BDF8]">Chalo</span>
+                <span className="text-[#FB923C] text-xs font-bold ml-1">India</span>
+              </span>
             </div>
-            <span className="text-xl md:text-2xl font-black text-white tracking-tight flex items-center gap-1.5">
-              Trippe<span className="text-blue-400">Chalo</span>
-              <span className="text-[10px] bg-orange-500 text-white font-black px-1.5 py-0.5 rounded tracking-wide">INDIA</span>
-            </span>
+
+            <div className="h-5 w-px bg-white/15 hidden sm:block mx-1"></div>
+            <h1 className="text-base sm:text-lg font-bold tracking-tight text-white hidden sm:block truncate">
+              Complete booking
+            </h1>
           </div>
 
-          <div className="h-5 w-px bg-white/20 hidden md:block mx-2"></div>
-          <h1 className="text-xl font-black hidden md:block">Complete booking</h1>
+          <div className="flex items-center gap-3 sm:gap-4 shrink-0">
+            {/* Stepper */}
+            <div className="hidden md:flex items-center gap-2 text-xs">
+              {[
+                { step: 1, label: 'Trip Summary' },
+                { step: 2, label: 'Traveller Details' },
+                { step: 3, label: 'Payment' },
+              ].map((item, i) => {
+                const isActive = bookingStep === item.step;
+                const isUnlocked = maxStepReached >= item.step;
+                return (
+                  <React.Fragment key={item.step}>
+                    {i > 0 && <div className="w-6 h-px bg-white/20" />}
+                    <button
+                      type="button"
+                      disabled={!isUnlocked}
+                      onClick={() => { if (isUnlocked) setBookingStep(item.step); }}
+                      className={`px-3.5 py-1.5 rounded-full font-semibold transition ${
+                        isActive
+                          ? 'bg-[#2563eb] text-white shadow-sm'
+                          : isUnlocked
+                            ? 'text-slate-200 hover:bg-white/10 cursor-pointer'
+                            : 'text-slate-500 cursor-not-allowed'
+                      }`}
+                    >
+                      {item.label}
+                    </button>
+                  </React.Fragment>
+                );
+              })}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => {
+                if (!user) {
+                  navigate('/login');
+                } else if (user.roles?.includes('SUPER_ADMIN') || user.roles?.includes('SUB_ADMIN')) {
+                  navigate('/admin/profile');
+                } else if (user.roles?.includes('B2B_AGENT') || user.roles?.includes('SELLER')) {
+                  navigate('/b2b/profile');
+                } else {
+                  navigate('/dashboard/profile');
+                }
+              }}
+              className="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 flex items-center justify-center text-white transition cursor-pointer"
+              title="My Profile"
+            >
+              <User size={16} />
+            </button>
+          </div>
         </div>
+      </header>
 
-        <div className="flex items-center gap-4 md:gap-6">
-          <div className="hidden lg:flex items-center space-x-6 text-[13px] text-gray-400">
-            <span 
-              className={`font-medium transition-colors ${bookingStep >= 1 ? 'text-white font-bold' : ''} ${maxStepReached >= 1 ? 'cursor-pointer hover:text-white' : 'cursor-not-allowed opacity-50'}`} 
-              onClick={() => { if (maxStepReached >= 1) setBookingStep(1); }}
-            >Trip Summary</span>
-            <span>•</span>
-            <span 
-              className={`transition-colors ${bookingStep >= 2 ? 'text-white font-bold' : ''} ${maxStepReached >= 2 ? 'cursor-pointer hover:text-white' : 'cursor-not-allowed opacity-50'}`} 
-              onClick={() => { if (maxStepReached >= 2) setBookingStep(2); }}
-            >Traveller Details</span>
-            <span>•</span>
-            <span 
-              className={`transition-colors ${bookingStep >= 3 ? 'text-white font-bold' : ''} ${maxStepReached >= 3 ? 'cursor-pointer hover:text-white' : 'cursor-not-allowed opacity-50'}`} 
-              onClick={() => { if (maxStepReached >= 3) setBookingStep(3); }}
-            >Payment</span>
-          </div>
-          
-          <div 
-            onClick={() => {
-              if (!user) {
-                navigate('/login');
-              } else if (user.roles?.includes('SUPER_ADMIN') || user.roles?.includes('SUB_ADMIN')) {
-                navigate('/admin/profile');
-              } else if (user.roles?.includes('B2B_AGENT') || user.roles?.includes('SELLER')) {
-                navigate('/b2b/profile');
-              } else {
-                navigate('/dashboard/profile');
-              }
-            }}
-            className="flex items-center justify-center w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 transition cursor-pointer text-white"
-            title="My Profile"
+      {/* Midnight-Navy Curved Hero Banner with Session Timer */}
+      <div className="bg-gradient-to-b from-[#08142c] via-[#0b1c42] to-[#0e2454] pt-5 pb-20 relative overflow-hidden">
+        <svg
+          className="pointer-events-none absolute inset-0 w-full h-full opacity-[0.08]"
+          viewBox="0 0 1200 220"
+          fill="none"
+          preserveAspectRatio="none"
+        >
+          <path d="M-80 200 C 260 20, 940 20, 1280 200" stroke="#93C5FD" strokeWidth="1.2" strokeDasharray="5 5" />
+          <circle cx="600" cy="110" r="240" stroke="#60A5FA" strokeWidth="0.8" />
+        </svg>
+
+        <div className="max-w-[1200px] mx-auto px-4 sm:px-6 relative z-10 flex justify-center">
+          <div
+            className={`inline-flex items-center gap-2 px-4 py-1.5 rounded-full border text-xs font-medium backdrop-blur-md transition-colors ${
+              timeLeft <= 60
+                ? 'bg-rose-950/90 border-rose-500/50 text-rose-100 animate-pulse'
+                : 'bg-[#172038]/85 border-amber-400/35 text-slate-200'
+            }`}
           >
-            <User size={16} />
+            <Clock size={14} className={timeLeft <= 60 ? 'text-rose-400 shrink-0' : 'text-amber-400 shrink-0'} />
+            {timeLeft <= 0 ? (
+              <span>Your Session has Expired. Please restart your search.</span>
+            ) : (
+              <span>
+                Your Session will Expire in{' '}
+                <span className="font-mono font-bold bg-amber-500/20 text-amber-300 px-2 py-0.5 rounded mx-0.5 tabular-nums">
+                  {Math.floor(timeLeft / 60).toString().padStart(2, '0')}:{Math.floor(timeLeft % 60).toString().padStart(2, '0')}
+                </span>{' '}
+                . Please complete your booking.
+              </span>
+            )}
           </div>
         </div>
       </div>
 
-      {/* Main Layout */}
-      <div className="max-w-7xl mx-auto px-4 pt-6 pb-36 lg:pb-28 grid grid-cols-1 lg:grid-cols-3 gap-6">
+      {/* Main 2-Column Layout */}
+      <div className="max-w-[1200px] mx-auto px-4 sm:px-6 -mt-12 relative z-10 grid grid-cols-1 lg:grid-cols-[1fr_340px] xl:grid-cols-[1fr_360px] gap-6 items-start">
         
         {/* Left Column (Main Content) */}
-        <div className="lg:col-span-2 space-y-4">
+        <div className="space-y-4 min-w-0">
           
           {/* STEP 1: REVIEW ITINERARY */}
-          {bookingStep === 1 && (
-            <div className="bg-white shadow-sm rounded border border-gray-200 overflow-hidden">
-               <div className="p-4 border-b border-gray-200 flex justify-between items-center">
-                 <h2 className="text-[20px] font-bold text-gray-900">{selectedOutbound.departureCity} → {selectedOutbound.arrivalCity}</h2>
-                 {isNonRefundable ? (
-                   <span className="bg-red-50 text-red-600 border border-red-200 text-[10px] font-bold px-2.5 py-0.5 rounded">
-                     NON-REFUNDABLE
-                   </span>
-                 ) : isRefundable ? (
-                   <span className="bg-green-100 text-green-700 text-[10px] font-bold px-2.5 py-0.5 rounded">
-                     REFUNDABLE (FEES APPLY)
-                   </span>
-                 ) : null}
-               </div>
-               
-               <div className="p-4">
-                 <div className="flex justify-between items-center mb-4">
-                   <div className="flex items-center gap-2 text-[12px] text-gray-800 font-bold">
-                     <span className="text-gray-900 font-bold">{new Date(selectedOutbound.departureTime).toLocaleDateString('en-GB', { weekday: 'long', month: 'short', day: 'numeric' })}</span>
-                     <span className="text-gray-500 font-normal ml-2">Non Stop · {Math.floor(selectedOutbound.durationMinutes / 60)}h {selectedOutbound.durationMinutes % 60}m</span>
-                   </div>
-                   {hasFareRules && (
-                     <span 
-                       onClick={() => setShowFareRulesModal(true)}
-                       className="text-blue-600 hover:text-blue-700 text-[12px] font-bold cursor-pointer hover:underline"
-                     >
-                       View Fare Rules
-                     </span>
-                   )}
-                 </div>
+          {bookingStep === 1 ? (
+            <div className="bg-white rounded-2xl border border-slate-200 shadow-[0_8px_30px_rgba(15,23,42,0.06)] overflow-visible">
+              <div className="px-5 py-4 border-b border-slate-100 flex items-center justify-between gap-3">
+                <h2 className="text-lg sm:text-xl font-extrabold text-[#08142c] tracking-tight">
+                  {selectedOutbound.departureAirportCode || selectedOutbound.departureCity} → {selectedOutbound.arrivalAirportCode || selectedOutbound.arrivalCity}
+                </h2>
+                {isNonRefundable ? (
+                  <span className="bg-rose-50 text-rose-600 border border-rose-200/70 text-[10px] font-bold px-2.5 py-1 rounded-full uppercase tracking-wide shrink-0">
+                    NON-REFUNDABLE
+                  </span>
+                ) : isRefundable ? (
+                  <span className="bg-emerald-50 text-emerald-700 border border-emerald-200/70 text-[10px] font-bold px-2.5 py-1 rounded-full uppercase tracking-wide shrink-0">
+                    REFUNDABLE
+                  </span>
+                ) : null}
+              </div>
 
-                 <div className="flex justify-between items-center mb-4 border-b border-gray-100 pb-4">
-                   <div className="flex items-center gap-3">
-                     <img src={selectedOutbound.airlineLogo} alt="Airline" className="w-6 h-6 object-contain" />
-                     <span className="font-bold text-gray-800 text-[14px]">{selectedOutbound.airline}</span>
-                     <span className="text-gray-500 text-[12px]">{selectedOutbound.flightNumber}</span>
-                   </div>
-                   <div className="text-[12px] text-gray-500 font-bold">
-                     <span className="text-green-700 uppercase">{selectedOutbound.cabinClass || 'Economy'}</span>
-                   </div>
-                 </div>
-
-                 {selectedOutbound.segments && selectedOutbound.segments.length > 1 ? (
-                   <div className="space-y-4 mb-4">
-                     {selectedOutbound.segments.map((segment: any, idx: number) => (
-                       <React.Fragment key={idx}>
-                         {idx > 0 && (
-                           <div className="flex justify-center my-2">
-                             <div className="bg-amber-50 text-amber-700 px-3 py-1 rounded-full text-[10px] font-bold border border-amber-200">
-                               Change Plane at {selectedOutbound.segments![idx-1].destination} | Layover Time: {(() => {
-                                 const arr = new Date(selectedOutbound.segments![idx-1].arrivalTime).getTime();
-                                 const dep = new Date(segment.departureTime).getTime();
-                                 const mins = Math.floor((dep - arr) / 60000);
-                                 return `${Math.floor(mins / 60)}h ${mins % 60}m`;
-                               })()}
-                             </div>
-                           </div>
-                         )}
-                         <div className="bg-[#f4f4f4] rounded p-4 flex text-[14px] text-gray-800 font-medium relative">
-                           <div className="w-16 text-right font-bold text-[16px] leading-tight">
-                             {new Date(segment.departureTime).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}
-                             <br/><br/><br/>
-                             {new Date(segment.arrivalTime).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}
-                           </div>
-                           <div className="mx-4 flex flex-col items-center mt-1">
-                             <div className="w-2.5 h-2.5 rounded-full border-2 border-gray-400 bg-[#f4f4f4]"></div>
-                             <div className="w-px h-10 border-l border-dashed border-gray-400 my-1"></div>
-                             <div className="w-2.5 h-2.5 rounded-full border-2 border-gray-400 bg-[#f4f4f4]"></div>
-                           </div>
-                           <div className="flex-1">
-                             <div className="font-bold text-[14px] mb-6 uppercase">{segment.origin} <span className="text-[11px] font-normal text-gray-500 block mt-0.5">{segment.origin} Airport, Terminal {segment.departureTerminal || '1'}</span></div>
-                             <div className="font-bold text-[14px] uppercase">{segment.destination} <span className="text-[11px] font-normal text-gray-500 block mt-0.5">{segment.destination} Airport, Terminal {segment.arrivalTerminal || '1'}</span></div>
-                           </div>
-                           
-                           <div className="absolute top-4 right-4 flex items-center gap-1 opacity-50">
-                             <span className="text-[10px] bg-gray-200 px-1 rounded mr-2 font-bold">{segment.airline}-{segment.flightNo}</span>
-                           </div>
-                         </div>
-                       </React.Fragment>
-                     ))}
-                   </div>
-                 ) : (
-                   <div className="bg-[#f4f4f4] rounded p-4 mb-4 flex text-[14px] text-gray-800 font-medium relative">
-                     <div className="w-16 text-right font-bold text-[16px] leading-tight">
-                       {new Date(selectedOutbound.departureTime).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}
-                       <br/><br/><br/>
-                       {new Date(selectedOutbound.arrivalTime).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}
-                     </div>
-                     <div className="mx-4 flex flex-col items-center mt-1">
-                       <div className="w-2.5 h-2.5 rounded-full border-2 border-gray-400 bg-[#f4f4f4]"></div>
-                       <div className="w-px h-10 border-l border-dashed border-gray-400 my-1"></div>
-                       <div className="w-2.5 h-2.5 rounded-full border-2 border-gray-400 bg-[#f4f4f4]"></div>
-                     </div>
-                     <div className="flex-1">
-                       <div className="font-bold text-[14px] mb-6 uppercase">{getCityName(selectedOutbound.departureAirportCode) || selectedOutbound.departureCity} <span className="text-[11px] font-normal text-gray-500 block mt-0.5">{selectedOutbound.departureAirportCode} Airport, Terminal {selectedOutbound.departureTerminal || (selectedOutbound.departureAirportCode === 'DEL' ? 'T1D' : selectedOutbound.departureAirportCode === 'BOM' ? 'T2' : 'T1')}</span></div>
-                       <div className="font-bold text-[14px] uppercase">{getCityName(selectedOutbound.arrivalAirportCode) || selectedOutbound.arrivalCity} <span className="text-[11px] font-normal text-gray-500 block mt-0.5">{selectedOutbound.arrivalAirportCode} Airport, Terminal {selectedOutbound.arrivalTerminal || (selectedOutbound.arrivalAirportCode === 'DEL' ? 'T1D' : selectedOutbound.arrivalAirportCode === 'BOM' ? 'T2' : 'T1')}</span></div>
-                     </div>
-                     
-                     <div className="absolute top-4 right-4 flex items-center gap-1 opacity-50">
-                       <span className="text-[16px]">🍽️</span>
-                       <span className="text-[16px]">🔌</span>
-                     </div>
-                   </div>
-                 )}
-                 
-                 <div className="flex flex-col md:flex-row md:items-center gap-2 md:gap-6 text-[12px] text-gray-800 font-bold border-t border-gray-100 pt-4 mb-2">
-                    <div className="flex items-center gap-2">
-                      <span className="text-yellow-600 text-[14px]">🎒</span> Cabin Baggage: 
-                      <span className="font-normal text-gray-600 ml-1">
-                        {(() => {
-                          const b = (selectedOutbound as any).cabinBaggage;
-                          if (!b) return '7 Kg';
-                          const s = String(b).trim();
-                          const n = parseInt(s, 10);
-                          return !isNaN(n) && n > 0 ? `${n} Kg` : s.replace(/\s*kg\s*kg/i, ' Kg');
-                        })()}
-                      </span>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <span className="text-yellow-600 text-[14px]">🧳</span> Check-In Baggage: 
-                      <span className="font-normal text-gray-600 ml-1">
-                        {(() => {
-                          const b = (selectedOutbound as any).checkinBaggage;
-                          if (!b) return '15 Kg';
-                          const s = String(b).trim();
-                          const n = parseInt(s, 10);
-                          return !isNaN(n) && n > 0 ? `${n} Kg` : s.replace(/\s*kg\s*kg/i, ' Kg');
-                        })()}
-                      </span>
-                    </div>
-                 </div>
-               </div>
-
-               <div className="px-4 py-3 bg-[#eaf5fe] text-[12px] flex flex-col sm:flex-row items-start sm:items-center justify-between font-bold text-gray-800 border-t border-[#d6eaff] gap-3">
-                  <div className="flex items-start sm:items-center gap-2">
-                    <span className="text-blue-500 text-[16px] mt-0.5 sm:mt-0">🧳</span> Got excess baggage? Don't stress, buy extra check-in baggage allowance for {selectedOutbound.departureAirportCode}-{selectedOutbound.arrivalAirportCode} at fab rates!
+              <div className="p-5">
+                <div className="flex flex-wrap justify-between items-center gap-2 mb-4">
+                  <div className="flex items-center gap-2 text-xs">
+                    <span className="text-slate-800 font-bold">
+                      {new Date(selectedOutbound.departureTime).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'short' })}
+                    </span>
                   </div>
-                  <span className="text-blue-500 cursor-pointer uppercase shrink-0">ADD BAGGAGE</span>
-               </div>
+                  {hasFareRules && (
+                    <button
+                      type="button"
+                      onClick={() => setShowFareRulesModal(true)}
+                      className="text-[#2563eb] hover:text-[#1d4ed8] text-xs font-semibold hover:underline cursor-pointer"
+                    >
+                      View Fare Rules
+                    </button>
+                  )}
+                </div>
 
-               <div className="p-4 border-t border-gray-200 bg-white flex justify-end shadow-[0_-4px_10px_rgba(0,0,0,0.05)]">
-                  <button onClick={() => { setBookingStep(2); if (maxStepReached < 2) setMaxStepReached(2); }} disabled={timeLeft <= 0} className={`text-white px-8 py-2.5 rounded-full font-bold shadow-md uppercase text-sm ${timeLeft <= 0 ? 'bg-gray-400 cursor-not-allowed' : 'bg-blue-600 hover:bg-blue-700'}`}>CONTINUE</button>
-               </div>
+                <div className="flex justify-between items-center mb-4">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    {selectedOutbound.airlineLogo && (
+                      <img src={selectedOutbound.airlineLogo} alt={selectedOutbound.airline} className="w-6 h-6 object-contain shrink-0" />
+                    )}
+                    <span className="font-bold text-[#08142c] text-sm truncate">{selectedOutbound.airline}</span>
+                    {selectedOutbound.flightNumber && (
+                      <span className="bg-slate-100 text-slate-600 text-[11px] font-semibold px-2 py-0.5 rounded-md uppercase shrink-0">
+                        {selectedOutbound.flightNumber}
+                      </span>
+                    )}
+                  </div>
+                  <span className="bg-slate-100 text-slate-600 text-[10px] font-bold uppercase px-2.5 py-1 rounded-md shrink-0">
+                    {selectedOutbound.cabinClass || 'Economy'}
+                  </span>
+                </div>
+
+                {selectedOutbound.segments && selectedOutbound.segments.length > 1 ? (
+                  <div className="space-y-3 mb-4">
+                    {selectedOutbound.segments.map((segment: any, idx: number) => (
+                      <React.Fragment key={idx}>
+                        {idx > 0 && (
+                          <div className="flex justify-center">
+                            <span className="bg-amber-50 text-amber-700 px-3 py-1 rounded-full text-[10px] font-bold border border-amber-200/70">
+                              Change Plane at {selectedOutbound.segments![idx-1].destination} • Layover: {(() => {
+                                const arr = new Date(selectedOutbound.segments![idx-1].arrivalTime).getTime();
+                                const dep = new Date(segment.departureTime).getTime();
+                                const mins = Math.floor((dep - arr) / 60000);
+                                return `${Math.floor(mins / 60)}h ${mins % 60}m`;
+                              })()}
+                            </span>
+                          </div>
+                        )}
+                        <div className="bg-slate-50/90 border border-slate-200/70 rounded-2xl p-4 sm:p-5">
+                          <div className="flex items-center justify-between gap-2 sm:gap-4">
+                            <div className="text-left shrink-0">
+                              <p className="text-xl sm:text-2xl font-extrabold text-[#08142c] tabular-nums leading-none">
+                                {new Date(segment.departureTime).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}
+                              </p>
+                              <p className="text-xs font-bold text-slate-800 uppercase mt-1.5">{segment.origin}</p>
+                              <p className="text-[11px] text-slate-500">
+                                {segment.origin} Airport, Terminal {segment.departureTerminal || '1'}
+                              </p>
+                            </div>
+
+                            <div className="flex flex-col items-center min-w-[90px] max-w-[180px] flex-1 mx-2 sm:mx-4">
+                              <span className="text-[11px] font-semibold text-slate-500 tabular-nums mb-1">
+                                {segment.airline}-{segment.flightNo}
+                              </span>
+                              <div className="w-full relative flex items-center">
+                                <span className="w-1.5 h-1.5 rounded-full bg-[#2563eb] shrink-0" />
+                                <div className="flex-1 border-t border-dashed border-slate-300" />
+                                <Plane className="w-3.5 h-3.5 text-[#2563eb] bg-slate-50 px-0.5 shrink-0" />
+                                <div className="flex-1 border-t border-dashed border-slate-300" />
+                                <span className="w-1.5 h-1.5 rounded-full bg-[#2563eb] shrink-0" />
+                              </div>
+                            </div>
+
+                            <div className="text-right shrink-0">
+                              <p className="text-xl sm:text-2xl font-extrabold text-[#08142c] tabular-nums leading-none">
+                                {new Date(segment.arrivalTime).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}
+                              </p>
+                              <p className="text-xs font-bold text-slate-800 uppercase mt-1.5">{segment.destination}</p>
+                              <p className="text-[11px] text-slate-500">
+                                {segment.destination} Airport, Terminal {segment.arrivalTerminal || '1'}
+                              </p>
+                            </div>
+                          </div>
+                        </div>
+                      </React.Fragment>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="bg-slate-50/90 border border-slate-200/70 rounded-2xl p-4 sm:p-5 mb-2">
+                    <div className="flex items-center justify-between gap-2 sm:gap-4">
+                      <div className="text-left shrink-0">
+                        <p className="text-xl sm:text-2xl font-extrabold text-[#08142c] tabular-nums leading-none">
+                          {new Date(selectedOutbound.departureTime).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}
+                        </p>
+                        <p className="text-xs font-bold text-slate-800 uppercase mt-1.5">
+                          {getCityName(selectedOutbound.departureAirportCode) || selectedOutbound.departureCity}
+                        </p>
+                        <p className="text-[11px] text-slate-500 mt-0.5">
+                          {selectedOutbound.departureAirportCode} Airport, Terminal {selectedOutbound.departureTerminal || (selectedOutbound.departureAirportCode === 'DEL' ? 'T1D' : selectedOutbound.departureAirportCode === 'BOM' ? 'T2' : 'T1')}
+                        </p>
+                      </div>
+
+                      <div className="flex flex-col items-center min-w-[90px] max-w-[190px] flex-1 mx-2 sm:mx-5">
+                        <span className="text-[11px] font-semibold text-slate-500 tabular-nums mb-1.5">
+                          {Math.floor(selectedOutbound.durationMinutes / 60)}h {selectedOutbound.durationMinutes % 60}m
+                        </span>
+                        <div className="w-full relative flex items-center">
+                          <span className="w-1.5 h-1.5 rounded-full bg-[#2563eb] shrink-0" />
+                          <div className="flex-1 border-t border-dashed border-slate-300" />
+                          <Plane className="w-3.5 h-3.5 text-[#2563eb] bg-slate-50 px-0.5 shrink-0" />
+                          <div className="flex-1 border-t border-dashed border-slate-300" />
+                          <span className="w-1.5 h-1.5 rounded-full bg-[#2563eb] shrink-0" />
+                        </div>
+                        <span className="bg-emerald-50 text-emerald-700 text-[10px] font-bold px-2.5 py-0.5 rounded-full mt-1.5">
+                          {selectedOutbound.stops === 0 ? 'Non Stop' : `${selectedOutbound.stops} Stop${selectedOutbound.stops > 1 ? 's' : ''}`}
+                        </span>
+                      </div>
+
+                      <div className="text-right shrink-0">
+                        <p className="text-xl sm:text-2xl font-extrabold text-[#08142c] tabular-nums leading-none">
+                          {new Date(selectedOutbound.arrivalTime).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}
+                        </p>
+                        <p className="text-xs font-bold text-slate-800 uppercase mt-1.5">
+                          {getCityName(selectedOutbound.arrivalAirportCode) || selectedOutbound.arrivalCity}
+                        </p>
+                        <p className="text-[11px] text-slate-500 mt-0.5">
+                          {selectedOutbound.arrivalAirportCode} Airport, Terminal {selectedOutbound.arrivalTerminal || (selectedOutbound.arrivalAirportCode === 'DEL' ? 'T1D' : selectedOutbound.arrivalAirportCode === 'BOM' ? 'T2' : 'T1')}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* Boarding-Pass Perforated Divider */}
+              <div className="relative flex items-center my-1">
+                <span className="w-4 h-4 rounded-full bg-[#f4f7fb] -ml-[9px] shrink-0 border-r border-slate-200" />
+                <div className="flex-1 border-t border-dashed border-slate-200" />
+                <span className="w-4 h-4 rounded-full bg-[#f4f7fb] -mr-[9px] shrink-0 border-l border-slate-200" />
+              </div>
+
+              {/* Baggage & Amenities */}
+              <div className="px-5 pt-3 pb-4 flex flex-wrap items-center justify-between gap-3 text-xs">
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <div className="bg-slate-50 border border-slate-200/80 px-3 py-1.5 rounded-xl flex items-center gap-1.5 font-semibold text-slate-700">
+                    <Briefcase size={14} className="text-rose-500" />
+                    <span>Cabin Baggage:</span>
+                    <span className="font-bold text-[#08142c]">
+                      {(() => {
+                        const b = (selectedOutbound as any).cabinBaggage;
+                        if (!b) return '7 Kg';
+                        const s = String(b).trim();
+                        const n = parseInt(s, 10);
+                        return !isNaN(n) && n > 0 ? `${n} Kg` : s.replace(/\s*kg\s*kg/i, ' Kg');
+                      })()}
+                    </span>
+                  </div>
+                  <div className="bg-slate-50 border border-slate-200/80 px-3 py-1.5 rounded-xl flex items-center gap-1.5 font-semibold text-slate-700">
+                    <Briefcase size={14} className="text-[#2563eb]" />
+                    <span>Check-In Baggage:</span>
+                    <span className="font-bold text-[#08142c]">
+                      {(() => {
+                        const b = (selectedOutbound as any).checkinBaggage;
+                        if (!b) return '15 Kg';
+                        const s = String(b).trim();
+                        const n = parseInt(s, 10);
+                        return !isNaN(n) && n > 0 ? `${n} Kg` : s.replace(/\s*kg\s*kg/i, ' Kg');
+                      })()}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2 text-slate-400">
+                  <Coffee size={15} />
+                  <Shield size={15} />
+                </div>
+              </div>
+
+              <div className="px-5 py-4 border-t border-slate-100 flex justify-end">
+                <button
+                  type="button"
+                  onClick={() => { setBookingStep(2); if (maxStepReached < 2) setMaxStepReached(2); }}
+                  disabled={timeLeft <= 0}
+                  className={`text-white px-8 py-2.5 rounded-full font-bold shadow-md uppercase text-xs tracking-wider transition ${
+                    timeLeft <= 0 ? 'bg-slate-400 cursor-not-allowed' : 'bg-[#2563eb] hover:bg-[#1d4ed8] cursor-pointer'
+                  }`}
+                >
+                  CONTINUE
+                </button>
+              </div>
+            </div>
+          ) : (
+            <div
+              onClick={() => setBookingStep(1)}
+              className="bg-white px-5 py-4 rounded-2xl border border-slate-200 text-sm font-bold text-[#08142c] flex items-center justify-between cursor-pointer shadow-xs hover:bg-slate-50 transition"
+            >
+              <div className="flex items-center gap-2.5">
+                <CheckCircle size={17} className="text-emerald-600" />
+                <span>Trip Summary: {selectedOutbound.departureAirportCode || selectedOutbound.departureCity} → {selectedOutbound.arrivalAirportCode || selectedOutbound.arrivalCity}</span>
+              </div>
+              <ChevronDown size={18} className="text-slate-400" />
             </div>
           )}
 
           {/* STEP 2: TRAVELLER DETAILS */}
+          {bookingStep !== 2 && (
+            <div
+              onClick={() => { if (maxStepReached >= 2) setBookingStep(2); }}
+              className={`bg-white px-5 py-4 rounded-2xl border border-slate-200 text-sm font-bold flex items-center justify-between shadow-xs transition ${
+                maxStepReached >= 2 ? 'text-[#08142c] cursor-pointer hover:bg-slate-50' : 'text-slate-500 cursor-not-allowed'
+              }`}
+            >
+              <span>Traveller Details</span>
+              <ChevronDown size={18} className="text-slate-400" />
+            </div>
+          )}
           {bookingStep === 2 && (
-            <div className="bg-white shadow-sm rounded border border-gray-200 overflow-visible">
+            <div className="bg-white shadow-[0_8px_30px_rgba(15,23,42,0.06)] rounded-2xl border border-slate-200 overflow-visible">
                <div className="p-4 border-b border-gray-200 flex justify-between items-center">
                  <h2 className="text-[20px] font-bold text-gray-900">Traveller Details</h2>
                </div>
@@ -1184,18 +1384,43 @@ export default function FlightBookingPage() {
 
           {/* STEP 3: PAYMENT */}
           {bookingStep < 3 && (
-             <div className="bg-white p-4 rounded-lg border border-gray-200 text-gray-500 font-bold flex justify-between cursor-pointer shadow-sm hover:bg-gray-50" onClick={() => bookingStep >= 2 && setBookingStep(3)}>
-               <span>Payment</span>
-             </div>
+            <div
+              onClick={() => { if (maxStepReached >= 3) setBookingStep(3); }}
+              className={`bg-white px-5 py-4 rounded-2xl border border-slate-200 text-sm font-bold flex items-center justify-between shadow-xs transition ${
+                maxStepReached >= 3 ? 'text-[#08142c] cursor-pointer hover:bg-slate-50' : 'text-slate-500 cursor-not-allowed'
+              }`}
+            >
+              <span>Payment</span>
+              <ChevronDown size={18} className="text-slate-400" />
+            </div>
           )}
           {bookingStep === 3 && (
-             <div className="bg-white p-6 shadow-sm rounded-lg border border-gray-200">
+            <div className="bg-white p-5 sm:p-6 shadow-[0_8px_30px_rgba(15,23,42,0.06)] rounded-2xl border border-slate-200">
                <h2 className="text-xl font-bold text-gray-900 mb-4">Payment Method</h2>
                
                <div className="mb-8 p-4 border border-blue-100 bg-blue-50/50 rounded-xl">
                  <h3 className="font-bold text-gray-800 mb-4 text-sm">Select Payment Method</h3>
                  <div className="space-y-3">
-                   <label className={`flex items-center justify-between p-3 border rounded-lg cursor-pointer transition-colors ${paymentMethod === 'RAZORPAY' ? 'border-blue-500 bg-blue-50' : 'border-gray-200 hover:bg-gray-50'}`}>
+                   <label className={`flex items-center justify-between p-3.5 border rounded-xl cursor-pointer transition-colors ${paymentMethod === 'CASHFREE' ? 'border-blue-500 bg-blue-50/70' : 'border-gray-200 hover:bg-gray-50'}`}>
+                     <div className="flex items-center gap-3">
+                       <input 
+                         type="radio" 
+                         name="paymentMethod" 
+                         className="w-4 h-4 text-blue-600 cursor-pointer"
+                         checked={paymentMethod === 'CASHFREE'} 
+                         onChange={() => setPaymentMethod('CASHFREE')} 
+                       />
+                       <div>
+                         <span className="font-bold text-gray-800 text-sm">Cashfree (Cards / UPI / NetBanking)</span>
+                         <span className="block text-xs text-gray-400">Instant payment via Cashfree Checkout</span>
+                       </div>
+                     </div>
+                     <span className="text-[10px] font-bold uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-0.5 rounded-full">
+                       Recommended
+                     </span>
+                   </label>
+
+                   <label className={`flex items-center justify-between p-3.5 border rounded-xl cursor-pointer transition-colors ${paymentMethod === 'RAZORPAY' ? 'border-blue-500 bg-blue-50/70' : 'border-gray-200 hover:bg-gray-50'}`}>
                      <div className="flex items-center gap-3">
                        <input 
                          type="radio" 
@@ -1261,13 +1486,13 @@ export default function FlightBookingPage() {
         </div>
 
         {/* Right Column (Sidebar) */}
-        <div className="space-y-4">
+        <div className="lg:sticky lg:top-20 space-y-4">
           {/* Fare Summary */}
-          <div className="bg-white shadow-sm rounded-t-lg border-x border-t border-gray-200">
-             <div className="p-4 border-b border-gray-200">
-               <h3 className="font-bold text-[18px] text-gray-900">Fare Summary</h3>
+          <div className="bg-white rounded-2xl border border-slate-200 shadow-[0_8px_30px_rgba(15,23,42,0.06)] overflow-hidden">
+             <div className="px-5 py-4 border-b border-slate-100">
+               <h3 className="font-extrabold text-base text-[#08142c]">Fare Summary</h3>
              </div>
-             <div className="p-4">
+             <div className="px-5 py-3">
                 {(() => {
                   const adultTotal = Math.round(selectedOutbound.adultPrice || 0);
                   const adultBase = (selectedOutbound as any).baseFarePerPax || Math.round(adultTotal * 0.72);
@@ -1281,57 +1506,57 @@ export default function FlightBookingPage() {
                   return (
                     <div className="overflow-x-auto">
                     <table className="w-full text-sm">
-                      <tbody className="divide-y divide-gray-200">
-                        <tr className="py-2">
-                          <td className="py-2.5 font-bold text-gray-700">
-                            Base Fare <span className="text-xs text-gray-400 font-normal">({adultsCount} Adult{adultsCount > 1 ? 's' : ''}{childrenCount > 0 ? `, ${childrenCount} Child` : ''})</span>
+                      <tbody className="divide-y divide-slate-100">
+                        <tr>
+                          <td className="py-3 font-medium text-slate-700">
+                            Base Fare <span className="text-xs text-slate-400 font-normal">({adultsCount} Adult{adultsCount > 1 ? 's' : ''}{childrenCount > 0 ? `, ${childrenCount} Child` : ''})</span>
                           </td>
-                          <td className="py-2.5 px-1 text-right font-black text-[#0c1a40]">₹ {totalBase.toLocaleString('en-IN')}</td>
+                          <td className="py-3 text-right font-bold text-[#08142c] tabular-nums">₹ {totalBase.toLocaleString('en-IN')}</td>
                         </tr>
 
-                        <tr className="py-2">
-                          <td className="py-2.5">
+                        <tr>
+                          <td className="py-3">
                             <div 
                               onClick={() => setShowTaxes(!showTaxes)}
-                              className="flex items-center gap-1.5 font-bold text-gray-700 cursor-pointer select-none hover:text-blue-600 transition-colors"
+                              className="flex items-center gap-1.5 font-medium text-slate-700 cursor-pointer select-none hover:text-[#2563eb] transition-colors"
                             >
                               <span>Taxes & Surcharges</span>
-                              <span className="text-[10px] text-blue-500 font-black">{showTaxes ? '▲' : '▼'}</span>
+                              <span className="text-[10px] text-[#2563eb] font-bold">{showTaxes ? '▲' : '▼'}</span>
                             </div>
                           </td>
-                          <td className="py-2.5 px-1 text-right font-black text-[#0c1a40]">₹ {totalTaxes.toLocaleString('en-IN')}</td>
+                          <td className="py-3 text-right font-bold text-[#08142c] tabular-nums">₹ {totalTaxes.toLocaleString('en-IN')}</td>
                         </tr>
 
                         {showTaxes && (
                           <tr className="bg-slate-50/80">
-                            <td colSpan={2} className="py-2.5 px-3 space-y-1.5 text-xs text-gray-600 border-l-2 border-blue-400 rounded-r">
+                            <td colSpan={2} className="py-2.5 px-3 space-y-1.5 text-xs text-slate-600 border-l-2 border-[#2563eb] rounded-r">
                               <div className="flex justify-between items-center">
                                 <span>Airline Fuel Surcharge (YQ)</span>
-                                <span className="font-semibold text-gray-800">₹ {fuelSurcharge.toLocaleString('en-IN')}</span>
+                                <span className="font-semibold text-slate-800 tabular-nums">₹ {fuelSurcharge.toLocaleString('en-IN')}</span>
                               </div>
                               <div className="flex justify-between items-center">
                                 <span>Airport Dev & Passenger Fee (UDF/PSF)</span>
-                                <span className="font-semibold text-gray-800">₹ {airportFee.toLocaleString('en-IN')}</span>
+                                <span className="font-semibold text-slate-800 tabular-nums">₹ {airportFee.toLocaleString('en-IN')}</span>
                               </div>
                               <div className="flex justify-between items-center">
                                 <span>Aviation Security & Govt. GST</span>
-                                <span className="font-semibold text-gray-800">₹ {govtTaxes.toLocaleString('en-IN')}</span>
+                                <span className="font-semibold text-slate-800 tabular-nums">₹ {govtTaxes.toLocaleString('en-IN')}</span>
                               </div>
                             </td>
                           </tr>
                         )}
 
                         {infantsCount > 0 && selectedOutbound.infantPrice ? (
-                          <tr className="py-2">
-                            <td className="py-2.5 font-bold text-gray-500">Infant Fare ({infantsCount} x {Math.round(selectedOutbound.infantPrice).toLocaleString('en-IN')})</td>
-                            <td className="py-2.5 px-1 text-right font-black text-[#0c1a40]">₹ {Math.round(selectedOutbound.infantPrice * infantsCount).toLocaleString('en-IN')}</td>
+                          <tr>
+                            <td className="py-3 font-medium text-slate-500">Infant Fare ({infantsCount} x {Math.round(selectedOutbound.infantPrice).toLocaleString('en-IN')})</td>
+                            <td className="py-3 text-right font-bold text-[#08142c] tabular-nums">₹ {Math.round(selectedOutbound.infantPrice * infantsCount).toLocaleString('en-IN')}</td>
                           </tr>
                         ) : null}
 
                         {appliedPromo && (
-                          <tr className="py-2 text-emerald-600 font-bold bg-emerald-50/50">
-                            <td className="py-2.5 px-1">Promo Discount ({appliedPromo.code})</td>
-                            <td className="py-2.5 px-1 text-right font-black">- ₹ {Math.round(appliedPromo.discountAmount || 0).toLocaleString('en-IN')}</td>
+                          <tr className="text-emerald-600 font-bold bg-emerald-50/50">
+                            <td className="py-3 px-1">Promo Discount ({appliedPromo.code})</td>
+                            <td className="py-3 px-1 text-right font-black tabular-nums">- ₹ {Math.round(appliedPromo.discountAmount || 0).toLocaleString('en-IN')}</td>
                           </tr>
                         )}
                       </tbody>
@@ -1340,34 +1565,35 @@ export default function FlightBookingPage() {
                   );
                 })()}
               </div>
-             <div className="bg-gray-50 p-4 border-t border-gray-200 rounded-b-lg flex justify-between items-center">
-                <span className="font-black text-gray-900 text-[18px]">Total Amount</span>
-                <span className="text-[22px] font-black text-blue-600">₹ {cartTotalAmount.toLocaleString('en-IN')}</span>
+             <div className="mx-4 mb-4 bg-[#EFF6FF] border border-[#BFDBFE]/60 rounded-xl px-4 py-3.5 flex justify-between items-center">
+                <span className="font-bold text-[#08142c] text-sm">Total Amount</span>
+                <span className="text-xl font-extrabold text-[#2563eb] tabular-nums">₹ {cartTotalAmount.toLocaleString('en-IN')}</span>
              </div>
           </div>
 
           {/* Coupons */}
-          <div className="bg-white shadow-sm border border-gray-200 rounded-lg overflow-hidden">
-             <div className="p-4 bg-[#fdf2e9] border-b border-[#f7e0ce] flex justify-between items-center">
-               <h3 className="font-bold text-[16px] text-gray-900">Coupons and Offers</h3>
-               <div className="text-orange-500">🏷️</div>
+          <div className="bg-white rounded-2xl border border-slate-200 shadow-[0_8px_30px_rgba(15,23,42,0.06)] overflow-hidden">
+             <div className="px-5 py-3.5 bg-[#FFFBEB] border-b border-amber-200/60 flex justify-between items-center">
+               <h3 className="font-bold text-sm text-[#08142c]">Coupons and Offers</h3>
+               <Tag size={16} className="text-amber-500" />
              </div>
              
              <div className="p-4">
                {availablePromos.length > 0 && !appliedPromo && (
                  <div className="mb-4 space-y-2 max-h-40 overflow-y-auto pr-1">
                    {availablePromos.map((promo: any) => (
-                     <div key={promo._id} className="border border-blue-200 bg-blue-50/50 rounded-lg p-3 flex justify-between items-center hover:bg-blue-50 transition-colors">
+                     <div key={promo._id} className="border border-blue-200 bg-blue-50/50 rounded-xl p-3 flex justify-between items-center hover:bg-blue-50 transition-colors">
                        <div>
                          <div className="flex items-center gap-2 mb-1">
-                           <span className="text-[12px] font-black bg-blue-600 text-white px-2 py-0.5 rounded tracking-wider">{promo.code}</span>
-                           <span className="text-[12px] font-bold text-emerald-600">
+                           <span className="text-xs font-black bg-[#2563eb] text-white px-2 py-0.5 rounded tracking-wider">{promo.code}</span>
+                           <span className="text-xs font-bold text-emerald-600">
                              Save {promo.discountType === 'FLAT' ? '₹' : ''}{promo.discountAmount}{promo.discountType === 'PERCENTAGE' ? '%' : ''}
                            </span>
                          </div>
-                         {promo.description && <p className="text-[11px] text-gray-600">{promo.description}</p>}
+                         {promo.description && <p className="text-[11px] text-slate-600">{promo.description}</p>}
                        </div>
                        <button 
+                         type="button"
                          onClick={() => {
                            setPromoCode(promo.code);
                            setTimeout(() => {
@@ -1375,7 +1601,7 @@ export default function FlightBookingPage() {
                              if (btn) btn.click();
                            }, 100);
                          }}
-                         className="text-[12px] font-bold text-blue-600 hover:text-blue-800 bg-white border border-blue-300 px-4 py-1.5 rounded shadow-sm hover:shadow transition-all"
+                         className="text-xs font-bold text-[#2563eb] hover:text-[#1d4ed8] bg-white border border-blue-200 px-3.5 py-1.5 rounded-lg shadow-2xs transition-all cursor-pointer"
                        >
                          Apply
                        </button>
@@ -1391,32 +1617,34 @@ export default function FlightBookingPage() {
                        type="text" 
                        value={promoCode}
                        onChange={(e) => setPromoCode(e.target.value.toUpperCase())}
-                       placeholder="Enter coupon code" 
-                       className="flex-1 border border-gray-300 rounded p-2 text-[13px] uppercase focus:ring-1 focus:ring-blue-500" 
+                       placeholder="ENTER COUPON CODE" 
+                       className="flex-1 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs uppercase font-medium placeholder:text-slate-400 focus:outline-none focus:border-[#2563eb] focus:ring-2 focus:ring-[#2563eb]/15" 
                      />
                      <button 
                        id="b2c-apply-promo-btn"
+                       type="button"
                        onClick={applyPromoCode}
                        disabled={isApplyingPromo || !promoCode}
-                       className="bg-[#249995] hover:bg-[#1d827e] text-white font-bold text-[13px] px-6 py-2 rounded disabled:opacity-50"
+                       className="bg-[#08142c] hover:bg-[#1e293b] text-white font-bold text-xs px-5 py-2.5 rounded-xl disabled:opacity-50 transition cursor-pointer"
                      >
                        {isApplyingPromo ? '...' : 'Apply'}
                      </button>
                    </div>
-                   {promoError && <p className="text-[11px] text-red-500 font-bold">{promoError}</p>}
+                   {promoError && <p className="text-[11px] text-rose-500 font-bold">{promoError}</p>}
                  </div>
                ) : (
-                 <div className="bg-emerald-50 border border-emerald-200 rounded-lg p-3 flex justify-between items-center">
+                 <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-3 flex justify-between items-center">
                    <div>
                      <div className="flex items-center gap-2 mb-1">
                        <CheckCircle size={14} className="text-emerald-600" />
-                       <span className="text-[12px] font-black text-emerald-700 uppercase">{appliedPromo.code} APPLIED</span>
+                       <span className="text-xs font-black text-emerald-700 uppercase">{appliedPromo.code} APPLIED</span>
                      </div>
                      <p className="text-[11px] text-emerald-600">You saved ₹{appliedPromo.discountAmount} on this booking!</p>
                    </div>
                    <button 
+                     type="button"
                      onClick={removePromoCode}
-                     className="text-[11px] font-bold text-red-500 hover:text-red-700 underline"
+                     className="text-[11px] font-bold text-rose-500 hover:text-rose-700 underline cursor-pointer"
                    >
                      Remove
                    </button>
@@ -1426,18 +1654,6 @@ export default function FlightBookingPage() {
           </div>
         </div>
 
-      </div>
-
-      {/* Bottom Sticky Timer Bar */}
-      <div className={`fixed bottom-[64px] lg:bottom-0 left-0 w-full text-white py-2.5 px-4 text-center text-xs md:text-sm font-bold shadow-2xl z-40 flex items-center justify-center gap-2 backdrop-blur-md transition-colors duration-300 ${timeLeft <= 60 ? 'bg-red-600/95 animate-pulse' : timeLeft <= 300 ? 'bg-amber-600/95' : 'bg-[#0b1031]/95'} border-t border-white/10`}>
-        <Clock size={16} className="shrink-0" />
-        {timeLeft <= 0 ? (
-          <span>Your Session has Expired. Please restart your search.</span>
-        ) : (
-          <span>
-            Your Session will Expire in <span className="font-mono text-sm font-black bg-black/30 px-2 py-0.5 rounded border border-white/10">{Math.floor(timeLeft / 60).toString().padStart(2, '0')}:{Math.floor(timeLeft % 60).toString().padStart(2, '0')}</span>. Please complete your booking.
-          </span>
-        )}
       </div>
 
       {/* Wallet Payment Confirmation Modal */}

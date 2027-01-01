@@ -111,12 +111,12 @@ export default function TopNavbar({ forceWhite = false, portalMode = false, onPr
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  const isNavWhite = forceWhite || (!portalMode && isScrolled);
-  const isDarkText = portalMode ? false : isNavWhite;
-  
-  const navBgClass = portalMode 
-    ? 'bg-[#1e3a8a] border-[#1e3a8a] py-3 shadow-md' 
-    : (isNavWhite ? 'bg-white/95 backdrop-blur-md shadow-md border-gray-200/80 py-3' : 'bg-transparent border-transparent py-4');
+  const showMidnightBar = forceWhite || portalMode || isScrolled;
+  const isDarkText = false;
+
+  const navBgClass = showMidnightBar
+    ? 'bg-gradient-to-r from-[#071228] to-[#0D214A] border-[#1E3A8A] h-[72px] flex items-center shadow-lg relative'
+    : 'bg-transparent border-transparent py-4 relative';
 
   const handleLogout = async () => {
     const isConfirmed = await confirm({
@@ -309,47 +309,56 @@ export default function TopNavbar({ forceWhite = false, portalMode = false, onPr
         <nav 
           className={`w-full transition-[background-color,box-shadow,border-color,padding,backdrop-filter] duration-500 ease-out border-b ${navBgClass}`}
         >
-        <div className={`${portalMode ? 'w-full' : 'max-w-[1200px] mx-auto'} px-6 flex justify-between items-center`}>
+        {showMidnightBar && (
+          <div className="pointer-events-none absolute inset-0 overflow-hidden">
+            <svg
+              className="w-full h-full opacity-[0.18]"
+              viewBox="0 0 1440 72"
+              fill="none"
+              preserveAspectRatio="none"
+              aria-hidden="true"
+            >
+              <path d="M420 68 C 680 12, 980 12, 1260 64" stroke="#3B82F6" strokeWidth="1" strokeDasharray="4 5" />
+              <ellipse cx="820" cy="36" rx="260" ry="44" stroke="#60A5FA" strokeWidth="0.8" />
+            </svg>
+          </div>
+        )}
+        <div className={`${portalMode ? 'w-full' : 'max-w-[1200px] mx-auto'} px-6 flex justify-between items-center relative z-10 w-full`}>
           
           {/* Back Button & Logo */}
-          <div className="flex items-center gap-1 md:gap-4">
+          <div className="flex items-center gap-2 md:gap-3">
             {onMenuClick && (
               <button 
                 onClick={onMenuClick}
-                className={`md:hidden p-2 -ml-2 mr-1 rounded-full transition ${isDarkText ? 'hover:bg-gray-100 text-gray-700' : 'hover:bg-white/10 text-white'}`}
+                className="md:hidden w-9 h-9 -ml-2 mr-1 rounded-full bg-white/10 hover:bg-white/20 border border-white/10 text-white flex items-center justify-center transition"
               >
-                <Menu size={24} />
+                <Menu size={20} />
               </button>
             )}
             {location.pathname !== '/' && !location.pathname.startsWith('/page/') && !onMenuClick && (
               <button 
                 onClick={() => navigate(-1)} 
-                className={`p-2 rounded-full transition ${isDarkText ? 'hover:bg-gray-100 text-gray-700' : 'hover:bg-white/10 text-white'}`}
+                className="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 border border-white/10 text-white flex items-center justify-center transition cursor-pointer"
+                title="Go back"
               >
-                <ArrowLeft size={20} />
+                <ArrowLeft size={17} />
               </button>
             )}
             <div className="flex items-center gap-1.5 sm:gap-2 cursor-pointer min-w-0" onClick={() => navigate('/')}>
-              {isDarkText ? (
+              <>
                 <img
                   id="navbar-plane-icon"
-                  src="/trippechalo-logo-full.png"
-                  alt="TrippeChalo India"
-                  className="h-7 sm:h-8 md:h-9 w-auto object-contain shrink-0"
+                  src="/trippechalo-logo-icon.png"
+                  alt="TrippeChalo"
+                  className="w-7 h-7 sm:w-8 sm:h-8 object-contain shrink-0"
                 />
-              ) : (
-                <>
-                  <img
-                    id="navbar-plane-icon"
-                    src="/trippechalo-logo-icon.png"
-                    alt="TrippeChalo"
-                    className="w-7 h-7 sm:w-8 sm:h-8 object-contain shrink-0"
-                  />
-                  <span className="text-base sm:text-xl md:text-2xl font-black tracking-tight whitespace-nowrap text-white">
-                    Trippe<span className="text-blue-400">Chalo</span> <span className="text-orange-400 font-extrabold">India</span>
+                <span className="text-base sm:text-lg md:text-xl font-extrabold tracking-tight whitespace-nowrap text-white flex items-center">
+                  Trippe<span className="text-[#38BDF8]">Chalo</span>
+                  <span className="ml-1.5 bg-[#F97316] text-white text-[9px] font-black px-1.5 py-0.5 rounded tracking-wide uppercase">
+                    INDIA
                   </span>
-                </>
-              )}
+                </span>
+              </>
             </div>
           </div>
         <div className="flex items-center gap-1 sm:gap-2 lg:gap-4 shrink-0">
@@ -378,26 +387,26 @@ export default function TopNavbar({ forceWhite = false, portalMode = false, onPr
               <>
                 {/* My Trips */}
                 {isAuthenticated ? (
-                  <Link to="/dashboard/bookings" className={`hidden lg:flex items-center gap-1.5 cursor-pointer transition px-2.5 py-1 rounded-md ${isDarkText ? 'text-gray-700 hover:bg-gray-100' : 'text-white hover:bg-white/10'}`}>
-                    <Briefcase size={16} />
+                  <Link to="/dashboard/bookings" className="hidden lg:flex items-center gap-1.5 cursor-pointer transition px-2.5 py-1 rounded-md text-slate-200 hover:text-white hover:bg-white/10">
+                    <Briefcase size={16} className="text-[#60A5FA]" />
                     <span className="text-xs font-semibold">My Trips</span>
                   </Link>
                 ) : (
-                  <button onClick={() => setIsLoginModalOpen(true)} className={`hidden lg:flex items-center gap-1.5 cursor-pointer transition px-2.5 py-1 rounded-md ${isDarkText ? 'text-gray-700 hover:bg-gray-100' : 'text-white hover:bg-white/10'}`}>
-                    <Briefcase size={16} />
+                  <button onClick={() => setIsLoginModalOpen(true)} className="hidden lg:flex items-center gap-1.5 cursor-pointer transition px-2.5 py-1 rounded-md text-slate-200 hover:text-white hover:bg-white/10">
+                    <Briefcase size={16} className="text-[#60A5FA]" />
                     <span className="text-xs font-semibold">My Trips</span>
                   </button>
                 )}
 
                 {/* Wishlist */}
                 {isAuthenticated ? (
-                  <Link to="/dashboard/wishlist" className={`hidden lg:flex items-center gap-1.5 cursor-pointer transition px-2.5 py-1 rounded-md ${isDarkText ? 'text-gray-700 hover:bg-gray-100' : 'text-white hover:bg-white/10'}`}>
-                    <Heart size={16} className="text-[#ff4f4f] fill-[#ff4f4f]" />
+                  <Link to="/dashboard/wishlist" className="hidden lg:flex items-center gap-1.5 cursor-pointer transition px-2.5 py-1 rounded-md text-slate-200 hover:text-white hover:bg-white/10">
+                    <Heart size={16} className="text-[#60A5FA]" />
                     <span className="text-xs font-semibold">Wishlist</span>
                   </Link>
                 ) : (
-                  <button onClick={() => setIsLoginModalOpen(true)} className={`hidden lg:flex items-center gap-1.5 cursor-pointer transition px-2.5 py-1 rounded-md ${isDarkText ? 'text-gray-700 hover:bg-gray-100' : 'text-white hover:bg-white/10'}`}>
-                    <Heart size={16} className="text-[#ff4f4f] fill-[#ff4f4f]" />
+                  <button onClick={() => setIsLoginModalOpen(true)} className="hidden lg:flex items-center gap-1.5 cursor-pointer transition px-2.5 py-1 rounded-md text-slate-200 hover:text-white hover:bg-white/10">
+                    <Heart size={16} className="text-[#60A5FA]" />
                     <span className="text-xs font-semibold">Wishlist</span>
                   </button>
                 )}
@@ -516,7 +525,7 @@ export default function TopNavbar({ forceWhite = false, portalMode = false, onPr
                 <div className="group relative py-2" ref={dropdownRef}>
                   <button 
                     onClick={(e) => { e.stopPropagation(); setIsDropdownOpen(!isDropdownOpen); }}
-                    className={`flex items-center gap-2 p-1 md:px-4 md:py-2 rounded-full md:rounded-lg font-bold text-xs transition ${isDarkText ? 'bg-blue-50 hover:bg-blue-100 text-blue-700' : 'bg-white/20 hover:bg-white/30 text-white'}`}
+                    className="flex items-center gap-2 p-1 md:pl-1.5 md:pr-3 md:py-1 rounded-[24px] font-semibold text-xs transition bg-white/[0.08] hover:bg-white/[0.14] border border-white/15 text-white cursor-pointer"
                   >
                     <div className="w-7 h-7 sm:w-8 sm:h-8 md:w-6 md:h-6 rounded-full bg-blue-600 text-white flex items-center justify-center overflow-hidden flex-shrink-0 shadow-sm">
                       {user?.avatar ? (

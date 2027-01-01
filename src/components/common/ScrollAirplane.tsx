@@ -132,15 +132,32 @@ export default function ScrollAirplane() {
   useEffect(() => {
     const handleScroll = () => {
       if (!pathRef.current || pathLength === 0) return;
-      
+
       const scrollY = window.scrollY;
       lastScrollY.current = scrollY;
-      
+
+      if (scrollY <= 10) {
+        targetLengthRef.current = 0;
+        return;
+      }
+
       const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
-      let progress = maxScroll > 0 ? scrollY / maxScroll : 0;
-      progress = Math.min(Math.max(progress, 0), 1);
-      
-      targetLengthRef.current = progress * pathLength;
+      if (maxScroll > 0 && scrollY >= maxScroll - 20) {
+        targetLengthRef.current = pathLength;
+        return;
+      }
+
+      // Keep the airplane centered vertically in the viewport while following the curved path
+      const targetY = scrollY + window.innerHeight * 0.5;
+      let lo = 0;
+      let hi = pathLength;
+      for (let i = 0; i < 14; i++) {
+        const mid = (lo + hi) * 0.5;
+        const pt = pathRef.current.getPointAtLength(mid);
+        if (pt.y < targetY) lo = mid;
+        else hi = mid;
+      }
+      targetLengthRef.current = (lo + hi) * 0.5;
     };
 
     const animate = () => {

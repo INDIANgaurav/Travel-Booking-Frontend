@@ -1,4 +1,5 @@
 import React, { useState, useEffect, Suspense, lazy } from 'react';
+import { createPortal } from 'react-dom';
 import { useNavigate, Link, useSearchParams } from 'react-router-dom';
 import { Plane, Building2, Map, Search, Globe, Shield, CreditCard, ChevronRight, User, Briefcase, Calendar, ChevronDown, Bus, Car, Navigation, Ticket, Users, Gift, History, ArrowRightLeft, Baby, Smile, Heart, Share2, ThumbsUp, X, Check, EyeOff, Eye, Sparkles, Copy, ArrowRight, Plus, Bell, Star, ArrowUp, Headphones, Menu, Home, Wallet, LogOut } from 'lucide-react';
 import toast from 'react-hot-toast';
@@ -212,6 +213,7 @@ export default function LandingPage() {
 
   const [topFlightRoutes, setTopFlightRoutes] = useState<any[]>(DEFAULT_TOP_ROUTES);
   const [routeFilter, setRouteFilter] = useState<'ALL' | 'DOMESTIC' | 'INTERNATIONAL'>('ALL');
+  const [showAllDesktopRoutes, setShowAllDesktopRoutes] = useState(false);
   const [activeFestiveBanner, setActiveFestiveBanner] = useState<any>(null);
   const [isBannerDismissed, setIsBannerDismissed] = useState(false);
   const [isPromoCopied, setIsPromoCopied] = useState(false);
@@ -1499,14 +1501,15 @@ export default function LandingPage() {
                             </div>
                             <p className="text-[11px] text-slate-400 font-medium mt-1">{format(leg.date, 'EEEE')}</p>
 
-                            {isPickerOpen && activeMultiPicker?.type === 'date' && (
+                            {isPickerOpen && activeMultiPicker?.type === 'date' && typeof document !== 'undefined' && createPortal(
                               <div
-                                className="fixed inset-0 z-[120] bg-slate-950/50 backdrop-blur-[2px] flex items-center justify-center p-4 sm:p-0 sm:bg-transparent sm:backdrop-blur-none sm:block sm:inset-auto sm:absolute sm:top-[100%] sm:left-[-80px] sm:mt-1 picker-popup"
+                                className="fixed inset-0 z-[500] bg-[#030712]/65 backdrop-blur-[2px] flex items-center justify-center p-4 picker-popup"
                                 onClick={(e) => {
                                   e.stopPropagation();
-                                  if (window.innerWidth < 640) setActiveMultiPicker(null);
+                                  setActiveMultiPicker(null);
                                 }}
                               >
+                                <div onClick={(e) => e.stopPropagation()} className="max-w-full">
                                 <CustomCalendar
                                   startDate={leg.date}
                                   endDate={null}
@@ -1522,7 +1525,9 @@ export default function LandingPage() {
                                   origin={leg.from}
                                   destination={leg.to}
                                 />
-                              </div>
+                                </div>
+                              </div>,
+                              document.body
                             )}
                           </div>
 
@@ -1715,14 +1720,15 @@ export default function LandingPage() {
                     </div>
                   )}
 
-                  {activeDatePicker === 'depart' && (
+                  {activeDatePicker === 'depart' && typeof document !== 'undefined' && createPortal(
                     <div
-                      className="fixed inset-0 z-[120] bg-slate-950/50 backdrop-blur-[2px] flex items-center justify-center p-4 sm:p-0 sm:bg-transparent sm:backdrop-blur-none sm:block sm:inset-auto sm:absolute sm:top-[calc(100%-4px)] sm:left-[-80px] picker-popup"
+                      className="fixed inset-0 z-[500] bg-[#030712]/65 backdrop-blur-[2px] flex items-center justify-center p-4 picker-popup"
                       onClick={(e) => {
                         e.stopPropagation();
-                        if (window.innerWidth < 640) setActiveDatePicker(null);
+                        setActiveDatePicker(null);
                       }}
                     >
+                      <div onClick={(e) => e.stopPropagation()} className="max-w-full">
                       <CustomCalendar 
                         startDate={departureDate} 
                         endDate={null}
@@ -1735,17 +1741,20 @@ export default function LandingPage() {
                         origin={searchFrom}
                         destination={searchTo}
                       />
-                    </div>
+                      </div>
+                    </div>,
+                    document.body
                   )}
 
-                  {activeDatePicker === 'return' && tripType === 'Round Trip' && (
+                  {activeDatePicker === 'return' && tripType === 'Round Trip' && typeof document !== 'undefined' && createPortal(
                     <div
-                      className="fixed inset-0 z-[120] bg-slate-950/50 backdrop-blur-[2px] flex items-center justify-center p-4 sm:p-0 sm:bg-transparent sm:backdrop-blur-none sm:block sm:inset-auto sm:absolute sm:top-[calc(100%-4px)] sm:left-[-80px] picker-popup"
+                      className="fixed inset-0 z-[500] bg-[#030712]/65 backdrop-blur-[2px] flex items-center justify-center p-4 picker-popup"
                       onClick={(e) => {
                         e.stopPropagation();
-                        if (window.innerWidth < 640) setActiveDatePicker(null);
+                        setActiveDatePicker(null);
                       }}
                     >
+                      <div onClick={(e) => e.stopPropagation()} className="max-w-full">
                       <CustomCalendar 
                         startDate={returnDate} 
                         endDate={null}
@@ -1759,7 +1768,9 @@ export default function LandingPage() {
                         origin={searchTo}
                         destination={searchFrom}
                       />
-                    </div>
+                      </div>
+                    </div>,
+                    document.body
                   )}
                 </div>
 
@@ -2373,49 +2384,121 @@ export default function LandingPage() {
             </section>
 
             {/* ========== DESKTOP TOP FLIGHT ROUTES (>= sm) ========== */}
-            <div className="hidden sm:block bg-gradient-to-b from-white via-slate-50/50 to-blue-50/40 py-16 md:py-24 w-full overflow-hidden relative">
+            <div className="hidden sm:block bg-gradient-to-b from-white via-slate-50/60 to-[#f4f7fb] py-16 md:py-20 w-full overflow-hidden relative">
               {/* Subtle Map Background */}
               <div className="absolute inset-0 bg-[url('https://upload.wikimedia.org/wikipedia/commons/8/80/World_map_-_low_resolution.svg')] bg-center bg-no-repeat bg-cover opacity-[0.045] pointer-events-none"></div>
               
-              <div className="max-w-7xl mx-auto px-6 relative z-10">
-                <div className="text-center mb-12 md:mb-14">
-                  <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-blue-50 border border-blue-100 text-blue-700 text-xs font-bold uppercase tracking-wider mb-3">
+              <div className="max-w-[1200px] mx-auto px-6 relative">
+                <div className="text-center mb-8 relative z-20">
+                  <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-[#EFF6FF] border border-[#BFDBFE]/60 text-[#2563eb] text-[11px] font-bold uppercase tracking-wider mb-3">
                     <Plane size={13} /> Popular Corridors
                   </span>
-                  <h2 className="text-3xl md:text-4xl font-black text-slate-900 mb-2.5 tracking-tight">Top Flight Routes</h2>
-                  <p className="text-slate-500 font-medium text-sm md:text-base max-w-xl mx-auto">Most booked domestic & international destinations across our platform</p>
+                  <h2 className="text-3xl md:text-4xl font-extrabold text-[#08142c] mb-2 tracking-tight">Top Flight Routes</h2>
+                  <p className="text-slate-500 font-medium text-sm md:text-base max-w-xl mx-auto">Most booked domestic &amp; international destinations across our platform</p>
                 </div>
+
+                {/* Filter Pills */}
+                {hasDomestic && hasIntl && (
+                  <div className="flex items-center justify-center gap-2 mb-8 flex-wrap relative z-20">
+                    {[
+                      { id: 'ALL', label: 'All Routes' },
+                      { id: 'DOMESTIC', label: 'Domestic' },
+                      { id: 'INTERNATIONAL', label: 'International' },
+                    ].map((chip) => {
+                      const isActive = routeFilter === chip.id;
+                      return (
+                        <button
+                          key={chip.id}
+                          type="button"
+                          onClick={() => setRouteFilter(chip.id as 'ALL' | 'DOMESTIC' | 'INTERNATIONAL')}
+                          className={`px-4 py-1.5 rounded-full text-xs font-bold transition cursor-pointer border ${
+                            isActive
+                              ? 'bg-[#2563eb] text-white border-[#2563eb] shadow-sm'
+                              : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+                          }`}
+                        >
+                          {chip.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
                 
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 max-w-6xl mx-auto">
-                  {topFlightRoutes.map((route, i) => (
-                    <div 
-                      key={i}
-                      className="group flex items-center gap-4 bg-white/95 backdrop-blur-sm border border-slate-200/80 hover:border-blue-300 shadow-sm hover:shadow-xl hover:shadow-blue-900/5 hover:-translate-y-1 p-4 rounded-2xl transition-all duration-300"
-                    >
-                      <div className="w-16 h-16 md:w-18 md:h-18 rounded-xl overflow-hidden shrink-0 shadow-sm bg-slate-100 relative ring-1 ring-slate-200/60">
-                        <img src={route.img} alt={route.to} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" />
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-center gap-2 text-slate-900 font-extrabold text-base leading-snug">
-                          <span className="truncate">{route.from}</span>
-                          <Plane size={14} className="text-blue-600 rotate-90 shrink-0 group-hover:translate-x-0.5 transition-transform" />
-                          <span className="truncate">{route.to}</span>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                  {(showAllDesktopRoutes ? mobileRoutes : mobileRoutes.slice(0, 9)).map((route, i) => {
+                    const fareVal = route.fare ?? route.price ?? route.minPrice ?? null;
+                    const tagVal = route.tag || route.badge || route.label || (isIntlRoute(route) ? 'International' : null);
+                    const metaLine = [route.landmark, route.stops || (route.nonStop ? 'Non-stop' : null), route.duration]
+                      .filter(Boolean)
+                      .join(' • ');
+
+                    return (
+                      <div
+                        key={i}
+                        onClick={() => handleSelectRoute(route)}
+                        className="group relative z-20 flex items-center gap-4 bg-white border border-slate-200/80 hover:border-[#2563eb]/45 shadow-2xs hover:shadow-xl hover:shadow-blue-900/5 hover:-translate-y-0.5 p-3.5 rounded-2xl transition-all duration-300 cursor-pointer"
+                      >
+                        <div className="w-20 h-20 rounded-xl overflow-hidden shrink-0 bg-slate-100 ring-1 ring-slate-200/60">
+                          <img src={route.img} alt={route.to} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" />
                         </div>
-                        <div className="mt-2 flex items-center gap-2 flex-wrap">
-                          <span className="inline-flex items-center whitespace-nowrap bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-100 text-blue-700 px-2 py-0.5 rounded-md font-mono font-bold text-[11px] tracking-wide">
-                            {route.codeFrom} → {route.codeTo}
-                          </span>
-                          {route.landmark && (
-                            <span className="text-xs text-slate-500 font-medium truncate" title={route.landmark}>
-                              {route.landmark}
-                            </span>
+
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-start justify-between gap-2">
+                            <p className="text-sm font-extrabold text-[#08142c] truncate">
+                              {route.from} ⇄ {route.to}
+                            </p>
+                            {tagVal && (
+                              <span className="bg-slate-100 text-slate-600 text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0">
+                                {tagVal}
+                              </span>
+                            )}
+                          </div>
+
+                          <p className="text-xs font-bold text-slate-700 mt-0.5">
+                            {route.codeFrom} ⇄ {route.codeTo}
+                          </p>
+
+                          {metaLine && (
+                            <p className="text-[11px] text-slate-500 font-medium truncate mt-0.5" title={metaLine}>
+                              {metaLine}
+                            </p>
                           )}
+
+                          <div className="flex items-center justify-between gap-2 mt-2.5">
+                            {fareVal ? (
+                              <span className="bg-slate-100 text-[#08142c] text-[11px] font-bold px-2.5 py-1 rounded-lg tabular-nums">
+                                From ₹{Number(fareVal).toLocaleString('en-IN')}
+                              </span>
+                            ) : (
+                              <span className="bg-[#EFF6FF] text-[#2563eb] text-[10px] font-bold px-2 py-0.5 rounded-md">
+                                {route.codeFrom} → {route.codeTo}
+                              </span>
+                            )}
+                            <span className="inline-flex items-center gap-1 text-xs font-bold text-[#2563eb] group-hover:translate-x-0.5 transition-transform ml-auto shrink-0">
+                              View Flights <ArrowRight size={13} />
+                            </span>
+                          </div>
                         </div>
                       </div>
-                      <ArrowRight size={16} className="text-slate-300 group-hover:text-blue-600 group-hover:translate-x-1 transition-all shrink-0" />
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
+
+                {mobileRoutes.length > 9 && (
+                  <div className="text-center mt-8 relative z-20">
+                    <button
+                      type="button"
+                      onClick={() => setShowAllDesktopRoutes((prev) => !prev)}
+                      className="inline-flex items-center gap-1.5 text-xs font-bold text-[#08142c] hover:text-[#2563eb] transition cursor-pointer"
+                    >
+                      <span>
+                        {showAllDesktopRoutes
+                          ? 'Show Fewer Routes ↑'
+                          : `Explore All ${mobileRoutes.length}+ Top Corridors ↓`}
+                      </span>
+                    </button>
+                  </div>
+                )}
               </div>
             </div>
           </>
@@ -2611,7 +2694,7 @@ export default function LandingPage() {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             
             {/* Card 1: Official Series & Direct Fares */}
-            <div className="bg-white border border-slate-200/80 rounded-2xl p-6 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between group">
+            <div className="relative z-20 bg-white border border-slate-200/80 rounded-2xl p-6 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between group">
               <div>
                 <div className="w-12 h-12 rounded-2xl bg-blue-50 border border-blue-100 flex items-center justify-center text-blue-600 mb-5 group-hover:scale-110 group-hover:bg-blue-600 group-hover:text-white transition-all duration-300 shadow-2xs">
                   <Plane size={24} />
@@ -2628,7 +2711,7 @@ export default function LandingPage() {
             </div>
 
             {/* Card 2: 15-Minute Instant Refunds */}
-            <div className="bg-white border border-slate-200/80 rounded-2xl p-6 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between group">
+            <div className="relative z-20 bg-white border border-slate-200/80 rounded-2xl p-6 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between group">
               <div>
                 <div className="w-12 h-12 rounded-2xl bg-emerald-50 border border-emerald-100 flex items-center justify-center text-emerald-600 mb-5 group-hover:scale-110 group-hover:bg-emerald-600 group-hover:text-white transition-all duration-300 shadow-2xs">
                   <ArrowRightLeft size={24} />
@@ -2645,7 +2728,7 @@ export default function LandingPage() {
             </div>
 
             {/* Card 3: Zero Hidden Fees */}
-            <div className="bg-white border border-slate-200/80 rounded-2xl p-6 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between group">
+            <div className="relative z-20 bg-white border border-slate-200/80 rounded-2xl p-6 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between group">
               <div>
                 <div className="w-12 h-12 rounded-2xl bg-indigo-50 border border-indigo-100 flex items-center justify-center text-indigo-600 mb-5 group-hover:scale-110 group-hover:bg-indigo-600 group-hover:text-white transition-all duration-300 shadow-2xs">
                   <Shield size={24} />
@@ -2662,7 +2745,7 @@ export default function LandingPage() {
             </div>
 
             {/* Card 4: 24/7 Human Concierge */}
-            <div className="bg-white border border-slate-200/80 rounded-2xl p-6 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between group">
+            <div className="relative z-20 bg-white border border-slate-200/80 rounded-2xl p-6 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between group">
               <div>
                 <div className="w-12 h-12 rounded-2xl bg-amber-50 border border-amber-100 flex items-center justify-center text-amber-600 mb-5 group-hover:scale-110 group-hover:bg-amber-600 group-hover:text-white transition-all duration-300 shadow-2xs">
                   <Smile size={24} />
@@ -2813,7 +2896,7 @@ export default function LandingPage() {
       <div className="hidden sm:block">
       {/* Search Flights, Hotels Info Section */}
       <div className="bg-white pt-12 pb-4 w-full">
-        <div className="max-w-7xl mx-auto px-6">
+        <div className="max-w-7xl mx-auto px-6 relative z-20">
           <h2 className="text-3xl font-black text-gray-900 mb-6 text-center">Search Flights, Hotels, Bus and Holiday Packages</h2>
           <div className="text-gray-600 text-sm leading-relaxed space-y-4 w-full text-center md:text-left">
             <p>TrippeChalo India is a rapidly growing travel platform in India, designed to be a trusted companion for all your journeys. With our "Travel Made Easy" approach, we are building a seamless ecosystem for flight bookings, hotels, buses, and holiday packages, delivering continuous value-added services along the way.</p>

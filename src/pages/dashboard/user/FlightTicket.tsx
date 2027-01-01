@@ -1,13 +1,30 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import api from '../../../services/api';
-import { Loader2, Printer, ArrowLeft, Plane, Download, FileText } from 'lucide-react';
+import {
+  ArrowLeft,
+  Plane,
+  Download,
+  FileText,
+  CheckCircle2,
+  Users,
+  MapPin,
+  Phone,
+  Mail,
+  Briefcase,
+  ArrowRight,
+  X,
+  AlertTriangle,
+  Calendar,
+  Utensils,
+  Headphones,
+  Info,
+  Armchair,
+} from 'lucide-react';
 import toast from 'react-hot-toast';
 import Loader from '../../../components/common/Loader';
-import TopNavbar from '../../../components/layout/TopNavbar';
 import { useSelector } from 'react-redux';
 import { selectCurrentUser } from '../../../store/authSlice';
-import Barcode from 'react-barcode';
 import { getCityName } from '../../../utils/airportCities';
 import * as htmlToImage from 'html-to-image';
 import { jsPDF } from 'jspdf';
@@ -19,6 +36,26 @@ export default function FlightTicket() {
   const [booking, setBooking] = useState<any>(null);
   const [platformInfo, setPlatformInfo] = useState<any>(null);
   const [loading, setLoading] = useState(true);
+
+  // Interactive Modals State
+  const [seatModalPaxIdx, setSeatModalPaxIdx] = useState<number | null>(null);
+  const [selectedSeatDraft, setSelectedSeatDraft] = useState<string>('');
+  const [savingSeat, setSavingSeat] = useState(false);
+
+  const [showAddonsModal, setShowAddonsModal] = useState(false);
+  const [mealDraft, setMealDraft] = useState<string>('');
+  const [baggageDraft, setBaggageDraft] = useState<string>('');
+  const [savingAddons, setSavingAddons] = useState(false);
+
+  const [showCancelModal, setShowCancelModal] = useState(false);
+  const [cancelTab, setCancelTab] = useState<'CANCEL' | 'RESCHEDULE'>('CANCEL');
+  const [cancelPreview, setCancelPreview] = useState<any>(null);
+  const [loadingPreview, setLoadingPreview] = useState(false);
+  const [cancelReason, setCancelReason] = useState('');
+  const [submittingCancel, setSubmittingCancel] = useState(false);
+  const [rescheduleDate, setRescheduleDate] = useState('');
+  const [rescheduleNote, setRescheduleNote] = useState('');
+  const [submittingReschedule, setSubmittingReschedule] = useState(false);
 
   useEffect(() => {
     const fetchBookingAndPlatformInfo = async () => {
@@ -210,13 +247,128 @@ export default function FlightTicket() {
   const handleWebCheckIn = () => {
     toast.success('Redirecting to Airline Web Check-in portal...');
     setTimeout(() => {
-      window.open('https://www.google.com/search?q=web+check+in+' + booking.details?.airline, '_blank');
-    }, 1500);
+      window.open('https://www.google.com/search?q=web+check+in+' + (booking.details?.airline || airline), '_blank');
+    }, 1000);
   };
+
+  const openSeatModal = (paxIdx: number, currentSeat: string) => {
+    setSeatModalPaxIdx(paxIdx);
+    setSelectedSeatDraft(currentSeat !== 'Unassigned' ? currentSeat : '');
+  };
+
+  const handleSaveSeat = async () => {
+    if (seatModalPaxIdx === null || !selectedSeatDraft) {
+      toast.error('Please select a seat first');
+      return;
+    }
+    try {
+      setSavingSeat(true);
+      const { data } = await api.patch(`/api/bookings/${booking._id}/seats`, {
+        passengerIndex: seatModalPaxIdx,
+        seat: selectedSeatDraft,
+      });
+      setBooking(data.booking);
+      toast.success(`Seat ${selectedSeatDraft} assigned!`);
+      setSeatModalPaxIdx(null);
+    } catch (err: any) {
+      toast.error(err.response?.data?.message || 'Failed to save seat');
+    } finally {
+      setSavingSeat(false);
+    }
+  };
+
+  const openAddonsModal = () => {
+    setMealDraft(booking.details?.addons?.meal || '');
+    setBaggageDraft(booking.details?.addons?.extraBaggage || '');
+    setShowAddonsModal(true);
+  };
+
+  const handleSaveAddons = async () => {
+    try {
+      setSavingAddons(true);
+      const { data } = await api.patch(`/api/bookings/${booking._id}/addons`, {
+        meal: mealDraft,
+        extraBaggage: baggageDraft,
+      });
+      setBooking(data.booking);
+      toast.success('Meals & baggage preferences saved!');
+      setShowAddonsModal(false);
+    } catch (err: any) {
+      toast.error(err.response?.data?.message || 'Failed to save preferences');
+    } finally {
+      setSavingAddons(false);
+    }
+  };
+
+  const openCancelModal = async (tab: 'CANCEL' | 'RESCHEDULE' = 'CANCEL') => {
+    setCancelTab(tab);
+    setShowCancelModal(true);
+    setCancelPreview(null);
+    if (tab === 'CANCEL') {
+      try {
+        setLoadingPreview(true);
+        const { data } = await api.get(`/api/bookings/${booking._id}/cancellation-preview`);
+        setCancelPreview(data);
+      } catch (err: any) {
+        setCancelPreview({ error: err.response?.data?.message || 'Cancellation preview unavailable' });
+      } finally {
+        setLoadingPreview(false);
+      }
+    }
+  };
+
+  const handleConfirmCancel = async () => {
+    try {
+      setSubmittingCancel(true);
+      const { data } = await api.post(`/api/bookings/${booking._id}/cancel`, {
+        reason: cancelReason || 'User requested cancellation from E-Ticket',
+      });
+      setBooking(data.booking);
+      toast.success('Booking cancelled successfully');
+      setShowCancelModal(false);
+    } catch (err: any) {
+      toast.error(err.response?.data?.message || 'Failed to cancel booking');
+    } finally {
+      setSubmittingCancel(false);
+    }
+  };
+
+  const handleConfirmReschedule = async () => {
+    if (!rescheduleDate) {
+      toast.error('Please select a preferred new travel date');
+      return;
+    }
+    try {
+      setSubmittingReschedule(true);
+      const { data } = await api.post(`/api/bookings/${booking._id}/reschedule-request`, {
+        preferredDate: rescheduleDate,
+        note: rescheduleNote,
+      });
+      setBooking(data.booking);
+      toast.success('Reschedule request submitted!');
+      setShowCancelModal(false);
+    } catch (err: any) {
+      toast.error(err.response?.data?.message || 'Failed to submit reschedule request');
+    } finally {
+      setSubmittingReschedule(false);
+    }
+  };
+
+  const isConfirmed = booking.status === 'CONFIRMED';
+  const isCancelled = booking.status === 'CANCELLED' || booking.status === 'CANCELLATION_IN_PROGRESS';
+  const originCityName = getCityName(originCode) || booking.details?.from || originCode;
+  const destCityName = getCityName(destCode) || booking.details?.to || destCode;
+  const firstDepTerminal = normalizedSegments?.[0]?.departureTerminal || booking.details?.departureTerminal || '1';
+  const firstArrTerminal = normalizedSegments?.[normalizedSegments.length - 1]?.arrivalTerminal || booking.details?.arrivalTerminal || '1';
+  const durationDisplay = flight?.duration
+    ? `${Math.floor(flight.duration / 60)}h ${flight.duration % 60}m`
+    : booking.details?.duration
+      ? `${Math.floor(booking.details.duration / 60)}h ${booking.details.duration % 60}m`
+      : '2h 00m';
 
   return (
     <>
-      <div className="min-h-[calc(100vh-80px)] bg-transparent pb-8 font-sans print:bg-white print:py-0 print:px-0 flex flex-col items-center justify-start">
+      <div className="min-h-[calc(100vh-80px)] bg-[#f4f7fb] pb-12 font-sans print:bg-white print:py-0 print:px-0">
       <style>{`
         @media print {
           * {
@@ -226,39 +378,66 @@ export default function FlightTicket() {
         }
       `}</style>
       
-      {/* Controls */}
-      <div className="w-full max-w-5xl flex justify-between items-center mb-8 mt-2 print:hidden">
-        <button 
-          onClick={() => navigate(-1)} 
-          className="flex items-center gap-2 text-gray-600 hover:text-gray-900 bg-white px-4 py-2 rounded-lg shadow-sm border border-gray-200"
-        >
-          <ArrowLeft size={18} />
-          Back to Bookings
-        </button>
-        <div className="flex items-center gap-3">
-          <button 
+      {/* Top Action Header */}
+      <div className="w-full max-w-[1160px] mx-auto px-4 sm:px-6 pt-5 pb-5 flex flex-wrap justify-between items-center gap-3 print:hidden">
+        <div className="flex flex-wrap items-center gap-3.5">
+          <button
+            type="button"
+            onClick={() => navigate(-1)}
+            className="flex items-center gap-1.5 text-slate-700 hover:text-[#08142c] bg-white px-3.5 py-2 rounded-xl shadow-2xs border border-slate-200 text-xs font-semibold transition cursor-pointer"
+          >
+            <ArrowLeft size={15} />
+            <span>Back to Bookings</span>
+          </button>
+
+          <div>
+            <h1 className="text-base sm:text-lg font-extrabold text-[#08142c] leading-tight">
+              Booking Confirmation • E-Ticket Voucher
+            </h1>
+            <div className="flex items-center gap-2 mt-1">
+              <span
+                className={`inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${
+                  isConfirmed
+                    ? 'bg-[#EFF6FF] text-[#2563eb] border-[#BFDBFE]'
+                    : isCancelled
+                      ? 'bg-rose-50 text-rose-600 border-rose-200'
+                      : 'bg-amber-50 text-amber-700 border-amber-200'
+                }`}
+              >
+                <CheckCircle2 size={12} />
+                {isConfirmed ? 'Confirmed' : booking.status} • PNR: {displayPnr}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2.5">
+          <button
+            type="button"
             onClick={() => navigate(`/dashboard/invoice/${booking._id || id}`)}
-            className="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-5 py-2 rounded-lg font-semibold shadow-md transition-colors text-sm"
+            className="flex items-center gap-1.5 bg-[#2563eb] hover:bg-[#1d4ed8] text-white px-4 py-2 rounded-xl font-bold shadow-sm transition text-xs cursor-pointer"
           >
-            <FileText size={17} />
-            Tax Invoice
+            <FileText size={15} />
+            <span>Tax Invoice</span>
           </button>
           
-          <button 
+          <button
+            type="button"
             onClick={handleDownloadPDF}
-            className={`flex items-center gap-2 text-white px-5 py-2 rounded-lg font-semibold shadow-md transition-colors text-sm ${booking.type === 'HOTEL' ? 'bg-blue-600 hover:bg-blue-700' : 'bg-gray-800 hover:bg-gray-900'}`}
+            className="flex items-center gap-1.5 bg-[#0f172a] hover:bg-[#1e293b] text-white px-4 py-2 rounded-xl font-bold shadow-sm transition text-xs cursor-pointer"
           >
-            <Download size={17} />
-            Download PDF
+            <Download size={15} />
+            <span>Download PDF</span>
           </button>
           
-          {booking.type === 'FLIGHT' && booking.status === 'CONFIRMED' && (
-            <button 
+          {booking.type === 'FLIGHT' && isConfirmed && (
+            <button
+              type="button"
               onClick={handleWebCheckIn}
-              className="flex items-center gap-2 bg-green-600 hover:bg-green-700 text-white px-5 py-2 rounded-lg font-semibold shadow-md transition-colors text-sm"
+              className="flex items-center gap-1.5 bg-[#2563eb] hover:bg-[#1d4ed8] text-white px-4 py-2 rounded-xl font-bold shadow-sm transition text-xs cursor-pointer"
             >
-              <Plane size={17} />
-              Web Check-in
+              <Plane size={15} />
+              <span>Web Check-in</span>
             </button>
           )}
         </div>
@@ -339,255 +518,825 @@ export default function FlightTicket() {
           </div>
         </div>
       ) : (
-        <div id="ticket-content" className="w-full max-w-5xl bg-white p-6 md:p-10 shadow-xl border-2 border-slate-300 rounded-2xl print:shadow-none print:border print:border-slate-400 print:p-6 print:rounded-none text-black box-border mx-auto relative overflow-hidden">
-          <div className="h-2 bg-gradient-to-r from-blue-700 via-indigo-600 to-orange-500 -mx-6 -mt-6 md:-mx-10 md:-mt-10 mb-6 print:hidden"></div>
+        <>
+          <div
+            id="ticket-content"
+            className="w-full max-w-[1160px] mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-[1fr_320px] gap-5 items-start"
+          >
+            {/* Left Main Column */}
+            <div className="space-y-4 min-w-0">
+              {/* 1. Booking Confirmed Card */}
+              <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs">
+                <div className="flex items-center gap-2.5">
+                  <CheckCircle2
+                    size={20}
+                    className={
+                      isCancelled
+                        ? 'text-rose-500 shrink-0'
+                        : 'text-[#2563eb] shrink-0'
+                    }
+                  />
+                  <h2 className="text-sm sm:text-base font-extrabold text-[#08142c]">
+                    {isConfirmed
+                      ? 'Booking Confirmed • E-Ticket Voucher Issued'
+                      : isCancelled
+                        ? `Booking ${booking.status === 'CANCELLED' ? 'Cancelled' : 'Cancellation In Progress'}`
+                        : `Booking Status: ${booking.status}`}
+                  </h2>
+                </div>
 
-          {/* Header */}
-          <div className="flex flex-col md:flex-row justify-between items-start border-b-2 border-slate-200 pb-5 mb-6 gap-6">
-            <div>
-              <img src="/trippechalo-logo-full.png" alt="TrippeChalo India" className="h-10 md:h-12 object-contain mb-2" />
-              <div className="inline-block bg-blue-50 text-blue-800 text-[10px] font-black uppercase px-2.5 py-0.5 rounded tracking-wider border border-blue-200">
-                E-TICKET / RESERVATION VOUCHER
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-4">
+                  <div className="bg-slate-50/80 border border-slate-200/70 rounded-xl px-4 py-3">
+                    <p className="text-[11px] font-medium text-slate-500">Agency Booking ID</p>
+                    <p className="text-xs sm:text-sm font-extrabold text-[#08142c] mt-0.5 truncate">
+                      {agentRef}
+                    </p>
+                  </div>
+                  <div className="bg-slate-50/80 border border-slate-200/70 rounded-xl px-4 py-3">
+                    <p className="text-[11px] font-medium text-slate-500">Booking Reference (PNR)</p>
+                    <p className="text-xs sm:text-sm font-extrabold text-[#08142c] mt-0.5">
+                      {displayPnr}
+                    </p>
+                  </div>
+                  <div className="bg-slate-50/80 border border-slate-200/70 rounded-xl px-4 py-3">
+                    <p className="text-[11px] font-medium text-slate-500">Issued On</p>
+                    <p className="text-xs sm:text-sm font-extrabold text-[#08142c] mt-0.5 tabular-nums">
+                      {dateStr} • {issueDate.toLocaleTimeString('en-GB')}
+                    </p>
+                  </div>
+                </div>
               </div>
-            </div>
-            <div className="text-left md:text-right text-[11px] text-gray-600 space-y-0.5">
-              <p className="font-black text-gray-900 uppercase text-[12px]">{platformInfo?.companyName || 'TRIPPECHALO INDIA PRIVATE LIMITED'}</p>
-              <p>{platformInfo?.officeAddress || 'First Floor, D 42, Greater Noida Expressway, Sector 108, Noida, Uttar Pradesh - 201304'}</p>
-              <p className="font-bold text-gray-800 mt-0.5">GSTIN: {platformInfo?.gstn || '09AAMCT8505A1ZB'}</p>
-              <p>Phone: +91 {platformInfo?.officePhone || '95559 34205'} | Email: {platformInfo?.email || 'trippechaloindia@gmail.com'}</p>
-            </div>
-          </div>
 
-          {/* Booking Info */}
-          <div className="flex flex-col md:flex-row justify-between items-start mb-6 text-[12px] gap-2">
-            <div>
-              <p>Agency Booking ID: <span className="font-bold">{agentRef}</span></p>
-              <p>Booking Reference: <span className="font-bold">{displayPnr}</span></p>
-              <p>Issued On: <span className="font-bold">{dateStr} {issueDate.toLocaleTimeString('en-GB')}</span></p>
-            </div>
-          </div>
+              {/* 2. FLIGHT DETAILS Card */}
+              <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs">
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+                  <div className="flex items-center gap-2">
+                    <Plane size={16} className="text-slate-700" />
+                    <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#08142c]">
+                      FLIGHT DETAILS
+                    </h3>
+                  </div>
+                  <span className="text-[11px] text-slate-400 font-medium">
+                    All timings in 24-hour format • Local airport time
+                  </span>
+                </div>
 
-          {/* Content Box */}
-          <div className="border-2 border-gray-300 rounded-sm overflow-hidden mb-8">
-            {/* Flight Details */}
-            <div>
-              <div className="bg-gray-200 px-3 py-1.5 flex flex-wrap justify-between items-center text-[10px] font-bold gap-2">
-                <span className="uppercase">Flight Details</span>
-                <span className="uppercase tracking-wider text-[9px]">ALL TIMINGS MENTIONED ARE IN 24HRS FORMAT AND LOCAL AIRPORT TIMINGS AT THE DEPARTURE/ARRIVAL AIRPORT.</span>
-              </div>
-              <div className="w-full overflow-x-auto">
-                <table className="w-full min-w-[520px] table-fixed text-left text-[10px] md:text-[11px] border-b border-gray-200">
-                  <thead className="border-b border-gray-200 bg-white text-[8px] md:text-[11px]">
-                    <tr>
-                      <th className="p-1 md:p-3 font-normal text-gray-500 w-[20%]">Flight</th>
-                      <th className="p-1 md:p-3 font-normal text-gray-500 w-[25%]">Depart</th>
-                      <th className="p-1 md:p-3 font-normal text-gray-500 w-[25%]">Arrive</th>
-                      <th className="p-1 md:p-3 font-normal text-gray-500 border-l border-gray-200 w-[15%]">Duration/Stops</th>
-                      <th className="p-1 md:p-3 font-normal text-gray-500 border-l border-gray-200 w-[15%] text-center">Status</th>
-                    </tr>
-                  </thead>
-                <tbody>
-                  {normalizedSegments && normalizedSegments.length > 0 ? (
-                    normalizedSegments.map((segment: any, idx: number) => (
-                      <React.Fragment key={idx}>
-                        {idx > 0 && (() => {
-                          const prevSeg = normalizedSegments[idx - 1];
-                          const arr = new Date(prevSeg.arrivalTime).getTime();
-                          const dep = new Date(segment.departureTime).getTime();
-                          const mins = Math.floor((dep - arr) / 60000);
-                          const isReturnFlight = mins > 18 * 60;
+                {normalizedSegments && normalizedSegments.length > 0 ? (
+                  <div className="space-y-3">
+                    {normalizedSegments.map((segment: any, idx: number) => {
+                      const segAirline = (() => {
+                        const GAPI_MAP: Record<string, string> = {
+                          AI: 'Air India',
+                          '6E': 'IndiGo',
+                          SG: 'SpiceJet',
+                          IX: 'Air India Express',
+                          UK: 'Vistara',
+                          QP: 'Akasa Air',
+                        };
+                        const airRaw = (segment.airline || '').trim();
+                        const airName = GAPI_MAP[airRaw.toUpperCase()] || airRaw;
+                        const flNo = segment.flightNo || '';
+                        return flNo.startsWith(airName) ? flNo : `${airName} ${flNo}`;
+                      })();
+                      const segDepDate = new Date(segment.departureTime);
+                      const segArrDate = new Date(segment.arrivalTime);
+                      const segDur = `${Math.floor(segment.duration / 60)}h ${segment.duration % 60}m`;
 
-                          if (isReturnFlight) {
+                      return (
+                        <React.Fragment key={idx}>
+                          {idx > 0 && (() => {
+                            const prevSeg = normalizedSegments[idx - 1];
+                            const arr = new Date(prevSeg.arrivalTime).getTime();
+                            const dep = segDepDate.getTime();
+                            const mins = Math.floor((dep - arr) / 60000);
+                            const isReturnFlight = mins > 18 * 60;
                             return (
-                              <tr>
-                                <td colSpan={5} className="bg-blue-50 text-blue-800 px-4 py-2 text-[10px] md:text-[11px] font-bold text-center border-y border-blue-200">
-                                  ✈️ Return Journey: {segment.origin} ➔ {normalizedSegments[normalizedSegments.length - 1]?.destination || segment.destination} | {new Date(segment.departureTime).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}
-                                </td>
-                              </tr>
+                              <div className="flex justify-center">
+                                <span className="bg-[#EFF6FF] text-[#2563eb] border border-[#BFDBFE] px-3 py-1 rounded-full text-[11px] font-bold">
+                                  {isReturnFlight
+                                    ? `Return Journey: ${segment.origin} → ${normalizedSegments[normalizedSegments.length - 1]?.destination || segment.destination} • ${segDepDate.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}`
+                                    : `Layover at ${prevSeg.destination}: ${Math.floor(mins / 60)}h ${mins % 60}m`}
+                                </span>
+                              </div>
                             );
-                          }
+                          })()}
 
-                          return (
-                            <tr>
-                              <td colSpan={5} className="bg-amber-50 text-amber-700 px-3 py-2 text-[10px] font-bold text-center border-y border-amber-200">
-                                Change Plane at {prevSeg.destination} | Layover Time: {Math.floor(mins / 60)}h {mins % 60}m
-                              </td>
-                            </tr>
-                          );
-                        })()}
-                        <tr>
-                          <td className="p-1 md:p-3 align-top">
-                            <div className="flex gap-1 md:gap-2 items-start">
-                              <div className="text-blue-500 font-bold text-lg md:text-xl leading-none"><Plane size={16} className="md:w-[18px] md:h-[18px]" /></div>
-                              <div>
-                                <p className="font-bold whitespace-nowrap">{(() => {
-                                  const GAPI_MAP: Record<string, string> = { 'AI': 'Air India', '6E': 'IndiGo', 'SG': 'SpiceJet', 'IX': 'Air India Express', 'UK': 'Vistara', 'QP': 'Akasa Air' };
-                                  const airRaw = (segment.airline || '').trim();
-                                  const airName = GAPI_MAP[airRaw.toUpperCase()] || airRaw;
-                                  const flNo = segment.flightNo || '';
-                                  return flNo.startsWith(airName) ? flNo : `${airName} ${flNo}`;
-                                })()}</p>
-                                <p className="font-bold text-[8px] md:text-[11px]">{cabinClass}</p>
-                                <p className="text-gray-600 text-[8px] md:text-[11px] hidden md:block">Aircraft Type-32Y</p>
-                                <p className="text-gray-600 text-[8px] md:text-[11px]">{isNonRefundable ? 'Non-Refundable' : 'Refundable'}</p>
+                          <div className="bg-slate-50/70 border border-slate-200/80 rounded-2xl p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                            {/* Airline Block */}
+                            <div className="md:w-[190px] shrink-0 md:pr-4 md:border-r md:border-dashed md:border-slate-300">
+                              <div className="flex items-center gap-2">
+                                <Plane size={15} className="text-[#2563eb] shrink-0" />
+                                <p className="text-sm font-extrabold text-[#08142c] truncate">{segAirline}</p>
+                              </div>
+                              <p className="text-[11px] font-semibold text-slate-600 mt-1">
+                                {cabinClass} • {isNonRefundable ? 'Non-Refundable' : 'Refundable'}
+                              </p>
+                              <p className="text-[11px] text-slate-400 mt-0.5">
+                                Aircraft: Airbus A320 (Type-32Y)
+                              </p>
+                            </div>
+
+                            {/* Timeline Block */}
+                            <div className="flex-1 flex items-center justify-between gap-3">
+                              <div className="text-left">
+                                <p className="text-xl sm:text-2xl font-extrabold text-[#08142c] tabular-nums leading-none">
+                                  {segDepDate.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false })}
+                                </p>
+                                <p className="text-xs font-extrabold text-[#08142c] uppercase mt-1.5">
+                                  {getCityName(segment.origin) || segment.origin} ({segment.origin})
+                                </p>
+                                <p className="text-[11px] text-slate-500 mt-0.5">
+                                  {segDepDate.toLocaleDateString('en-GB', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' })}
+                                </p>
+                                <p className="text-[11px] text-slate-400">
+                                  Terminal {segment.departureTerminal || '1'}
+                                </p>
+                              </div>
+
+                              <div className="flex flex-col items-center min-w-[90px] max-w-[160px] flex-1 mx-2">
+                                <span className="bg-[#EFF6FF] text-[#2563eb] text-[10px] font-bold px-2.5 py-0.5 rounded-full tabular-nums mb-1.5">
+                                  {segDur}
+                                </span>
+                                <div className="w-full relative flex items-center">
+                                  <span className="w-1.5 h-1.5 rounded-full bg-[#2563eb] shrink-0" />
+                                  <div className="flex-1 border-t border-dashed border-slate-300" />
+                                  <Plane size={13} className="text-[#2563eb] bg-slate-50 px-0.5 shrink-0" />
+                                  <div className="flex-1 border-t border-dashed border-slate-300" />
+                                  <span className="w-1.5 h-1.5 rounded-full bg-[#2563eb] shrink-0" />
+                                </div>
+                                <span className="bg-white border border-slate-200 text-slate-700 text-[10px] font-bold px-2.5 py-0.5 rounded-full mt-1.5">
+                                  Non-Stop
+                                </span>
+                              </div>
+
+                              <div className="text-right">
+                                <div className="flex items-center justify-end gap-2">
+                                  <p className="text-xl sm:text-2xl font-extrabold text-[#08142c] tabular-nums leading-none">
+                                    {segArrDate.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false })}
+                                  </p>
+                                  <span
+                                    className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full hidden sm:inline-flex items-center gap-1 ${
+                                      isConfirmed
+                                        ? 'bg-[#2563eb] text-white'
+                                        : isCancelled
+                                          ? 'bg-rose-500 text-white'
+                                          : 'bg-amber-500 text-white'
+                                    }`}
+                                  >
+                                    <CheckCircle2 size={11} />
+                                    {isConfirmed ? 'Confirmed' : booking.status}
+                                  </span>
+                                </div>
+                                <p className="text-xs font-extrabold text-[#08142c] uppercase mt-1.5">
+                                  {getCityName(segment.destination) || segment.destination} ({segment.destination})
+                                </p>
+                                <p className="text-[11px] text-slate-500 mt-0.5">
+                                  {segArrDate.toLocaleDateString('en-GB', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' })}
+                                </p>
+                                <p className="text-[11px] text-slate-400">
+                                  Terminal {segment.arrivalTerminal || '1'}
+                                </p>
                               </div>
                             </div>
-                          </td>
-                          <td className="p-1 md:p-3 align-top">
-                            <p className="font-bold uppercase text-[9px] md:text-[12px] whitespace-nowrap">{segment.origin} <span className="font-normal text-gray-500 hidden md:inline">({segment.origin})</span></p>
-                            <p className="font-bold whitespace-nowrap">{new Date(segment.departureTime).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false })}</p>
-                            <p className="font-normal text-gray-600 whitespace-nowrap text-[8px] md:text-[11px]">{new Date(segment.departureTime).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}</p>
-                            <p className="text-gray-600 text-[8px] md:text-[11px] whitespace-nowrap">Terminal {segment.departureTerminal || '1'}</p>
-                          </td>
-                          <td className="p-1 md:p-3 align-top">
-                            <p className="font-bold uppercase text-[9px] md:text-[12px] whitespace-nowrap">{segment.destination} <span className="font-normal text-gray-500 hidden md:inline">({segment.destination})</span></p>
-                            <p className="font-bold whitespace-nowrap">{new Date(segment.arrivalTime).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false })}</p>
-                            <p className="font-normal text-gray-600 whitespace-nowrap text-[8px] md:text-[11px]">{new Date(segment.arrivalTime).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}</p>
-                            <p className="text-gray-600 text-[8px] md:text-[11px] whitespace-nowrap">Terminal {segment.arrivalTerminal || '1'}</p>
-                          </td>
-                          <td className="p-1 md:p-3 align-top border-l border-gray-200 text-blue-600 font-medium">
-                            <p className="whitespace-nowrap">{Math.floor(segment.duration / 60)}h {segment.duration % 60}m</p>
-                            <p className="text-gray-500 text-[8px] md:text-[11px] whitespace-nowrap">{segment.stops !== undefined ? (segment.stops === 0 ? 'Non-Stop' : `${segment.stops} Stop(s)`) : 'Non-Stop'}</p>
-                          </td>
-                          <td className="p-1 md:p-3 align-top border-l border-gray-200 font-medium text-center">
-                            <span className="bg-green-100 text-green-700 px-1 py-0.5 md:px-2 md:py-1 rounded text-[8px] md:text-[11px] whitespace-nowrap capitalize">{booking.status.toLowerCase()}</span>
-                          </td>
-                        </tr>
-                      </React.Fragment>
-                    ))
-                  ) : (
-                    <tr>
-                      <td className="p-1 md:p-3 align-top">
-                        <div className="flex gap-1 md:gap-2 items-start">
-                          <div className="text-blue-500 font-bold text-lg md:text-xl leading-none"><Plane size={16} className="md:w-[18px] md:h-[18px]" /></div>
-                          <div>
-                            <p className="font-bold whitespace-nowrap">{airline} {flightNo}</p>
-                            <p className="font-bold text-[8px] md:text-[11px]">{cabinClass}</p>
-                            <p className="text-gray-600 text-[8px] md:text-[11px] hidden md:block">Aircraft Type-32Y</p>
-                            <p className="text-gray-600 text-[8px] md:text-[11px]">{isNonRefundable ? 'Non-Refundable' : 'Refundable'}</p>
                           </div>
+                        </React.Fragment>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <div className="bg-slate-50/70 border border-slate-200/80 rounded-2xl p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    {/* Airline Block */}
+                    <div className="md:w-[190px] shrink-0 md:pr-4 md:border-r md:border-dashed md:border-slate-300">
+                      <div className="flex items-center gap-2">
+                        <Plane size={15} className="text-[#2563eb] shrink-0" />
+                        <p className="text-sm font-extrabold text-[#08142c] truncate">
+                          {airline} {flightNo}
+                        </p>
+                      </div>
+                      <p className="text-[11px] font-semibold text-slate-600 mt-1">
+                        {cabinClass} • {isNonRefundable ? 'Non-Refundable' : 'Refundable'}
+                      </p>
+                      <p className="text-[11px] text-slate-400 mt-0.5">
+                        Aircraft: Airbus A320 (Type-32Y)
+                      </p>
+                    </div>
+
+                    {/* Timeline Block */}
+                    <div className="flex-1 flex items-center justify-between gap-3">
+                      <div className="text-left">
+                        <p className="text-xl sm:text-2xl font-extrabold text-[#08142c] tabular-nums leading-none">
+                          {depTime}
+                        </p>
+                        <p className="text-xs font-extrabold text-[#08142c] uppercase mt-1.5">
+                          {originCityName} ({originCode})
+                        </p>
+                        <p className="text-[11px] text-slate-500 mt-0.5">
+                          {travelDateObj.toLocaleDateString('en-GB', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' })}
+                        </p>
+                        <p className="text-[11px] text-slate-400">
+                          Terminal {firstDepTerminal}
+                        </p>
+                      </div>
+
+                      <div className="flex flex-col items-center min-w-[90px] max-w-[160px] flex-1 mx-2">
+                        <span className="bg-[#EFF6FF] text-[#2563eb] text-[10px] font-bold px-2.5 py-0.5 rounded-full tabular-nums mb-1.5">
+                          {durationDisplay}
+                        </span>
+                        <div className="w-full relative flex items-center">
+                          <span className="w-1.5 h-1.5 rounded-full bg-[#2563eb] shrink-0" />
+                          <div className="flex-1 border-t border-dashed border-slate-300" />
+                          <Plane size={13} className="text-[#2563eb] bg-slate-50 px-0.5 shrink-0" />
+                          <div className="flex-1 border-t border-dashed border-slate-300" />
+                          <span className="w-1.5 h-1.5 rounded-full bg-[#2563eb] shrink-0" />
                         </div>
-                      </td>
-                      <td className="p-1 md:p-3 align-top">
-                        <p className="font-bold uppercase text-[9px] md:text-[12px] whitespace-nowrap">{getCityName(originCode) || booking.details?.from || originCode} <span className="font-normal text-gray-500 hidden md:inline">({originCode})</span></p>
-                        <p className="font-bold whitespace-nowrap">{depTime}</p>
-                        <p className="font-normal text-gray-600 whitespace-nowrap text-[8px] md:text-[11px]">{travelDateStr}</p>
-                        <p className="text-gray-600 text-[8px] md:text-[11px] whitespace-nowrap">Terminal 1</p>
-                      </td>
-                      <td className="p-1 md:p-3 align-top">
-                        <p className="font-bold uppercase text-[9px] md:text-[12px] whitespace-nowrap">{getCityName(destCode) || booking.details?.to || destCode} <span className="font-normal text-gray-500 hidden md:inline">({destCode})</span></p>
-                        <p className="font-bold whitespace-nowrap">{arrTime}</p>
-                        <p className="font-normal text-gray-600 whitespace-nowrap text-[8px] md:text-[11px]">{arrDateStr}</p>
-                      </td>
-                      <td className="p-1 md:p-3 align-top border-l border-gray-200 text-blue-600 font-medium">
-                        <p className="whitespace-nowrap">{flight?.duration ? `${Math.floor(flight.duration / 60)}h ${flight.duration % 60}m` : (booking.details?.duration ? `${Math.floor(booking.details.duration / 60)}h ${booking.details.duration % 60}m` : '02:00')}</p>
-                        <p className="text-gray-500 text-[8px] md:text-[11px] whitespace-nowrap">{(leg && flight?.legs?.length > 1) ? `${flight.legs.length - 1} Stop(s)` : (booking.details?.stops > 0 ? `${booking.details.stops} Stop(s)` : 'Non-Stop')}</p>
-                      </td>
-                      <td className="p-1 md:p-3 align-top border-l border-gray-200 font-medium text-center">
-                        <span className="bg-green-100 text-green-700 px-1 py-0.5 md:px-2 md:py-1 rounded text-[8px] md:text-[11px] whitespace-nowrap capitalize">{booking.status.toLowerCase()}</span>
-                      </td>
-                    </tr>
-                  )}
-                </tbody>
-              </table>
-              </div>
-            </div>
+                        <span className="bg-white border border-slate-200 text-slate-700 text-[10px] font-bold px-2.5 py-0.5 rounded-full mt-1.5">
+                          {booking.details?.stops > 0 ? `${booking.details.stops} Stop(s)` : 'Non-Stop'}
+                        </span>
+                      </div>
 
-            {/* Passenger Details */}
-            <div className="border-t-2 border-gray-300">
-              <div className="bg-gray-200 px-3 py-1.5 flex flex-wrap justify-between items-center text-[10px] font-bold gap-2">
-                <span className="uppercase">Passenger Details</span>
-                <span className="text-[9px] text-gray-700 font-semibold">( Phone: 9555934205 | Email: trippechaloindia@gmail.com )</span>
-              </div>
-              <div className="w-full overflow-x-auto mt-1">
-                <table className="w-full min-w-[520px] table-fixed text-left text-[10px] md:text-[11px]">
-                  <thead className="border-b border-gray-200 bg-white text-[8px] md:text-[11px]">
-                  <tr>
-                    <th className="py-1 px-1 md:py-2 md:px-3 font-normal text-gray-500 w-[20%] border-r border-gray-200">PNR</th>
-                    <th className="py-1 px-1 md:py-2 md:px-3 font-normal text-gray-500 w-[50%] border-r border-gray-200">Passenger / Baggage Details</th>
-                    <th className="py-1 px-1 md:py-2 md:px-3 font-normal text-gray-500 w-[15%] border-r border-gray-200 text-center">Seat</th>
-                    <th className="py-1 px-1 md:py-2 md:px-3 font-normal text-gray-500 w-[15%] text-center">Status</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-gray-200 bg-white">
-                  {passengers.map((pax: any, i: number) => {
-                    const paxConfirmation = nexusData?.booking_items?.[0]?.confirmations?.find((c: any) => c.pax_id === pax.id || c.pax_id === i);
-                    const tktNo = paxConfirmation?.pnr || pax.airlinepnr || pax.pnr || displayPnr;
-                    const seatNo = booking.details?.seats?.[i] || pax.seat || 'Unassigned';
-                    const paxType = pax.type || pax.passengerType || (pax.name?.toLowerCase().includes('child') ? 'Child' : pax.name?.toLowerCase().includes('infant') ? 'Infant' : 'Adult');
-                    return (
-                      <tr key={i}>
-                        <td className="py-1 px-1 md:py-3 md:px-3 align-top border-r border-gray-200 overflow-hidden">
-                          <p className="mb-1 font-bold whitespace-nowrap">{tktNo}</p>
-                        </td>
-                        <td className="py-1 px-1 md:py-3 md:px-3 align-top border-r border-gray-200">
-                          <p className="font-bold text-[9px] md:text-[12px] uppercase">
-                            {(pax.gender === 'Male' ? 'Mr ' : pax.gender === 'Female' ? 'Mrs ' : '')}
-                            {pax.name || pax.first_name + ' ' + pax.last_name} 
-                            <span className="text-[8px] md:text-[10px] font-normal lowercase ml-1 hidden md:inline"> {paxType}</span>
+                      <div className="text-right">
+                        <div className="flex items-center justify-end gap-2">
+                          <p className="text-xl sm:text-2xl font-extrabold text-[#08142c] tabular-nums leading-none">
+                            {arrTime}
                           </p>
-                          <div className="mt-1 md:mt-1.5 space-y-0.5 text-[8px] md:text-[10px]">
-                            <p className="text-gray-700 whitespace-nowrap"><span className="hidden md:inline">Hand Baggage </span><span className="font-bold">Onward:</span> {handBaggage}</p>
-                            <p className="text-gray-700 whitespace-nowrap"><span className="hidden md:inline">CheckIn Baggage </span><span className="font-bold">Onward:</span> {checkinBaggage}</p>
-                          </div>
-                        </td>
-                        <td className="py-1 px-1 md:py-3 md:px-3 align-top border-r border-gray-200 font-bold text-gray-800 text-center">
-                          {seatNo}
-                        </td>
-                        <td className="py-1 px-1 md:py-3 md:px-3 align-top font-medium text-center">
-                          <span className="bg-green-100 text-green-700 px-1 py-0.5 md:px-2 md:py-1 rounded text-[8px] md:text-[11px] whitespace-nowrap">{booking.status === 'CONFIRMED' ? 'Confirmed' : booking.status}</span>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-          </div>
-
-            {/* Payment Details */}
-            <div>
-              <div className="bg-gray-200 px-3 py-1.5 text-[10px] font-bold uppercase">
-                Payment Details
+                          <span
+                            className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full hidden sm:inline-flex items-center gap-1 ${
+                              isConfirmed
+                                ? 'bg-[#2563eb] text-white'
+                                : isCancelled
+                                  ? 'bg-rose-500 text-white'
+                                  : 'bg-amber-500 text-white'
+                            }`}
+                          >
+                            <CheckCircle2 size={11} />
+                            {isConfirmed ? 'Confirmed' : booking.status}
+                          </span>
+                        </div>
+                        <p className="text-xs font-extrabold text-[#08142c] uppercase mt-1.5">
+                          {destCityName} ({destCode})
+                        </p>
+                        <p className="text-[11px] text-slate-500 mt-0.5">
+                          {arrDateObj.toLocaleDateString('en-GB', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' })}
+                        </p>
+                        <p className="text-[11px] text-slate-400">
+                          Terminal {firstArrTerminal}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                )}
               </div>
-              <table className="w-full text-[11px] text-gray-700 bg-white">
-                <tbody>
-                  <tr className="border-b border-gray-100">
-                    <td className="py-1.5 px-2">Base Fare</td>
-                    <td className="py-1.5 px-2 text-right">₹ {(booking.totalAmount * 0.6).toFixed(2)}</td>
-                  </tr>
-                  <tr className="border-b border-gray-100">
-                    <td className="py-1.5 px-2">Taxes and Fees</td>
-                    <td className="py-1.5 px-2 text-right">₹ {(booking.totalAmount * 0.4).toFixed(2)}</td>
-                  </tr>
-                  <tr className="bg-gray-50 font-bold text-gray-900 border-t-2 border-gray-200">
-                    <td className="py-1.5 px-2">Gross Fare</td>
-                    <td className="py-1.5 px-2 text-right">₹ {booking.totalAmount.toFixed(2)}</td>
-                  </tr>
-                </tbody>
-              </table>
+
+              {/* 3. PASSENGER DETAILS Card */}
+              <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs">
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+                  <div className="flex items-center gap-2">
+                    <Users size={16} className="text-slate-700" />
+                    <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#08142c]">
+                      PASSENGER DETAILS
+                    </h3>
+                  </div>
+                  <span className="text-[11px] text-slate-500 font-medium">
+                    Support: +91 {platformInfo?.officePhone || '9555934205'} | {platformInfo?.email || 'trippechaloindia@gmail.com'}
+                  </span>
+                </div>
+
+                <div className="overflow-x-auto border border-slate-200/80 rounded-xl">
+                  <table className="w-full min-w-[540px] text-left text-xs">
+                    <thead className="bg-slate-50 border-b border-slate-200 text-[11px] text-slate-500 font-semibold">
+                      <tr>
+                        <th className="py-2.5 px-3.5">PNR</th>
+                        <th className="py-2.5 px-3.5">Passenger Name</th>
+                        <th className="py-2.5 px-3.5">Seat</th>
+                        <th className="py-2.5 px-3.5">Baggage Allowance</th>
+                        <th className="py-2.5 px-3.5 text-right">Status</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100 bg-white">
+                      {passengers.map((pax: any, i: number) => {
+                        const paxConfirmation = nexusData?.booking_items?.[0]?.confirmations?.find(
+                          (c: any) => c.pax_id === pax.id || c.pax_id === i
+                        );
+                        const tktNo = paxConfirmation?.pnr || pax.airlinepnr || pax.pnr || displayPnr;
+                        const seatNo = booking.details?.seats?.[i] || pax.seat || 'Unassigned';
+                        const paxType =
+                          pax.type ||
+                          pax.passengerType ||
+                          (pax.name?.toLowerCase().includes('child')
+                            ? 'Child'
+                            : pax.name?.toLowerCase().includes('infant')
+                              ? 'Infant'
+                              : 'Adult');
+
+                        return (
+                          <tr key={i}>
+                            <td className="py-3.5 px-3.5 font-extrabold text-[#08142c] whitespace-nowrap">
+                              {tktNo}
+                            </td>
+                            <td className="py-3.5 px-3.5">
+                              <p className="font-extrabold text-[#08142c] uppercase">
+                                {pax.gender === 'Male' ? 'MR ' : pax.gender === 'Female' ? 'MRS ' : ''}
+                                {pax.name || `${pax.first_name || ''} ${pax.last_name || ''}`}
+                              </p>
+                              <p className="text-[11px] text-slate-500 mt-0.5">{paxType}</p>
+                            </td>
+                            <td className="py-3.5 px-3.5">
+                              <p className="font-bold text-[#08142c]">{seatNo}</p>
+                              {!isCancelled && (
+                                <button
+                                  type="button"
+                                  onClick={() => openSeatModal(i, seatNo)}
+                                  className="text-[11px] font-semibold text-[#2563eb] hover:underline mt-0.5 cursor-pointer print:hidden"
+                                >
+                                  {seatNo === 'Unassigned' ? '+ Select Seat' : 'Change Seat'}
+                                </button>
+                              )}
+                            </td>
+                            <td className="py-3.5 px-3.5 text-slate-700">
+                              <div className="flex items-center gap-1.5">
+                                <Briefcase size={13} className="text-slate-400 shrink-0" />
+                                <span>
+                                  Hand: <strong className="text-[#08142c]">{handBaggage}</strong> • Check-in:{' '}
+                                  <strong className="text-[#08142c]">{checkinBaggage}</strong>
+                                </span>
+                              </div>
+                              {(booking.details?.addons?.meal || booking.details?.addons?.extraBaggage) && (
+                                <p className="text-[10px] text-[#2563eb] font-semibold mt-1">
+                                  {[
+                                    booking.details?.addons?.meal && `Meal: ${booking.details.addons.meal}`,
+                                    booking.details?.addons?.extraBaggage && `Extra Bag: ${booking.details.addons.extraBaggage}`,
+                                  ]
+                                    .filter(Boolean)
+                                    .join(' • ')}
+                                </p>
+                              )}
+                            </td>
+                            <td className="py-3.5 px-3.5 text-right">
+                              <span
+                                className={`inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${
+                                  isConfirmed
+                                    ? 'bg-[#EFF6FF] text-[#2563eb] border-[#BFDBFE]'
+                                    : isCancelled
+                                      ? 'bg-rose-50 text-rose-600 border-rose-200'
+                                      : 'bg-amber-50 text-amber-700 border-amber-200'
+                                }`}
+                              >
+                                {isConfirmed ? 'Confirmed' : booking.status}
+                              </span>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              {/* 4. Important Notice Banner */}
+              <div className="bg-[#EFF6FF] border border-[#BFDBFE]/80 rounded-2xl px-4 py-3 text-xs text-slate-700 flex items-start gap-2.5">
+                <Info size={16} className="text-[#2563eb] shrink-0 mt-0.5" />
+                <p>
+                  <strong className="text-[#08142c]">Important Notice:</strong> Web Check-in opens 48 hours prior to departure. Reporting time at {originCityName} Terminal {firstDepTerminal} is 2 hours before flight. Please carry valid Govt-issued photo ID.
+                </p>
+              </div>
             </div>
-            
-          {/* End of Content Box */}
+
+            {/* Right Sidebar */}
+            <div className="space-y-4">
+              <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs space-y-4">
+                {/* Brand & Company Details */}
+                <div>
+                  <img
+                    src="/trippechalo-logo-full.png"
+                    alt="TrippeChalo India"
+                    className="h-9 object-contain mb-3"
+                  />
+                  <p className="text-xs font-extrabold text-[#08142c] uppercase tracking-wide">
+                    {platformInfo?.companyName || 'TRIPPECHALO INDIA PRIVATE LIMITED'}
+                  </p>
+                  <div className="mt-2.5 space-y-1.5 text-[11px] text-slate-600">
+                    <p className="flex items-start gap-2">
+                      <MapPin size={13} className="text-slate-400 shrink-0 mt-0.5" />
+                      <span>{platformInfo?.officeAddress || 'D 42 Sector 108, Noida, 201304'}</span>
+                    </p>
+                    <p className="flex items-center gap-2">
+                      <FileText size={13} className="text-slate-400 shrink-0" />
+                      <span>GSTIN: {platformInfo?.gstn || '09AAMCT8505A1ZB'}</span>
+                    </p>
+                    <p className="flex items-center gap-2">
+                      <Phone size={13} className="text-slate-400 shrink-0" />
+                      <span>+91 {platformInfo?.officePhone || '9555934205'}</span>
+                    </p>
+                    <p className="flex items-center gap-2">
+                      <Mail size={13} className="text-slate-400 shrink-0" />
+                      <span>{platformInfo?.email || 'trippechaloindia@gmail.com'}</span>
+                    </p>
+                  </div>
+                </div>
+
+                {/* Travel Summary */}
+                <div className="pt-4 border-t border-slate-100">
+                  <div className="flex items-center gap-1.5 text-xs font-extrabold text-[#08142c] mb-2">
+                    <Plane size={14} className="text-[#2563eb]" />
+                    <span>Travel Summary</span>
+                  </div>
+                  <p className="text-xs font-semibold text-slate-700">
+                    {originCode} → {destCode} • {originCityName} to {destCityName}
+                  </p>
+                  <p className="text-[11px] text-slate-500 mt-0.5">
+                    {travelDateObj.toLocaleDateString('en-GB', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' })}
+                  </p>
+                  <p className={`text-xs font-bold mt-1.5 ${isCancelled ? 'text-rose-600' : 'text-[#2563eb]'}`}>
+                    {isConfirmed ? 'Confirmed ✓' : booking.status}
+                  </p>
+                  {booking.details?.rescheduleRequest?.preferredDate && (
+                    <p className="text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5 mt-2 font-medium">
+                      Reschedule Requested: {booking.details.rescheduleRequest.preferredDate}
+                    </p>
+                  )}
+                </div>
+
+                {/* Interactive Quick Actions */}
+                <div className="pt-3 border-t border-slate-100 space-y-2.5 print:hidden">
+                  <button
+                    type="button"
+                    disabled={isCancelled}
+                    onClick={() => openCancelModal('CANCEL')}
+                    className={`w-full flex items-center justify-between text-xs font-bold transition py-1 ${
+                      isCancelled
+                        ? 'text-slate-400 cursor-not-allowed'
+                        : 'text-[#08142c] hover:text-[#2563eb] cursor-pointer'
+                    }`}
+                  >
+                    <span>Cancel / Reschedule Flights</span>
+                    <ArrowRight size={14} />
+                  </button>
+
+                  <button
+                    type="button"
+                    disabled={isCancelled}
+                    onClick={openAddonsModal}
+                    className={`w-full flex items-center justify-between text-xs font-bold transition py-1 ${
+                      isCancelled
+                        ? 'text-slate-400 cursor-not-allowed'
+                        : 'text-[#08142c] hover:text-[#2563eb] cursor-pointer'
+                    }`}
+                  >
+                    <span>Add Meals &amp; Excess Baggage</span>
+                    <ArrowRight size={14} />
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() =>
+                      navigate('/dashboard/helpdesk', {
+                        state: { bookingId: booking.bookingId, pnr: displayPnr },
+                      })
+                    }
+                    className="w-full flex items-center justify-between text-xs font-bold text-[#08142c] hover:text-[#2563eb] transition py-1 cursor-pointer"
+                  >
+                    <span>24/7 Customer Support</span>
+                    <ArrowRight size={14} />
+                  </button>
+                </div>
+              </div>
+            </div>
           </div>
 
-          <div className="text-[10px] text-gray-500 mt-6 pt-4 border-t border-gray-200 text-center space-y-1">
-            <p className="font-bold text-[11px] text-slate-800 mb-1">IMPORTANT INFORMATION</p>
-            <p>1. This is an E-Ticket. A boarding pass will be issued after Web Check-in on the airline's website.</p>
-            <p>2. Passengers must carry a valid photo ID and this E-Ticket to enter the airport.</p>
-            <p>3. Web Check-in usually opens 48 hours prior to the scheduled departure time.</p>
-          </div>
+          {/* 1. Seat Selection Modal */}
+          {seatModalPaxIdx !== null && (
+            <div
+              className="fixed inset-0 z-[120] bg-[#030712]/70 backdrop-blur-sm flex items-center justify-center p-4 print:hidden"
+              onClick={() => setSeatModalPaxIdx(null)}
+            >
+              <div
+                onClick={(e) => e.stopPropagation()}
+                className="bg-white rounded-2xl w-full max-w-md overflow-hidden shadow-2xl border border-slate-200 animate-in zoom-in-95 duration-200"
+              >
+                <div className="px-5 py-4 bg-[#08142c] text-white flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <Armchair size={18} className="text-[#38BDF8]" />
+                    <h3 className="font-bold text-sm">
+                      Select Seat — {passengers[seatModalPaxIdx]?.name || `Passenger ${seatModalPaxIdx + 1}`}
+                    </h3>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setSeatModalPaxIdx(null)}
+                    className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center cursor-pointer"
+                  >
+                    <X size={15} />
+                  </button>
+                </div>
 
-          {/* Brand Footer with Logo */}
-          <div className="mt-8 pt-4 border-t border-slate-200 flex flex-col sm:flex-row justify-between items-center text-xs text-gray-500 gap-2">
-            <div className="flex items-center gap-2">
-              <img src="/trippechalo-logo-full.png" alt="TrippeChalo India" className="h-6 object-contain" />
-              <span>© {new Date().getFullYear()} TrippeChalo India Private Limited. All rights reserved.</span>
+                <div className="p-5">
+                  <p className="text-xs text-slate-500 mb-3">
+                    Pick a preferred seat for {originCode} → {destCode}
+                  </p>
+                  <div className="grid grid-cols-6 gap-2 max-h-60 overflow-y-auto p-1">
+                    {Array.from({ length: 12 }, (_, r) => r + 1).flatMap((row) =>
+                      ['A', 'B', 'C', 'D', 'E', 'F'].map((col) => {
+                        const code = `${row}${col}`;
+                        const isPicked = selectedSeatDraft === code;
+                        return (
+                          <button
+                            key={code}
+                            type="button"
+                            onClick={() => setSelectedSeatDraft(code)}
+                            className={`py-2 rounded-lg text-xs font-bold border transition cursor-pointer ${
+                              isPicked
+                                ? 'bg-[#2563eb] text-white border-[#2563eb] shadow-sm'
+                                : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-[#2563eb]'
+                            }`}
+                          >
+                            {code}
+                          </button>
+                        );
+                      })
+                    )}
+                  </div>
+
+                  <div className="mt-5 flex items-center justify-end gap-2.5">
+                    <button
+                      type="button"
+                      onClick={() => setSeatModalPaxIdx(null)}
+                      className="px-4 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50 cursor-pointer"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="button"
+                      disabled={savingSeat || !selectedSeatDraft}
+                      onClick={handleSaveSeat}
+                      className="px-5 py-2 rounded-xl bg-[#2563eb] hover:bg-[#1d4ed8] text-white text-xs font-bold disabled:opacity-50 cursor-pointer"
+                    >
+                      {savingSeat ? 'Saving...' : `Confirm Seat ${selectedSeatDraft || ''}`}
+                    </button>
+                  </div>
+                </div>
+              </div>
             </div>
-            <span className="font-bold text-blue-600">support@trippechalo.com | www.trippechalo.com</span>
-          </div>
-          
-        </div>
+          )}
+
+          {/* 2. Meals & Excess Baggage Modal */}
+          {showAddonsModal && (
+            <div
+              className="fixed inset-0 z-[120] bg-[#030712]/70 backdrop-blur-sm flex items-center justify-center p-4 print:hidden"
+              onClick={() => setShowAddonsModal(false)}
+            >
+              <div
+                onClick={(e) => e.stopPropagation()}
+                className="bg-white rounded-2xl w-full max-w-md overflow-hidden shadow-2xl border border-slate-200 animate-in zoom-in-95 duration-200"
+              >
+                <div className="px-5 py-4 bg-[#08142c] text-white flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <Utensils size={17} className="text-[#38BDF8]" />
+                    <h3 className="font-bold text-sm">Meals &amp; Excess Baggage</h3>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setShowAddonsModal(false)}
+                    className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center cursor-pointer"
+                  >
+                    <X size={15} />
+                  </button>
+                </div>
+
+                <div className="p-5 space-y-4">
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 mb-2">
+                      In-Flight Meal Preference
+                    </label>
+                    <div className="grid grid-cols-2 gap-2">
+                      {['Veg Meal', 'Non-Veg Meal', 'Jain Meal', 'Fruit Platter'].map((m) => (
+                        <button
+                          key={m}
+                          type="button"
+                          onClick={() => setMealDraft(mealDraft === m ? '' : m)}
+                          className={`py-2 px-3 rounded-xl text-xs font-semibold border transition cursor-pointer ${
+                            mealDraft === m
+                              ? 'bg-[#EFF6FF] border-[#2563eb] text-[#2563eb]'
+                              : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'
+                          }`}
+                        >
+                          {m}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 mb-2">
+                      Extra Check-in Baggage
+                    </label>
+                    <div className="grid grid-cols-3 gap-2">
+                      {['+5 Kg', '+10 Kg', '+15 Kg'].map((b) => (
+                        <button
+                          key={b}
+                          type="button"
+                          onClick={() => setBaggageDraft(baggageDraft === b ? '' : b)}
+                          className={`py-2 px-3 rounded-xl text-xs font-semibold border transition cursor-pointer ${
+                            baggageDraft === b
+                              ? 'bg-[#EFF6FF] border-[#2563eb] text-[#2563eb]'
+                              : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'
+                          }`}
+                        >
+                          {b}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="pt-2 flex justify-end gap-2.5">
+                    <button
+                      type="button"
+                      onClick={() => setShowAddonsModal(false)}
+                      className="px-4 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50 cursor-pointer"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="button"
+                      disabled={savingAddons}
+                      onClick={handleSaveAddons}
+                      className="px-5 py-2 rounded-xl bg-[#2563eb] hover:bg-[#1d4ed8] text-white text-xs font-bold disabled:opacity-50 cursor-pointer"
+                    >
+                      {savingAddons ? 'Saving...' : 'Save Preferences'}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* 3. Cancel / Reschedule Modal */}
+          {showCancelModal && (
+            <div
+              className="fixed inset-0 z-[120] bg-[#030712]/70 backdrop-blur-sm flex items-center justify-center p-4 print:hidden"
+              onClick={() => setShowCancelModal(false)}
+            >
+              <div
+                onClick={(e) => e.stopPropagation()}
+                className="bg-white rounded-2xl w-full max-w-md overflow-hidden shadow-2xl border border-slate-200 animate-in zoom-in-95 duration-200"
+              >
+                <div className="px-5 py-4 bg-[#08142c] text-white flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <AlertTriangle size={17} className="text-amber-400" />
+                    <h3 className="font-bold text-sm">Manage Booking ({displayPnr})</h3>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setShowCancelModal(false)}
+                    className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center cursor-pointer"
+                  >
+                    <X size={15} />
+                  </button>
+                </div>
+
+                {/* Tabs */}
+                <div className="grid grid-cols-2 border-b border-slate-200 text-xs font-bold">
+                  <button
+                    type="button"
+                    onClick={() => openCancelModal('CANCEL')}
+                    className={`py-3 transition cursor-pointer ${
+                      cancelTab === 'CANCEL'
+                        ? 'text-[#2563eb] border-b-2 border-[#2563eb] bg-[#EFF6FF]/50'
+                        : 'text-slate-500 hover:bg-slate-50'
+                    }`}
+                  >
+                    Cancel Booking
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setCancelTab('RESCHEDULE')}
+                    className={`py-3 transition cursor-pointer ${
+                      cancelTab === 'RESCHEDULE'
+                        ? 'text-[#2563eb] border-b-2 border-[#2563eb] bg-[#EFF6FF]/50'
+                        : 'text-slate-500 hover:bg-slate-50'
+                    }`}
+                  >
+                    Reschedule Flight
+                  </button>
+                </div>
+
+                {cancelTab === 'CANCEL' ? (
+                  <div className="p-5 space-y-4">
+                    {loadingPreview ? (
+                      <div className="py-6 text-center text-xs text-slate-500">
+                        Calculating refund &amp; cancellation charges...
+                      </div>
+                    ) : cancelPreview?.error ? (
+                      <div className="bg-rose-50 border border-rose-200 text-rose-700 text-xs rounded-xl p-3">
+                        {cancelPreview.error}
+                      </div>
+                    ) : cancelPreview ? (
+                      <div className="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-2 text-xs">
+                        <div className="flex justify-between">
+                          <span className="text-slate-600">Paid Amount</span>
+                          <span className="font-bold text-[#08142c] tabular-nums">
+                            ₹{Number(cancelPreview.originalAmount || 0).toLocaleString('en-IN')}
+                          </span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span className="text-slate-600">Cancellation Fee</span>
+                          <span className="font-bold text-rose-600 tabular-nums">
+                            - ₹{Number(cancelPreview.deductionAmount || 0).toLocaleString('en-IN')}
+                          </span>
+                        </div>
+                        <div className="flex justify-between pt-2 border-t border-slate-200 font-extrabold text-sm">
+                          <span className="text-[#08142c]">Estimated Refund</span>
+                          <span className="text-[#2563eb] tabular-nums">
+                            ₹{Number(cancelPreview.refundAmount || 0).toLocaleString('en-IN')}
+                          </span>
+                        </div>
+                        <p className="text-[11px] text-slate-500 pt-1">{cancelPreview.policy}</p>
+                      </div>
+                    ) : null}
+
+                    <div>
+                      <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                        Cancellation Reason
+                      </label>
+                      <input
+                        type="text"
+                        value={cancelReason}
+                        onChange={(e) => setCancelReason(e.target.value)}
+                        placeholder="e.g., Change in travel plans"
+                        className="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-xs focus:outline-none focus:border-[#2563eb]"
+                      />
+                    </div>
+
+                    <div className="flex justify-end gap-2.5">
+                      <button
+                        type="button"
+                        onClick={() => setShowCancelModal(false)}
+                        className="px-4 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50 cursor-pointer"
+                      >
+                        Keep Booking
+                      </button>
+                      <button
+                        type="button"
+                        disabled={submittingCancel || Boolean(cancelPreview?.error)}
+                        onClick={handleConfirmCancel}
+                        className="px-5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold disabled:opacity-50 cursor-pointer"
+                      >
+                        {submittingCancel ? 'Cancelling...' : 'Confirm Cancellation'}
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="p-5 space-y-4">
+                    <div>
+                      <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                        Preferred New Travel Date
+                      </label>
+                      <div className="relative">
+                        <input
+                          type="date"
+                          value={rescheduleDate}
+                          min={new Date().toISOString().split('T')[0]}
+                          onChange={(e) => setRescheduleDate(e.target.value)}
+                          className="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-xs focus:outline-none focus:border-[#2563eb]"
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                        Notes / Preferred Flight Time (Optional)
+                      </label>
+                      <textarea
+                        rows={3}
+                        value={rescheduleNote}
+                        onChange={(e) => setRescheduleNote(e.target.value)}
+                        placeholder="e.g., Morning flight preferred"
+                        className="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-xs focus:outline-none focus:border-[#2563eb]"
+                      />
+                    </div>
+
+                    <div className="flex justify-end gap-2.5">
+                      <button
+                        type="button"
+                        onClick={() => setShowCancelModal(false)}
+                        className="px-4 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50 cursor-pointer"
+                      >
+                        Cancel
+                      </button>
+                      <button
+                        type="button"
+                        disabled={submittingReschedule || !rescheduleDate}
+                        onClick={handleConfirmReschedule}
+                        className="px-5 py-2 rounded-xl bg-[#2563eb] hover:bg-[#1d4ed8] text-white text-xs font-bold disabled:opacity-50 cursor-pointer"
+                      >
+                        {submittingReschedule ? 'Submitting...' : 'Submit Reschedule Request'}
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+        </>
       )}
     </div>
     </>

@@ -56,6 +56,7 @@ export default function WalletPage() {
   const [walletBalance, setWalletBalance] = useState(currentUser?.walletBalance || 0);
   const [amount, setAmount] = useState<string>('500');
   const [paymentMethod, setPaymentMethod] = useState<string>('CC');
+  const [gateway, setGateway] = useState<'CASHFREE' | 'RAZORPAY'>('CASHFREE');
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [pageLoading, setPageLoading] = useState(true);
@@ -165,7 +166,48 @@ export default function WalletPage() {
 
     setLoading(true);
     try {
-      // 1. Create Order
+      if (gateway === 'CASHFREE') {
+        const { data: cfData } = await api.post('/api/payments/cashfree/wallet/create-order', {
+          amount: topUpAmount,
+          paymentMethod
+        });
+
+        const cashfreeFn = (window as any).Cashfree;
+        if (!cashfreeFn || !cfData?.paymentSessionId) {
+          toast.error('Cashfree SDK not loaded or session missing.');
+          isSubmittingRef.current = false;
+          setLoading(false);
+          return;
+        }
+
+        const cashfree = cashfreeFn({
+          mode: cfData.env === 'PRODUCTION' ? 'production' : 'sandbox'
+        });
+
+        const result = await cashfree.checkout({
+          paymentSessionId: cfData.paymentSessionId,
+          redirectTarget: '_modal'
+        });
+
+        if (result?.error) {
+          toast.error(result.error.message || 'Cashfree payment cancelled/failed');
+          isSubmittingRef.current = false;
+          setLoading(false);
+          return;
+        }
+
+        toast.loading('Verifying Cashfree payment...', { id: 'verify' });
+        await api.post('/api/payments/cashfree/wallet/verify', {
+          orderId: cfData.orderId
+        });
+        toast.success('Wallet recharged via Cashfree!', { id: 'verify' });
+        fetchWallet();
+        isSubmittingRef.current = false;
+        setLoading(false);
+        return;
+      }
+
+      // 1. Create Order (Razorpay)
       const { data: orderData } = await api.post('/api/wallet/create-order', {
         amount: topUpAmount,
         paymentMethod
@@ -364,6 +406,24 @@ export default function WalletPage() {
                     <span className="text-base md:text-lg font-black text-gray-900">Total Payable</span>
                     <span className="text-xl md:text-2xl font-black text-blue-600">₹{totalPayable.toLocaleString('en-IN')}</span>
                   </div>
+                </div>
+
+                {/* Gateway Selector */}
+                <div className="flex items-center gap-2">
+                  {(['CASHFREE', 'RAZORPAY'] as const).map((gw) => (
+                    <button
+                      key={gw}
+                      type="button"
+                      onClick={() => setGateway(gw)}
+                      className={`flex-1 py-2.5 px-3 rounded-xl text-xs font-black border transition cursor-pointer ${
+                        gateway === gw
+                          ? 'bg-[#0b1031] text-white border-[#0b1031]'
+                          : 'bg-gray-50 text-gray-600 border-gray-200 hover:bg-gray-100'
+                      }`}
+                    >
+                      {gw === 'CASHFREE' ? 'Cashfree (Sandbox)' : 'Razorpay'}
+                    </button>
+                  ))}
                 </div>
 
                 <button 
