@@ -131,9 +131,7 @@ export default function B2CAIChatbot() {
   const currentUser = useSelector(selectCurrentUser);
   const currentUserId: string | null = currentUser?._id ?? null;
 
-  const isExcludedRoute = EXCLUDED_PREFIXES.some((prefix) =>
-    location.pathname.startsWith(prefix)
-  );
+  const isLandingPage = location.pathname === '/';
 
   const [isOpen, setIsOpen] = useState(false);
   const [input, setInput] = useState('');
@@ -231,7 +229,14 @@ export default function B2CAIChatbot() {
     };
   }, [isOpen, pendingBookingFlight]);
 
-  if (isExcludedRoute) return null;
+  useEffect(() => {
+    if (!isLandingPage && isOpen) {
+      setPendingBookingFlight(null);
+      setIsOpen(false);
+    }
+  }, [isLandingPage, isOpen]);
+
+  if (!isLandingPage) return null;
 
   const hasFlightCardsShown = messages.some((m) => m.flights && m.flights.length > 0);
 
