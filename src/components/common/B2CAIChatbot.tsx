@@ -440,39 +440,79 @@ export default function B2CAIChatbot() {
 
                 <div className="p-4 space-y-3">
                   <div className="flex items-center justify-between gap-2">
-                    <div>
-                      <p className="text-sm font-extrabold text-[#08142c]">
-                        {pendingBookingFlight.airline || 'Airline'}
-                      </p>
-                      <p className="text-[11px] font-semibold text-slate-500">
-                        {pendingBookingFlight.flightNumber || ''} • 1 Adult • Economy
-                      </p>
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <div className="w-8 h-8 rounded-lg bg-[#EFF6FF] border border-slate-200/80 flex items-center justify-center shrink-0 overflow-hidden">
+                        {pendingBookingFlight.airlineLogo ? (
+                          <img
+                            src={pendingBookingFlight.airlineLogo}
+                            alt={pendingBookingFlight.airline || 'Airline'}
+                            className="w-6 h-6 object-contain"
+                            onError={(e) => {
+                              (e.currentTarget as HTMLImageElement).style.display = 'none';
+                            }}
+                          />
+                        ) : (
+                          <Plane className="w-4 h-4 text-[#2563eb]" />
+                        )}
+                      </div>
+                      <div className="min-w-0">
+                        <p className="text-sm font-extrabold text-[#08142c] truncate">
+                          {pendingBookingFlight.airline || 'Airline'}
+                        </p>
+                        <p className="text-[11px] font-semibold text-slate-500 truncate">
+                          {pendingBookingFlight.flightNumber || ''} • 1 Adult • Economy
+                        </p>
+                      </div>
                     </div>
-                    <span className="text-base font-extrabold text-[#2563eb] tabular-nums">
+                    <span className="text-base font-extrabold text-[#2563eb] tabular-nums shrink-0">
                       ₹{Number(pendingBookingFlight.price || 0).toLocaleString('en-IN')}
                     </span>
                   </div>
 
-                  <div className="rounded-xl bg-[#F4F7FC] border border-slate-200/80 px-3 py-2.5 flex items-center justify-between text-xs font-bold text-[#08142c] tabular-nums">
-                    <span>
-                      {pendingBookingFlight.departureAirportCode || pendingBookingFlight.departureCity || ''}{' '}
-                      {pendingBookingFlight.departureTime
-                        ? new Date(pendingBookingFlight.departureTime).toLocaleTimeString('en-GB', {
-                            hour: '2-digit',
-                            minute: '2-digit',
-                          })
-                        : ''}
-                    </span>
-                    <Plane className="w-3.5 h-3.5 text-[#2563eb]" />
-                    <span>
-                      {pendingBookingFlight.arrivalAirportCode || pendingBookingFlight.arrivalCity || ''}{' '}
-                      {pendingBookingFlight.arrivalTime
-                        ? new Date(pendingBookingFlight.arrivalTime).toLocaleTimeString('en-GB', {
-                            hour: '2-digit',
-                            minute: '2-digit',
-                          })
-                        : ''}
-                    </span>
+                  <div className="rounded-xl bg-[#F4F7FC] border border-slate-200/80 px-3 py-2.5 space-y-1.5">
+                    <div className="flex items-center justify-between text-xs font-bold text-[#08142c] tabular-nums">
+                      <span>
+                        {pendingBookingFlight.departureAirportCode || pendingBookingFlight.departureCity || ''}{' '}
+                        {pendingBookingFlight.departureTime
+                          ? new Date(pendingBookingFlight.departureTime).toLocaleTimeString('en-GB', {
+                              hour: '2-digit',
+                              minute: '2-digit',
+                            })
+                          : ''}
+                      </span>
+                      <Plane className="w-3.5 h-3.5 text-[#2563eb]" />
+                      <span>
+                        {pendingBookingFlight.arrivalAirportCode || pendingBookingFlight.arrivalCity || ''}{' '}
+                        {pendingBookingFlight.arrivalTime
+                          ? new Date(pendingBookingFlight.arrivalTime).toLocaleTimeString('en-GB', {
+                              hour: '2-digit',
+                              minute: '2-digit',
+                            })
+                          : ''}
+                      </span>
+                    </div>
+                    {pendingBookingFlight.departureTime && (
+                      <p className="text-[11px] font-medium text-slate-500 text-center">
+                        {[
+                          new Date(pendingBookingFlight.departureTime).toLocaleDateString('en-GB', {
+                            weekday: 'short',
+                            day: '2-digit',
+                            month: 'short',
+                            year: 'numeric',
+                          }),
+                          pendingBookingFlight.durationMinutes
+                            ? `${Math.floor(pendingBookingFlight.durationMinutes / 60)}h ${
+                                pendingBookingFlight.durationMinutes % 60
+                              }m`
+                            : '',
+                          pendingBookingFlight.stops && Number(pendingBookingFlight.stops) > 0
+                            ? `${pendingBookingFlight.stops} Stop`
+                            : 'Non-stop',
+                        ]
+                          .filter(Boolean)
+                          .join(' • ')}
+                      </p>
+                    )}
                   </div>
 
                   <p className="text-[11px] text-slate-500 leading-relaxed">
