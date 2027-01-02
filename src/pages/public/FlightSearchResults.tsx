@@ -475,8 +475,22 @@ export default function FlightSearchResults() {
                 <ArrowLeft className="w-4 h-4" />
               </button>
 
-              <div className="min-w-0">
-                <div className="flex items-center gap-1.5 text-lg sm:text-xl font-bold tracking-tight">
+              <Link
+                to="/"
+                className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/10 border border-white/15 text-xs font-bold hover:bg-white/15 transition shrink-0"
+              >
+                <img src="/trippechalo-logo-icon.png" alt="" className="w-4 h-4 object-contain" />
+                <span>
+                  <span className="text-white">Trippe</span>
+                  <span className="text-[#38BDF8]">Chalo</span>{" "}
+                  <span className="text-[#FB923C]">India</span>
+                </span>
+              </Link>
+            </div>
+
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="min-w-0 text-left sm:text-right">
+                <div className="flex items-center sm:justify-end gap-1.5 text-lg sm:text-xl font-bold tracking-tight">
                   <span>{from}</span>
                   <Plane className="w-4 h-4 text-[#38BDF8] shrink-0" />
                   <span>{to}</span>
@@ -487,20 +501,6 @@ export default function FlightSearchResults() {
                   {` • ${totalPax} Pax • ${formattedCabinShort}`}
                 </p>
               </div>
-            </div>
-
-            <div className="flex items-center gap-2.5 shrink-0">
-              <Link
-                to="/"
-                className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/10 border border-white/15 text-xs font-bold hover:bg-white/15 transition"
-              >
-                <img src="/trippechalo-logo-icon.png" alt="" className="w-4 h-4 object-contain" />
-                <span>
-                  <span className="text-white">Trippe</span>
-                  <span className="text-[#38BDF8]">Chalo</span>{" "}
-                  <span className="text-[#FB923C]">India</span>
-                </span>
-              </Link>
 
               <button
                 type="button"
