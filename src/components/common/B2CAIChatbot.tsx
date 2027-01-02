@@ -149,6 +149,7 @@ export default function B2CAIChatbot() {
   const prevUserIdRef = useRef<string | null>(currentUserId);
 
   const scrollRef = useRef<HTMLDivElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
 
   // Clear chat history & sessionId on logout or user account switch
   useEffect(() => {
@@ -214,8 +215,20 @@ export default function B2CAIChatbot() {
         }
       }
     };
+    const onPointerDownOutside = (e: MouseEvent | TouchEvent) => {
+      if (panelRef.current && !panelRef.current.contains(e.target as Node)) {
+        setPendingBookingFlight(null);
+        setIsOpen(false);
+      }
+    };
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    document.addEventListener('mousedown', onPointerDownOutside);
+    document.addEventListener('touchstart', onPointerDownOutside);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      document.removeEventListener('mousedown', onPointerDownOutside);
+      document.removeEventListener('touchstart', onPointerDownOutside);
+    };
   }, [isOpen, pendingBookingFlight]);
 
   if (isExcludedRoute) return null;
@@ -399,6 +412,7 @@ export default function B2CAIChatbot() {
       {/* Floating Chat Panel */}
       {isOpen && (
         <div
+          ref={panelRef}
           role="dialog"
           aria-label="TrippeChalo AI Assistant"
           className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-[140] w-[calc(100vw-2rem)] sm:w-[410px] h-[580px] max-h-[85dvh] rounded-3xl overflow-hidden shadow-[0_24px_70px_rgba(7,18,40,0.45)] border border-slate-200 bg-white flex flex-col animate-in fade-in zoom-in-95 duration-200 print:hidden"
