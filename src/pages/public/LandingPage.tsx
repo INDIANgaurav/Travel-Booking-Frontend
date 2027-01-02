@@ -2998,7 +2998,7 @@ export default function LandingPage() {
           type="button"
           onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
           aria-label="Scroll to top"
-          className="fixed bottom-20 lg:bottom-6 right-4 lg:right-6 z-[90] w-11 h-11 rounded-full bg-gradient-to-br from-[#0EA5E9] to-[#2563EB] hover:from-[#0284C7] hover:to-[#1D4ED8] text-white shadow-[0_8px_24px_rgba(37,99,235,0.45)] border border-white/25 flex items-center justify-center transition-all duration-200 hover:-translate-y-0.5 active:scale-95 cursor-pointer"
+          className="fixed bottom-36 lg:bottom-22 right-4 lg:right-6 z-[90] w-11 h-11 rounded-full bg-gradient-to-br from-[#0EA5E9] to-[#2563EB] hover:from-[#0284C7] hover:to-[#1D4ED8] text-white shadow-[0_8px_24px_rgba(37,99,235,0.45)] border border-white/25 flex items-center justify-center transition-all duration-200 hover:-translate-y-0.5 active:scale-95 cursor-pointer"
         >
           <ArrowUp className="w-5 h-5" />
         </button>

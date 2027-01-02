@@ -18,7 +18,28 @@ export default function FlightBookingPage() {
   const user = useSelector(selectCurrentUser);
   const isAgentDiscount = user?.roles?.includes('B2B_AGENT');
 
-  const { selectedOutbound, selectedReturn, selectedLegs = [], tripType, adults: initialAdults = 1, children: initialChildren = 0, infants: initialInfants = 0 } = location.state || {};
+  const { selectedOutbound: rawSelectedOutbound, selectedReturn, selectedLegs = [], tripType, adults: initialAdults = 1, children: initialChildren = 0, infants: initialInfants = 0 } = location.state || {};
+  const [verifiedOutbound, setVerifiedOutbound] = useState<any>(rawSelectedOutbound);
+  const selectedOutbound = verifiedOutbound || rawSelectedOutbound;
+
+  useEffect(() => {
+    if (!rawSelectedOutbound) return;
+    let active = true;
+    api.post('/api/searches/flights/check', { flight: rawSelectedOutbound })
+      .then((res) => {
+        if (!active || !res.data) return;
+        setVerifiedOutbound((prev: any) => ({
+          ...(prev || rawSelectedOutbound),
+          ...(res.data.flight || {}),
+          ...(res.data.price ? { price: res.data.price } : {}),
+          ...(res.data.adultPrice ? { adultPrice: res.data.adultPrice } : {}),
+          ...(res.data.resultSessionId ? { resultSessionId: res.data.resultSessionId } : {}),
+          ...(res.data.searchSessionId ? { searchSessionId: res.data.searchSessionId } : {}),
+        }));
+      })
+      .catch(() => {});
+    return () => { active = false; };
+  }, [rawSelectedOutbound?._id]);
 
   const b2cDraftKey = `b2c_checkout_draft_${selectedOutbound?._id || 'new'}`;
   const savedB2cDraft = (() => {
@@ -1039,7 +1060,7 @@ export default function FlightBookingPage() {
                           <span className="w-1.5 h-1.5 rounded-full bg-[#2563eb] shrink-0" />
                         </div>
                         <span className="bg-emerald-50 text-emerald-700 text-[10px] font-bold px-2.5 py-0.5 rounded-full mt-1.5">
-                          {selectedOutbound.stops === 0 ? 'Non Stop' : `${selectedOutbound.stops} Stop${selectedOutbound.stops > 1 ? 's' : ''}`}
+                          {Number(selectedOutbound.stops || 0) === 0 ? 'Non Stop' : `${selectedOutbound.stops} Stop${Number(selectedOutbound.stops) > 1 ? 's' : ''}`}
                         </span>
                       </div>
 

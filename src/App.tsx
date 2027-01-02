@@ -7,6 +7,7 @@ import {  selectIsAuthenticated, selectCurrentUser, selectShowAgentOnboarding, l
 import LandingPage from './pages/public/LandingPage'
 import GlobalMobileBottomNav from './components/layout/GlobalMobileBottomNav'
 import NetworkStatus from './components/common/NetworkStatus'
+const B2CAIChatbot = lazy(() => import('./components/common/B2CAIChatbot'))
 import PageSkeleton from './components/common/PageSkeleton'
 import ErrorBoundary from './components/common/ErrorBoundary'
 
@@ -485,6 +486,9 @@ function App() {
       </Suspense>
       </ErrorBoundary>
       <GlobalMobileBottomNav />
+      <Suspense fallback={null}>
+        <B2CAIChatbot />
+      </Suspense>
       <NetworkStatus />
       </BrowserRouter>
     </ConfirmProvider>
